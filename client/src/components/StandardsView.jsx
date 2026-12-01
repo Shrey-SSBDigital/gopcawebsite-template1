@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, CheckCircle2, ShieldCheck, ArrowRight, Download } from 'lucide-react';
+import { BookOpen, CheckCircle2, ShieldCheck, ArrowRight, Download, ExternalLink } from 'lucide-react';
 
 const internalStandardSections = [
   {
@@ -256,7 +256,7 @@ export const StandardsView = ({ standardType, onNavigate }) => {
           <div className="space-y-8">
             <div className="max-w-3xl">
               <h1 className="font-serif text-3xl sm:text-5xl font-normal text-[#17221A] leading-tight mb-2">
-                International & Regulatory Equivalencies
+                International &amp; Regulatory Equivalencies
               </h1>
               <p className="text-base text-[#46544A] leading-relaxed">
                 Overview of European Union (EU), United States (USDA NOP), and domestic FSSAI Jaivik Bharat regulations.
@@ -286,6 +286,45 @@ export const StandardsView = ({ standardType, onNavigate }) => {
                 <p className="text-xs text-[#526055] leading-relaxed">
                   Mandatory domestic food safety regulation requiring the Jaivik Bharat organic logo and valid NPOP license number on all retail packaged organic food products sold in India.
                 </p>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-8 shadow-sm space-y-4">
+              <h2 className="font-serif text-2xl font-bold text-[#18231C]">
+                Other Standards Reference Links
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {[
+                  {
+                    num: '1.',
+                    title: 'NOP',
+                    subtitle: 'USDA National Organic Program — General Standard (PDF)',
+                    url: 'https://www.orgfoodfed.com/Downloads/1200%20NOP%20General.pdf'
+                  },
+                  {
+                    num: '2.',
+                    title: 'EUROPEAN STANDARD',
+                    subtitle: 'European Commission — Organic Farming Regulation',
+                    url: 'https://ec.europa.eu/agriculture/organic/_redirect.htm?lang=en'
+                  }
+                ].map((item) => (
+                  <a
+                    key={item.num}
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between gap-4 p-5 bg-[#FAF8F5] rounded-2xl border border-[#DFD8CC] hover:border-[#8C6D37] hover:bg-[#F3EFE6] transition-all group"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 font-serif text-xl font-bold text-[#1B3826] group-hover:underline">
+                        <span className="font-mono text-[#8C6D37]">{item.num}</span>
+                        <span>{item.title}</span>
+                      </div>
+                      <p className="text-xs text-[#526055]">{item.subtitle}</p>
+                    </div>
+                    <ExternalLink className="w-4 h-4 text-[#8C6D37] shrink-0" />
+                  </a>
+                ))}
               </div>
             </div>
           </div>
