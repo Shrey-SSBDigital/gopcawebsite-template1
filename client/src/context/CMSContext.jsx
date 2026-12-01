@@ -62,13 +62,14 @@ export const CMSProvider = ({ children }) => {
       try {
         const statsRes = await api.getStats();
         if (statsRes.success) {
-          const [opsRes, icsRes, staffRes, gbRes, banRes, albRes, appsRes, inqRes, circRes, inpRes, dlRes] = await Promise.allSettled([
+          const [opsRes, icsRes, staffRes, gbRes, banRes, albRes, planRes, appsRes, inqRes, circRes, inpRes, dlRes] = await Promise.allSettled([
             api.getOperators(),
             api.getICS(),
             api.getStaff(),
             api.getGoverningBoard(),
             api.getBanners(),
             api.getAlbums(),
+            api.getInspectionPlans(),
             api.getApplications(),
             api.getInquiries(),
             api.getCirculars(),
@@ -100,6 +101,12 @@ export const CMSProvider = ({ children }) => {
             }
             if (albRes.status === 'fulfilled' && Array.isArray(albRes.value?.albums)) {
               next.albums = albRes.value.albums;
+            }
+            if (planRes.status === 'fulfilled' && Array.isArray(planRes.value?.plans)) {
+              next.inspectionPlans = planRes.value.plans;
+              if (planRes.value.plans[0]?.rows) {
+                next.inspectionPlan = planRes.value.plans[0].rows;
+              }
             }
             if (appsRes.status === 'fulfilled' && appsRes.value?.applications?.length) {
               next.applications = appsRes.value.applications;
@@ -351,7 +358,66 @@ export const CMSProvider = ({ children }) => {
     showNotification('Approved input removed.');
   };
 
-  // Inspection Plan
+  // Annual Inspection Plans (Per Year)
+  const resolvedInspectionPlans =
+    Array.isArray(data.inspectionPlans) && data.inspectionPlans.length > 0
+      ? data.inspectionPlans
+      : Array.isArray(data.inspectionPlan) && data.inspectionPlan.length > 0
+      ? [{ id: 'plan-2026', year: '2026', title: 'Annual Inspection Plan 2026', rows: data.inspectionPlan }]
+      : [];
+
+  const saveInspectionPlan = async (plan) => {
+    const year = String(plan.year).trim();
+    const normalized = {
+      id: plan.id || `plan-${year}`,
+      year,
+      title: plan.title || `Annual Inspection Plan ${year}`,
+      rows: Array.isArray(plan.rows) ? plan.rows : []
+    };
+
+    setData((prev) => {
+      const existing =
+        Array.isArray(prev.inspectionPlans) && prev.inspectionPlans.length > 0
+          ? prev.inspectionPlans
+          : Array.isArray(prev.inspectionPlan) && prev.inspectionPlan.length > 0
+          ? [{ id: 'plan-2026', year: '2026', title: 'Annual Inspection Plan 2026', rows: prev.inspectionPlan }]
+          : [];
+      const idx = existing.findIndex((p) => String(p.year) === year);
+      const nextPlans =
+        idx === -1
+          ? [normalized, ...existing].sort((a, b) => String(b.year).localeCompare(String(a.year)))
+          : existing.map((p) => (String(p.year) === year ? normalized : p));
+      return {
+        ...prev,
+        inspectionPlans: nextPlans,
+        inspectionPlan: nextPlans[0]?.rows || prev.inspectionPlan
+      };
+    });
+
+    try {
+      await api.saveInspectionPlan(normalized);
+    } catch (e) {}
+    showNotification(`Annual Inspection Plan ${year} saved to database.`);
+  };
+
+  const deleteInspectionPlan = async (yearOrId) => {
+    setData((prev) => {
+      const existing = prev.inspectionPlans || [];
+      const nextPlans = existing.filter(
+        (p) => String(p.year) !== String(yearOrId) && String(p.id) !== String(yearOrId)
+      );
+      return {
+        ...prev,
+        inspectionPlans: nextPlans,
+        inspectionPlan: nextPlans[0]?.rows || []
+      };
+    });
+    try {
+      await api.deleteInspectionPlan(yearOrId);
+    } catch (e) {}
+    showNotification(`Inspection plan ${yearOrId} removed from database.`);
+  };
+
   const updateInspectionMonth = (month, updates) => {
     setData((prev) => ({
       ...prev,
@@ -715,6 +781,9 @@ export const CMSProvider = ({ children }) => {
     updateApprovedInput,
     deleteApprovedInput,
     inspectionPlan: data.inspectionPlan || [],
+    inspectionPlans: resolvedInspectionPlans,
+    saveInspectionPlan,
+    deleteInspectionPlan,
     updateInspectionMonth,
     circulars: data.circulars || [],
     addCircular,

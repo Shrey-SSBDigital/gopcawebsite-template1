@@ -16138,7 +16138,7 @@ export const navMenuConfig = [
       { id: "active-individual", label: "Active Operator's List (Crop - Individual)" },
       { id: "active-ics", label: "Active Operator's List (Grower Group / ICS)" },
       { id: "approved-inputs", label: "GOPCA Approved Inputs List" },
-      { id: "inspection-plan", label: "Annual Inspection Plan 2026" },
+      { id: "inspection-plan", label: "Annual Inspection Plan" },
       { id: "ics-circular", label: "Circular for ICS / OGG (NPOP 2024)" },
       { id: "payment-qr", label: "QR Code for Fees Payments" },
       { id: "suspended", label: "Suspended Operators List" },

@@ -355,6 +355,26 @@ export const api = {
     return await handleResponse(res);
   },
 
+  // Annual Inspection Plans
+  getInspectionPlans: async () => {
+    const res = await fetch(`${API_BASE}/inspection-plans`);
+    return await handleResponse(res);
+  },
+  saveInspectionPlan: async (data) => {
+    const res = await fetch(`${API_BASE}/inspection-plans`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return await handleResponse(res);
+  },
+  deleteInspectionPlan: async (yearOrId) => {
+    const res = await fetch(`${API_BASE}/inspection-plans/${encodeURIComponent(yearOrId)}`, {
+      method: 'DELETE'
+    });
+    return await handleResponse(res);
+  },
+
   // Reset
   resetDatabase: async () => {
     const res = await fetch(`${API_BASE}/reset`, { method: 'POST' });

@@ -16,7 +16,8 @@ import {
   CheckCircle2,
   FileSpreadsheet,
   Image as ImageIcon,
-  FolderOpen
+  FolderOpen,
+  Calendar
 } from 'lucide-react';
 import { OverviewTab } from './cms/OverviewTab';
 import { OperatorsIcsTab } from './cms/OperatorsIcsTab';
@@ -26,6 +27,7 @@ import { StaffTab } from './cms/StaffTab';
 import { GoverningBoardTab } from './cms/GoverningBoardTab';
 import { BannersTab } from './cms/BannersTab';
 import { AlbumsTab } from './cms/AlbumsTab';
+import { InspectionPlanTab } from './cms/InspectionPlanTab';
 import { ApprovedInputsTab } from './cms/ApprovedInputsTab';
 import { CircularsTab, PublishCircularModal } from './cms/CircularsTab';
 import { InquiriesTab } from './cms/InquiriesTab';
@@ -44,6 +46,7 @@ export const CMSWorkspace = ({ onReturnToPublicSite, onLogout }) => {
     governingBoard,
     banners,
     albums,
+    inspectionPlans,
     inquiries,
     applications,
     notification
@@ -67,6 +70,7 @@ export const CMSWorkspace = ({ onReturnToPublicSite, onLogout }) => {
     { id: 'albums', label: `Photo Albums (${albums.length})`, icon: FolderOpen },
     { id: 'applications', label: `Applications (${applications.length})`, icon: FileCheck },
     { id: 'inputs', label: `Approved Inputs (${approvedInputs.length})`, icon: FlaskConical },
+    { id: 'inspection-plan', label: `Inspection Plans (${inspectionPlans.length})`, icon: Calendar },
     { id: 'circulars', label: `Circulars (${circulars.length})`, icon: Bell },
     { id: 'downloads', label: `Downloads (${downloads.length})`, icon: Download },
     { id: 'inquiries', label: `Inquiries (${inquiries.length})`, icon: Mail },
@@ -184,6 +188,7 @@ export const CMSWorkspace = ({ onReturnToPublicSite, onLogout }) => {
         {activeTab === 'banners' && <BannersTab />}
         {activeTab === 'albums' && <AlbumsTab />}
         {activeTab === 'inputs' && <ApprovedInputsTab />}
+        {activeTab === 'inspection-plan' && <InspectionPlanTab />}
         {activeTab === 'circulars' && (
           <CircularsTab onOpenPublishModal={() => setShowAddCircModal(true)} />
         )}

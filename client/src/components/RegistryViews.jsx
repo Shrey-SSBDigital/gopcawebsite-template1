@@ -10,6 +10,7 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
     icsList,
     approvedInputs,
     inspectionPlan,
+    inspectionPlans = [],
     discontinuedOps,
     terminatedOps,
     suspendedOps
@@ -17,6 +18,17 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDistrict, setSelectedDistrict] = useState('All');
+  const [selectedPlanYear, setSelectedPlanYear] = useState('');
+
+  const activeInspectionPlan = useMemo(() => {
+    if (inspectionPlans.length === 0) {
+      return { year: '2026', title: 'Annual Inspection Plan 2026', rows: inspectionPlan || [] };
+    }
+    return (
+      inspectionPlans.find((p) => String(p.year) === String(selectedPlanYear)) ||
+      inspectionPlans[0]
+    );
+  }, [inspectionPlans, inspectionPlan, selectedPlanYear]);
 
   const filteredIndividual = useMemo(() => {
     return (operators || []).filter((o) => {
@@ -83,7 +95,7 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
       case 'approved-inputs':
         return 'GOPCA Approved Inputs List';
       case 'inspection-plan':
-        return 'Annual Inspection Plan 2026';
+        return activeInspectionPlan?.title || `Annual Inspection Plan ${activeInspectionPlan?.year || '2026'}`;
       case 'discontinued':
         return 'List of Discontinued Operators';
       case 'terminated':
@@ -323,34 +335,63 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
           </div>
         )}
 
-        {/* View 5: Inspection Plan 2026 */}
+        {/* View 5: Annual Inspection Plan (Year-wise) */}
         {registerType === 'inspection-plan' && (
-          <div className="bg-white rounded-3xl border border-[#D5CEBF] overflow-hidden shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs min-w-[700px]">
-                <thead>
-                  <tr className="bg-[#FAF8F5] border-b border-[#E3DBD0] text-[11px] uppercase tracking-wider text-[#6A796F] font-semibold">
-                    <th className="py-3.5 px-4">Month</th>
-                    <th className="py-3.5 px-4">Total Operators Target</th>
-                    <th className="py-3.5 px-4">Announced Audits</th>
-                    <th className="py-3.5 px-4">Additional Audits</th>
-                    <th className="py-3.5 px-4">Unannounced Audits</th>
-                    <th className="py-3.5 px-4">Samples to be Drawn</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EDE7DC]">
-                  {inspectionPlan.map((p, idx) => (
-                    <tr key={idx} className="hover:bg-[#FAF8F5]/80 transition-colors">
-                      <td className="py-3.5 px-4 font-semibold text-[#18231C]">{p.month}</td>
-                      <td className="py-3.5 px-4 font-mono font-medium text-[#1B3826]">{p.numOperators || p.operators}</td>
-                      <td className="py-3.5 px-4 font-mono">{p.announcedInspections || p.announced}</td>
-                      <td className="py-3.5 px-4 font-mono">{p.additionalInspections || p.additional}</td>
-                      <td className="py-3.5 px-4 font-mono text-amber-800 font-semibold">{p.unannouncedInspections || p.unannounced}</td>
-                      <td className="py-3.5 px-4 font-mono text-[#2A4D37] font-semibold">{p.sampleDrawn || p.samples}</td>
+          <div className="space-y-4">
+            {inspectionPlans.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 bg-white rounded-2xl border border-[#D5CEBF] p-3.5 shadow-xs">
+                <span className="text-xs font-semibold text-[#6A796F] uppercase tracking-wider">
+                  Select Inspection Year:
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {inspectionPlans.map((plan) => {
+                    const isCurrent = String(activeInspectionPlan?.year) === String(plan.year);
+                    return (
+                      <button
+                        key={plan.year}
+                        type="button"
+                        onClick={() => setSelectedPlanYear(String(plan.year))}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-mono font-semibold transition-colors ${
+                          isCurrent
+                            ? 'bg-[#1B3826] text-white shadow-xs'
+                            : 'bg-[#FAF8F5] text-[#445248] border border-[#DFD8CC] hover:bg-[#EFEAE0]'
+                        }`}
+                      >
+                        {plan.year}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="bg-white rounded-3xl border border-[#D5CEBF] overflow-hidden shadow-sm">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-xs min-w-[700px]">
+                  <thead>
+                    <tr className="bg-[#FAF8F5] border-b border-[#E3DBD0] text-[11px] uppercase tracking-wider text-[#6A796F] font-semibold">
+                      <th className="py-3.5 px-4">Month</th>
+                      <th className="py-3.5 px-4">Total Operators Target</th>
+                      <th className="py-3.5 px-4">Announced Audits</th>
+                      <th className="py-3.5 px-4">Additional Audits</th>
+                      <th className="py-3.5 px-4">Unannounced Audits</th>
+                      <th className="py-3.5 px-4">Samples to be Drawn</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-[#EDE7DC]">
+                    {(activeInspectionPlan?.rows || []).map((p, idx) => (
+                      <tr key={idx} className="hover:bg-[#FAF8F5]/80 transition-colors">
+                        <td className="py-3.5 px-4 font-semibold text-[#18231C]">{p.month}</td>
+                        <td className="py-3.5 px-4 font-mono font-medium text-[#1B3826]">{p.numOperators || p.operators}</td>
+                        <td className="py-3.5 px-4 font-mono">{p.announcedInspections || p.announced}</td>
+                        <td className="py-3.5 px-4 font-mono">{p.additionalInspections || p.additional}</td>
+                        <td className="py-3.5 px-4 font-mono text-amber-800 font-semibold">{p.unannouncedInspections || p.unannounced}</td>
+                        <td className="py-3.5 px-4 font-mono text-[#2A4D37] font-semibold">{p.sampleDrawn || p.samples}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         )}

@@ -10,6 +10,7 @@ const GoverningBoard = require('./models/GoverningBoard');
 const ApprovedInput = require('./models/ApprovedInput');
 const Banner = require('./models/Banner');
 const Album = require('./models/Album');
+const InspectionPlan = require('./models/InspectionPlan');
 
 dotenv.config({ path: path.join(__dirname, '.env') });
 
@@ -44,6 +45,11 @@ async function seedDatabase() {
     order: b.order !== undefined ? Number(b.order) : idx + 1
   }));
   const albumsList = data.albums || [];
+  const inspectionPlansList = Array.isArray(data.inspectionPlans) && data.inspectionPlans.length > 0
+    ? data.inspectionPlans
+    : (Array.isArray(data.inspectionPlan) && data.inspectionPlan.length > 0
+        ? [{ id: 'plan-2026', year: '2026', title: 'Annual Inspection Plan 2026', rows: data.inspectionPlan }]
+        : []);
 
   await Operator.deleteMany({});
   if (farmers.length > 0) await Operator.insertMany(farmers, { ordered: false });
@@ -66,7 +72,10 @@ async function seedDatabase() {
   await Album.deleteMany({});
   if (albumsList.length > 0) await Album.insertMany(albumsList, { ordered: false });
 
-  console.log(`Seeded MongoDB: ${farmers.length} Farmer Operators, ${icsList.length} ICS Grower Groups, ${staffList.length} Staff, ${boardList.length} Governing Board, ${inputsList.length} Approved Inputs, ${bannersList.length} Banners, ${albumsList.length} Albums.`);
+  await InspectionPlan.deleteMany({});
+  if (inspectionPlansList.length > 0) await InspectionPlan.insertMany(inspectionPlansList, { ordered: false });
+
+  console.log(`Seeded MongoDB: ${farmers.length} Farmer Operators, ${icsList.length} ICS Grower Groups, ${staffList.length} Staff, ${boardList.length} Governing Board, ${inputsList.length} Approved Inputs, ${bannersList.length} Banners, ${albumsList.length} Albums, ${inspectionPlansList.length} Inspection Plans.`);
 
   await mongoose.disconnect();
   process.exit(0);

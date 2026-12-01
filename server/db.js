@@ -72,6 +72,7 @@ async function connectDB() {
     const ApprovedInput = require('./models/ApprovedInput');
     const Banner = require('./models/Banner');
     const Album = require('./models/Album');
+    const InspectionPlan = require('./models/InspectionPlan');
     const seedData = loadStore();
 
     if ((await Operator.countDocuments()) === 0 && Array.isArray(seedData.operators)) {
@@ -120,6 +121,18 @@ async function connectDB() {
     if ((await Album.countDocuments()) === 0 && Array.isArray(seedData.albums) && seedData.albums.length > 0) {
       await Album.insertMany(seedData.albums, { ordered: false }).catch(() => {});
       console.log(`✓ Seeded ${seedData.albums.length} Photo Albums into MongoDB.`);
+    }
+
+    if ((await InspectionPlan.countDocuments()) === 0) {
+      const plansToSeed = Array.isArray(seedData.inspectionPlans) && seedData.inspectionPlans.length > 0
+        ? seedData.inspectionPlans
+        : (Array.isArray(seedData.inspectionPlan) && seedData.inspectionPlan.length > 0
+            ? [{ id: 'plan-2026', year: '2026', title: 'Annual Inspection Plan 2026', rows: seedData.inspectionPlan }]
+            : []);
+      if (plansToSeed.length > 0) {
+        await InspectionPlan.insertMany(plansToSeed, { ordered: false }).catch(() => {});
+        console.log(`✓ Seeded ${plansToSeed.length} Annual Inspection Plan(s) into MongoDB.`);
+      }
     }
   } catch (err) {
     isMongoConnected = false;
