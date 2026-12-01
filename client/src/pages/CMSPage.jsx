@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useCMS } from '../context/CMSContext';
 import { CMSWorkspace } from '../components/CMSWorkspace';
 import { AdminLoginModal } from '../components/AdminLoginModal';
@@ -7,6 +7,7 @@ import { AdminLoginModal } from '../components/AdminLoginModal';
 export const CMSPage = () => {
   const { currentUser, logoutAdmin } = useCMS();
   const navigate = useNavigate();
+  const { tab } = useParams();
 
   if (!currentUser) {
     return (
@@ -22,6 +23,8 @@ export const CMSPage = () => {
 
   return (
     <CMSWorkspace
+      activeTab={tab || 'overview'}
+      onSelectTab={(nextTab) => navigate(`/cms/${nextTab}`)}
       onReturnToPublicSite={() => navigate('/')}
       onLogout={() => {
         logoutAdmin();

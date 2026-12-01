@@ -19,7 +19,8 @@ export const AppRoutes = ({
 }) => {
   return (
     <Routes>
-      <Route path={PAGE_PATHS.cms} element={<CMSPage />} />
+      <Route path={PAGE_PATHS.cms} element={<Navigate to={`${PAGE_PATHS.cms}/overview`} replace />} />
+      <Route path={`${PAGE_PATHS.cms}/:tab`} element={<CMSPage />} />
 
       <Route
         element={

@@ -94,7 +94,7 @@ export const Hero = ({ onNavigate }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Top Government Tagline */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs uppercase tracking-[0.2em] text-[#8C6D37] font-semibold mb-4 sm:mb-6">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-[0.2em] text-[#8C6D37] font-semibold mb-4 sm:mb-6">
           <span>Government Certification Body of Gujarat State</span>
           <span className="text-[#C5BEAF]" aria-hidden="true">/</span>
           <span>Societies Registration Act, 1860</span>

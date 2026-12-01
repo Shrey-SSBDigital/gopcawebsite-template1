@@ -124,7 +124,7 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
           </div>
 
           {/* Desktop Navigation Menus */}
-          <nav className="hidden lg:flex items-center space-x-3">
+          <nav className="hidden lg:flex items-center space-x-1 xl:space-x-2">
             {navMenuConfig.map((menu) => {
               const isDirect = menu.isDirect || !menu.items || menu.items.length === 0;
               if (isDirect) {
@@ -133,7 +133,7 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
                     key={menu.id}
                     type="button"
                     onClick={() => handleNavClick(menu.id)}
-                    className={`inline-flex items-center gap-1 px-3 py-2 text-sm font-large tracking-wide transition-colors rounded-md whitespace-nowrap ${
+                    className={`inline-flex items-center gap-1 px-2 xl:px-3 py-2 text-xs xl:text-sm font-medium tracking-wide transition-colors rounded-md whitespace-nowrap ${
                       currentPage === menu.id
                         ? 'text-[#1B3826] font-semibold bg-[#EBF2ED]'
                         : 'text-[#3E4D42] hover:text-[#18231C] hover:bg-[#F2EDE2]'
@@ -148,7 +148,7 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
                 <button
                   type="button"
                   onClick={() => setActiveDropdown(activeDropdown === menu.id ? null : menu.id)}
-                  className={`inline-flex items-center gap-1 px-3 py-2 text-sm font-large tracking-wide transition-colors rounded-md ${
+                  className={`inline-flex items-center gap-1 px-2 xl:px-3 py-2 text-xs xl:text-sm font-medium tracking-wide transition-colors rounded-md whitespace-nowrap ${
                     activeDropdown === menu.id ||
                     menu.items.some((item) => item.id === currentPage)
                       ? 'text-[#1B3826] font-semibold bg-[#EBF2ED]'

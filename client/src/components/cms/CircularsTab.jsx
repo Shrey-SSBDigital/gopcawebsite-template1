@@ -55,7 +55,7 @@ export const PublishCircularModal = ({ isOpen, onClose, editingItem = null }) =>
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4 text-xs">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-medium mb-1">Reference No.</label>
               <input

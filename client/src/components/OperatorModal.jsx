@@ -122,7 +122,7 @@ Ahmedabad, Gujarat, India.
             </div>
 
             {/* Certificate Details Grid */}
-            <div className="grid grid-cols-2 gap-4 text-xs pt-2 border-t border-[#E8E2D5]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-2 border-t border-[#E8E2D5]">
               <div>
                 <span className="text-[11px] text-[#78887D] block">Operator Classification</span>
                 <span className="font-semibold text-[#18231C]">{operator.operatorType}</span>

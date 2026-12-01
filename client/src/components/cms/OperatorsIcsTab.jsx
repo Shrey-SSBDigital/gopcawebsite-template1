@@ -104,12 +104,12 @@ export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h2 className="font-serif text-2xl font-bold text-[#18231C]">
-            {isICS ? 'ICS Grower Groups Registry' : 'Farmers Operators Registry (Individual)'}
+            {isICS ? 'Active ICS Grower Group Registry' : 'Active Operator Registry (Individual)'}
           </h2>
           <p className="text-xs text-[#6A786F]">
             {isICS
-              ? `Manage ${typedOps.length} ICS Grower Groups synced with MongoDB and published to the live public website.`
-              : `Manage ${typedOps.length} Individual Farmers Operators synced with MongoDB and published to the live public website.`}
+              ? `Manage ${typedOps.length} Active ICS Grower Groups synced with MongoDB and published to the live public website.`
+              : `Manage ${typedOps.length} Active Individual Operators synced with MongoDB and published to the live public website.`}
           </p>
         </div>
 

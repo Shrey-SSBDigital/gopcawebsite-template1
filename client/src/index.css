@@ -9,6 +9,11 @@
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
 
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   body {
     background-color: #FAF8F5;
     color: #1F2621;
