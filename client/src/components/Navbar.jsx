@@ -124,8 +124,26 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
           </div>
 
           {/* Desktop Navigation Menus */}
-          <nav className="hidden lg:flex items-center space-x-4">
-            {navMenuConfig.map((menu) => (
+          <nav className="hidden lg:flex items-center space-x-3">
+            {navMenuConfig.map((menu) => {
+              const isDirect = menu.isDirect || !menu.items || menu.items.length === 0;
+              if (isDirect) {
+                return (
+                  <button
+                    key={menu.id}
+                    type="button"
+                    onClick={() => handleNavClick(menu.id)}
+                    className={`inline-flex items-center gap-1 px-3 py-2 text-sm font-large tracking-wide transition-colors rounded-md whitespace-nowrap ${
+                      currentPage === menu.id
+                        ? 'text-[#1B3826] font-semibold bg-[#EBF2ED]'
+                        : 'text-[#3E4D42] hover:text-[#18231C] hover:bg-[#F2EDE2]'
+                    }`}
+                  >
+                    <span>{menu.label}</span>
+                  </button>
+                );
+              }
+              return (
               <div key={menu.id} className="relative">
                 <button
                   type="button"
@@ -173,7 +191,8 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
                   </div>
                 )}
               </div>
-            ))}
+              );
+            })}
           </nav>
 
           {/* Action CTAs */}
@@ -206,25 +225,41 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
         <div className="lg:hidden border-t border-[#E6E1D6] bg-[#FAF8F5] px-4 pt-3 pb-6 shadow-xl max-h-[75vh] overflow-y-auto">
           {navMenuConfig.map((menu) => (
             <div key={menu.id} className="py-2.5 border-b border-[#EBE4D8] last:border-b-0">
-              <div className="text-[10px] uppercase tracking-wider text-[#8C6D37] font-semibold px-2 py-1">
-                {menu.label}
-              </div>
-              <div className="space-y-0.5 mt-1">
-                {menu.items.map((item) => (
-                  <button
-                    key={item.id}
-                    onClick={() => handleNavClick(item.id)}
-                    className={`w-full text-left py-2 px-3 text-xs rounded-md transition-colors flex items-center justify-between ${
-                      currentPage === item.id
-                        ? 'bg-[#EBF2ED] text-[#1B3826] font-semibold'
-                        : 'text-[#29352D] hover:bg-[#F2EDE2]'
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                    <ChevronRight className="w-3 h-3 text-[#B0BCAE]" />
-                  </button>
-                ))}
-              </div>
+              {menu.isDirect || !menu.items || menu.items.length === 0 ? (
+                <button
+                  onClick={() => handleNavClick(menu.id)}
+                  className={`w-full text-left py-2 px-3 text-xs rounded-md transition-colors flex items-center justify-between ${
+                    currentPage === menu.id
+                      ? 'bg-[#EBF2ED] text-[#1B3826] font-semibold'
+                      : 'text-[#29352D] hover:bg-[#F2EDE2]'
+                  }`}
+                >
+                  <span>{menu.label}</span>
+                  <ChevronRight className="w-3 h-3 text-[#B0BCAE]" />
+                </button>
+              ) : (
+                <>
+                  <div className="text-[10px] uppercase tracking-wider text-[#8C6D37] font-semibold px-2 py-1">
+                    {menu.label}
+                  </div>
+                  <div className="space-y-0.5 mt-1">
+                    {menu.items.map((item) => (
+                      <button
+                        key={item.id}
+                        onClick={() => handleNavClick(item.id)}
+                        className={`w-full text-left py-2 px-3 text-xs rounded-md transition-colors flex items-center justify-between ${
+                          currentPage === item.id
+                            ? 'bg-[#EBF2ED] text-[#1B3826] font-semibold'
+                            : 'text-[#29352D] hover:bg-[#F2EDE2]'
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                        <ChevronRight className="w-3 h-3 text-[#B0BCAE]" />
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           ))}
 

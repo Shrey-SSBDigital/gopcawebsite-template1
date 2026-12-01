@@ -16106,8 +16106,7 @@ export const navMenuConfig = [
       { id: "certification", label: "Certification Procedure" },
       { id: "downloads", label: "Downloads & Forms" },
       { id: "photos", label: "Photo Gallery (Albums)" },
-      { id: "videos", label: "Video Documentaries" },
-      { id: "inquiry", label: "Online Public Inquiry" }
+      { id: "videos", label: "Video Documentaries" }
     ]
   },
   {
@@ -16146,9 +16145,14 @@ export const navMenuConfig = [
       { id: "discontinued", label: "Discontinued Operators List" },
       { id: "rti", label: "RTI Disclosures" },
       { id: "faq", label: "Statutory FAQ" },
-      { id: "organic-farming", label: "Organic Farming Details" },
-      { id: "contact", label: "Contact Directorate" }
+      { id: "organic-farming", label: "Organic Farming Details" }
     ]
+  },
+  {
+    id: "inquiry",
+    label: "Inquiry & Contact",
+    isDirect: true,
+    items: []
   }
 ];
 
