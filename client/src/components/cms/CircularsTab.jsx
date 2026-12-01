@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Plus, Trash2, Edit } from 'lucide-react';
 import { useCMS } from '../../context/CMSContext';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 
@@ -11,16 +11,35 @@ const INITIAL_CIRCULAR_FORM = {
   isImportant: true
 };
 
-export const PublishCircularModal = ({ isOpen, onClose }) => {
-  const { addCircular } = useCMS();
+export const PublishCircularModal = ({ isOpen, onClose, editingItem = null }) => {
+  const { addCircular, updateCircular } = useCMS();
   const [newCirc, setNewCirc] = useState(INITIAL_CIRCULAR_FORM);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (editingItem) {
+      setNewCirc({
+        referenceNo: editingItem.referenceNo || '',
+        title: editingItem.title || '',
+        category: editingItem.category || 'NPOP Directive',
+        summary: editingItem.summary || '',
+        isImportant: editingItem.isImportant ?? true
+      });
+    } else {
+      setNewCirc(INITIAL_CIRCULAR_FORM);
+    }
+  }, [isOpen, editingItem]);
 
   if (!isOpen) return null;
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!newCirc.title) return;
-    addCircular(newCirc);
+    if (editingItem?.id) {
+      updateCircular(editingItem.id, newCirc);
+    } else {
+      addCircular(newCirc);
+    }
     setNewCirc(INITIAL_CIRCULAR_FORM);
     onClose();
   };
@@ -29,7 +48,9 @@ export const PublishCircularModal = ({ isOpen, onClose }) => {
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
       <div className="bg-[#FAF8F5] rounded-3xl max-w-lg w-full border border-[#D5CEBF] shadow-2xl overflow-hidden my-auto">
         <div className="bg-[#1B3826] text-white px-5 py-4 flex items-center justify-between">
-          <h3 className="font-serif text-lg font-bold">Publish Gazette Circular</h3>
+          <h3 className="font-serif text-lg font-bold">
+            {editingItem ? 'Edit Gazette Circular' : 'Publish Gazette Circular'}
+          </h3>
           <button type="button" onClick={onClose} className="p-1 text-white/80">✕</button>
         </div>
 
@@ -95,7 +116,7 @@ export const PublishCircularModal = ({ isOpen, onClose }) => {
               type="submit"
               className="px-5 py-2 text-xs font-semibold uppercase text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C]"
             >
-              Publish Notice
+              {editingItem ? 'Update Notice' : 'Publish Notice'}
             </button>
           </div>
         </form>
@@ -106,6 +127,7 @@ export const PublishCircularModal = ({ isOpen, onClose }) => {
 
 export const CircularsTab = ({ onOpenPublishModal }) => {
   const { circulars, deleteCircular } = useCMS();
+  const [editingCirc, setEditingCirc] = useState(null);
 
   return (
     <div className="space-y-6">
@@ -157,17 +179,34 @@ export const CircularsTab = ({ onOpenPublishModal }) => {
                 {circ.category}
               </span>
 
-              <button
-                type="button"
-                onClick={() => deleteCircular(circ.id)}
-                className="p-1 text-rose-700 hover:bg-rose-50 rounded"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
+              <div className="inline-flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setEditingCirc(circ)}
+                  className="p-1 text-[#1B3826] hover:bg-[#EFECE4] rounded"
+                  title="Edit Circular"
+                >
+                  <Edit className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => deleteCircular(circ.id)}
+                  className="p-1 text-rose-700 hover:bg-rose-50 rounded"
+                  title="Delete Circular"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
         ))}
       </div>
+
+      <PublishCircularModal
+        isOpen={Boolean(editingCirc)}
+        editingItem={editingCirc}
+        onClose={() => setEditingCirc(null)}
+      />
     </div>
   );
 };

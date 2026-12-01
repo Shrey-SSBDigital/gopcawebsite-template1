@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Plus, Trash2, Upload, FolderOpen, Image as ImageIcon } from 'lucide-react';
+import { Plus, Trash2, Upload, FolderOpen, Image as ImageIcon, Edit } from 'lucide-react';
 import { useCMS } from '../../context/CMSContext';
 import { readAndResizeImage } from '../../utils/imageUpload';
 
@@ -14,11 +14,13 @@ export const AlbumsTab = () => {
   const { albums, addAlbum, updateAlbum, deleteAlbum } = useCMS();
 
   const [showAddAlbumModal, setShowAddAlbumModal] = useState(false);
+  const [editingAlbumId, setEditingAlbumId] = useState(null);
   const [newAlbum, setNewAlbum] = useState(INITIAL_ALBUM_FORM);
   const [coverFileName, setCoverFileName] = useState('');
   const coverInputRef = useRef(null);
 
   const [addPhotoTargetAlbum, setAddPhotoTargetAlbum] = useState(null);
+  const [editingPhotoId, setEditingPhotoId] = useState(null);
   const [newPhoto, setNewPhoto] = useState({ src: '', caption: '' });
   const [photoFileName, setPhotoFileName] = useState('');
   const photoInputRef = useRef(null);
@@ -49,17 +51,55 @@ export const AlbumsTab = () => {
     }
   };
 
-  const handleCreateAlbum = (e) => {
-    e.preventDefault();
-    if (!newAlbum.title) return;
-    addAlbum({
-      ...newAlbum,
-      photos: []
-    });
+  const resetAlbumForm = () => {
     setShowAddAlbumModal(false);
+    setEditingAlbumId(null);
     setNewAlbum(INITIAL_ALBUM_FORM);
     setCoverFileName('');
     if (coverInputRef.current) coverInputRef.current.value = '';
+  };
+
+  const openEditAlbumModal = (alb) => {
+    setEditingAlbumId(alb.id);
+    setNewAlbum({
+      title: alb.title || '',
+      category: alb.category || 'Accreditation & Training',
+      description: alb.description || '',
+      coverImage: alb.coverImage || ''
+    });
+    setCoverFileName('');
+    if (coverInputRef.current) coverInputRef.current.value = '';
+    setShowAddAlbumModal(true);
+  };
+
+  const handleCreateAlbum = (e) => {
+    e.preventDefault();
+    if (!newAlbum.title) return;
+    if (editingAlbumId) {
+      updateAlbum(editingAlbumId, newAlbum);
+    } else {
+      addAlbum({
+        ...newAlbum,
+        photos: []
+      });
+    }
+    resetAlbumForm();
+  };
+
+  const resetPhotoForm = () => {
+    setAddPhotoTargetAlbum(null);
+    setEditingPhotoId(null);
+    setNewPhoto({ src: '', caption: '' });
+    setPhotoFileName('');
+    if (photoInputRef.current) photoInputRef.current.value = '';
+  };
+
+  const openEditPhotoModal = (album, photo) => {
+    setAddPhotoTargetAlbum(album);
+    setEditingPhotoId(photo.id);
+    setNewPhoto({ src: photo.src || '', caption: photo.caption || '' });
+    setPhotoFileName('');
+    if (photoInputRef.current) photoInputRef.current.value = '';
   };
 
   const handleAddPhotoToAlbum = (e) => {
@@ -68,20 +108,26 @@ export const AlbumsTab = () => {
       alert('Please upload a photo.');
       return;
     }
-    const photoItem = {
-      id: `p-${Date.now()}`,
-      src: newPhoto.src,
-      caption: newPhoto.caption || addPhotoTargetAlbum.title
-    };
-    const nextPhotos = [...(addPhotoTargetAlbum.photos || []), photoItem];
-    updateAlbum(addPhotoTargetAlbum.id, {
-      photos: nextPhotos,
-      coverImage: addPhotoTargetAlbum.coverImage || photoItem.src
-    });
-    setAddPhotoTargetAlbum(null);
-    setNewPhoto({ src: '', caption: '' });
-    setPhotoFileName('');
-    if (photoInputRef.current) photoInputRef.current.value = '';
+    if (editingPhotoId) {
+      const nextPhotos = (addPhotoTargetAlbum.photos || []).map((p) =>
+        p.id === editingPhotoId
+          ? { ...p, src: newPhoto.src, caption: newPhoto.caption || addPhotoTargetAlbum.title }
+          : p
+      );
+      updateAlbum(addPhotoTargetAlbum.id, { photos: nextPhotos });
+    } else {
+      const photoItem = {
+        id: `p-${Date.now()}`,
+        src: newPhoto.src,
+        caption: newPhoto.caption || addPhotoTargetAlbum.title
+      };
+      const nextPhotos = [...(addPhotoTargetAlbum.photos || []), photoItem];
+      updateAlbum(addPhotoTargetAlbum.id, {
+        photos: nextPhotos,
+        coverImage: addPhotoTargetAlbum.coverImage || photoItem.src
+      });
+    }
+    resetPhotoForm();
   };
 
   const handleRemovePhoto = (album, photoId) => {
@@ -150,6 +196,14 @@ export const AlbumsTab = () => {
                 </button>
                 <button
                   type="button"
+                  onClick={() => openEditAlbumModal(alb)}
+                  className="p-2 text-[#1B3826] hover:bg-[#EFECE4] rounded-xl"
+                  title="Edit Album"
+                >
+                  <Edit className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
                   onClick={() => {
                     if (confirm(`Delete album "${alb.title}" and its ${(alb.photos || []).length} photos?`)) {
                       deleteAlbum(alb.id);
@@ -175,14 +229,24 @@ export const AlbumsTab = () => {
                   <div className="p-2 text-[11px] text-[#38463D] line-clamp-2 min-h-[40px]">
                     {photo.caption || 'Untitled Photo'}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleRemovePhoto(alb, photo.id)}
-                    className="absolute top-1.5 right-1.5 p-1.5 rounded-lg bg-white/90 text-rose-700 hover:bg-rose-50 shadow-xs opacity-90 hover:opacity-100"
-                    title="Delete Photo"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="absolute top-1.5 right-1.5 flex items-center gap-1 opacity-90 hover:opacity-100">
+                    <button
+                      type="button"
+                      onClick={() => openEditPhotoModal(alb, photo)}
+                      className="p-1.5 rounded-lg bg-white/90 text-[#1B3826] hover:bg-[#EFECE4] shadow-xs"
+                      title="Edit Photo"
+                    >
+                      <Edit className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleRemovePhoto(alb, photo.id)}
+                      className="p-1.5 rounded-lg bg-white/90 text-rose-700 hover:bg-rose-50 shadow-xs"
+                      title="Delete Photo"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
               ))}
               {(alb.photos || []).length === 0 && (
@@ -200,8 +264,10 @@ export const AlbumsTab = () => {
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
           <div className="bg-[#FAF8F5] rounded-3xl max-w-lg w-full border border-[#D5CEBF] shadow-2xl overflow-hidden my-auto">
             <div className="bg-[#1B3826] text-white px-5 py-4 flex items-center justify-between">
-              <h3 className="font-serif text-lg font-bold">Create Photo Album</h3>
-              <button type="button" onClick={() => setShowAddAlbumModal(false)} className="p-1 text-white/80">✕</button>
+              <h3 className="font-serif text-lg font-bold">
+                {editingAlbumId ? 'Edit Photo Album' : 'Create Photo Album'}
+              </h3>
+              <button type="button" onClick={resetAlbumForm} className="p-1 text-white/80">✕</button>
             </div>
 
             <form onSubmit={handleCreateAlbum} className="p-5 space-y-4 text-xs">
@@ -272,7 +338,7 @@ export const AlbumsTab = () => {
               <div className="flex justify-end gap-3 pt-3 border-t border-[#EDE7DC]">
                 <button
                   type="button"
-                  onClick={() => setShowAddAlbumModal(false)}
+                  onClick={resetAlbumForm}
                   className="px-4 py-2 text-xs font-medium text-[#505F55]"
                 >
                   Cancel
@@ -281,7 +347,7 @@ export const AlbumsTab = () => {
                   type="submit"
                   className="px-5 py-2 text-xs font-semibold uppercase text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C]"
                 >
-                  Create Album
+                  {editingAlbumId ? 'Update Album' : 'Create Album'}
                 </button>
               </div>
             </form>
@@ -294,8 +360,10 @@ export const AlbumsTab = () => {
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
           <div className="bg-[#FAF8F5] rounded-3xl max-w-lg w-full border border-[#D5CEBF] shadow-2xl overflow-hidden my-auto">
             <div className="bg-[#1B3826] text-white px-5 py-4 flex items-center justify-between">
-              <h3 className="font-serif text-lg font-bold">Add Photo to "{addPhotoTargetAlbum.title}"</h3>
-              <button type="button" onClick={() => setAddPhotoTargetAlbum(null)} className="p-1 text-white/80">✕</button>
+              <h3 className="font-serif text-lg font-bold">
+                {editingPhotoId ? `Edit Photo in "${addPhotoTargetAlbum.title}"` : `Add Photo to "${addPhotoTargetAlbum.title}"`}
+              </h3>
+              <button type="button" onClick={resetPhotoForm} className="p-1 text-white/80">✕</button>
             </div>
 
             <form onSubmit={handleAddPhotoToAlbum} className="p-5 space-y-4 text-xs">
@@ -349,7 +417,7 @@ export const AlbumsTab = () => {
               <div className="flex justify-end gap-3 pt-3 border-t border-[#EDE7DC]">
                 <button
                   type="button"
-                  onClick={() => setAddPhotoTargetAlbum(null)}
+                  onClick={resetPhotoForm}
                   className="px-4 py-2 text-xs font-medium text-[#505F55]"
                 >
                   Cancel
@@ -358,7 +426,7 @@ export const AlbumsTab = () => {
                   type="submit"
                   className="px-5 py-2 text-xs font-semibold uppercase text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C]"
                 >
-                  Save Photo to Album
+                  {editingPhotoId ? 'Update Photo' : 'Save Photo to Album'}
                 </button>
               </div>
             </form>

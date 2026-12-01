@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Plus, Trash2, Upload, Image as ImageIcon } from 'lucide-react';
+import { Plus, Trash2, Upload, Image as ImageIcon, Edit } from 'lucide-react';
 import { useCMS } from '../../context/CMSContext';
 import { readAndResizeImage } from '../../utils/imageUpload';
 
@@ -11,9 +11,10 @@ const INITIAL_BANNER_FORM = {
 };
 
 export const BannersTab = () => {
-  const { banners, addBanner, deleteBanner } = useCMS();
+  const { banners, addBanner, updateBanner, deleteBanner } = useCMS();
 
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingBannerId, setEditingBannerId] = useState(null);
   const [newBanner, setNewBanner] = useState(INITIAL_BANNER_FORM);
   const [imageFileName, setImageFileName] = useState('');
   const imageInputRef = useRef(null);
@@ -33,9 +34,23 @@ export const BannersTab = () => {
 
   const resetForm = () => {
     setShowAddModal(false);
+    setEditingBannerId(null);
     setImageFileName('');
     if (imageInputRef.current) imageInputRef.current.value = '';
     setNewBanner(INITIAL_BANNER_FORM);
+  };
+
+  const openEditModal = (banner) => {
+    setEditingBannerId(banner.id);
+    setNewBanner({
+      image: banner.image || '',
+      title: banner.title || '',
+      subtitle: banner.subtitle || '',
+      tag: banner.tag || 'Field Visit'
+    });
+    setImageFileName('');
+    if (imageInputRef.current) imageInputRef.current.value = '';
+    setShowAddModal(true);
   };
 
   const handleSubmit = (e) => {
@@ -44,7 +59,11 @@ export const BannersTab = () => {
       alert('Please upload a banner image and enter a title.');
       return;
     }
-    addBanner(newBanner);
+    if (editingBannerId) {
+      updateBanner(editingBannerId, newBanner);
+    } else {
+      addBanner(newBanner);
+    }
     resetForm();
   };
 
@@ -110,22 +129,33 @@ export const BannersTab = () => {
             </div>
 
             <div className="px-4 py-3 border-t border-[#EDE7DC] flex items-center justify-between bg-[#FAF8F5]/60">
-              <span className="font-mono text-[10px] text-[#718075] truncate max-w-[180px]">
+              <span className="font-mono text-[10px] text-[#718075] truncate max-w-[140px]">
                 Slide {idx + 1} of {banners.length}
               </span>
-              <button
-                type="button"
-                onClick={() => {
-                  if (confirm(`Remove banner "${banner.title}" from Home Page?`)) {
-                    deleteBanner(banner.id);
-                  }
-                }}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-rose-700 hover:bg-rose-50 rounded-lg"
-                title="Delete Banner"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>Delete</span>
-              </button>
+              <div className="inline-flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => openEditModal(banner)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#1B3826] hover:bg-[#EFECE4] rounded-lg"
+                  title="Edit Banner"
+                >
+                  <Edit className="w-3.5 h-3.5" />
+                  <span>Edit</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (confirm(`Remove banner "${banner.title}" from Home Page?`)) {
+                      deleteBanner(banner.id);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-rose-700 hover:bg-rose-50 rounded-lg"
+                  title="Delete Banner"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete</span>
+                </button>
+              </div>
             </div>
           </div>
         ))}
@@ -136,7 +166,9 @@ export const BannersTab = () => {
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
           <div className="bg-[#FAF8F5] rounded-3xl max-w-lg w-full border border-[#D5CEBF] shadow-2xl overflow-hidden my-auto">
             <div className="bg-[#1B3826] text-white px-5 py-4 flex items-center justify-between">
-              <h3 className="font-serif text-lg font-bold">Add Home Page Banner Slide</h3>
+              <h3 className="font-serif text-lg font-bold">
+                {editingBannerId ? 'Edit Home Page Banner Slide' : 'Add Home Page Banner Slide'}
+              </h3>
               <button type="button" onClick={resetForm} className="p-1 text-white/80">✕</button>
             </div>
 
@@ -238,7 +270,7 @@ export const BannersTab = () => {
                   type="submit"
                   className="px-5 py-2 text-xs font-semibold uppercase text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C]"
                 >
-                  Save Banner to Database
+                  {editingBannerId ? 'Update Banner' : 'Save Banner to Database'}
                 </button>
               </div>
             </form>

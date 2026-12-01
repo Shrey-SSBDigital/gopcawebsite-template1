@@ -447,6 +447,17 @@ export const CMSProvider = ({ children }) => {
     showNotification(`Circular "${newCirc.referenceNo}" published.`);
   };
 
+  const updateCircular = async (id, updates) => {
+    setData((prev) => ({
+      ...prev,
+      circulars: (prev.circulars || []).map((c) => (c.id === id ? { ...c, ...updates } : c))
+    }));
+    try {
+      await api.updateCircular(id, updates);
+    } catch (e) {}
+    showNotification('Circular updated.');
+  };
+
   const deleteCircular = async (id) => {
     setData((prev) => ({
       ...prev,
@@ -704,6 +715,17 @@ export const CMSProvider = ({ children }) => {
     showNotification('Inquiry registered with GOPCA citizen cell.');
   };
 
+  const updateInquiry = async (id, updates) => {
+    setData((prev) => ({
+      ...prev,
+      inquiries: (prev.inquiries || []).map((i) => (i.id === id ? { ...i, ...updates } : i))
+    }));
+    try {
+      await api.updateInquiry(id, updates);
+    } catch (e) {}
+    showNotification('Inquiry updated.');
+  };
+
   const updateInquiryStatus = async (id, status) => {
     setData((prev) => ({
       ...prev,
@@ -832,6 +854,7 @@ export const CMSProvider = ({ children }) => {
     updateInspectionMonth,
     circulars: data.circulars || [],
     addCircular,
+    updateCircular,
     deleteCircular,
     downloads: data.downloads || [],
     addDownload,
@@ -856,6 +879,7 @@ export const CMSProvider = ({ children }) => {
     officers: data.officers || [],
     inquiries: data.inquiries || [],
     addInquiry,
+    updateInquiry,
     updateInquiryStatus,
     deleteInquiry,
     applications: data.applications || [],

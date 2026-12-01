@@ -162,6 +162,14 @@ export const api = {
     });
     return await handleResponse(res);
   },
+  updateCircular: async (id, data) => {
+    const res = await fetch(`${API_BASE}/circulars/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return await handleResponse(res);
+  },
   deleteCircular: async (id) => {
     const res = await fetch(`${API_BASE}/circulars/${id}`, {
       method: 'DELETE'

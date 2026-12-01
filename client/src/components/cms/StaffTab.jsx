@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Plus, Trash2, Upload, UserCheck } from 'lucide-react';
+import { Plus, Trash2, Upload, UserCheck, Edit } from 'lucide-react';
 import { useCMS } from '../../context/CMSContext';
 import { readAndResizeImage } from '../../utils/imageUpload';
 import { usePagination, TablePagination } from '../common/TablePagination';
@@ -14,10 +14,11 @@ const INITIAL_STAFF_FORM = {
 };
 
 export const StaffTab = () => {
-  const { staff, addStaff, deleteStaff } = useCMS();
+  const { staff, addStaff, updateStaff, deleteStaff } = useCMS();
   const pagination = usePagination(staff, 10, 'staff');
 
   const [showAddStaffModal, setShowAddStaffModal] = useState(false);
+  const [editingStaffId, setEditingStaffId] = useState(null);
   const [newStaff, setNewStaff] = useState(INITIAL_STAFF_FORM);
   const [staffPhotoName, setStaffPhotoName] = useState('');
   const staffPhotoInputRef = useRef(null);
@@ -37,15 +38,35 @@ export const StaffTab = () => {
 
   const resetForm = () => {
     setShowAddStaffModal(false);
+    setEditingStaffId(null);
     setStaffPhotoName('');
     if (staffPhotoInputRef.current) staffPhotoInputRef.current.value = '';
     setNewStaff(INITIAL_STAFF_FORM);
   };
 
+  const openEditModal = (member) => {
+    setEditingStaffId(member.id);
+    setNewStaff({
+      name: member.name || '',
+      designation: member.designation || 'INSPECTOR',
+      headquarter: member.headquarter || '',
+      contactNumber: member.contactNumber || '',
+      email: member.email || '',
+      photo: member.photo || ''
+    });
+    setStaffPhotoName('');
+    if (staffPhotoInputRef.current) staffPhotoInputRef.current.value = '';
+    setShowAddStaffModal(true);
+  };
+
   const handleAddStaff = (e) => {
     e.preventDefault();
     if (!newStaff.name || !newStaff.designation) return;
-    addStaff(newStaff);
+    if (editingStaffId) {
+      updateStaff(editingStaffId, newStaff);
+    } else {
+      addStaff(newStaff);
+    }
     resetForm();
   };
 
@@ -129,18 +150,28 @@ export const StaffTab = () => {
                   <td className="py-3.5 px-4 font-mono text-[#526055]">{member.contactNumber || '—'}</td>
                   <td className="py-3.5 px-4 text-[#1B3826] min-w-[240px] whitespace-nowrap">{member.email || '—'}</td>
                   <td className="py-3.5 px-4 text-right">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (confirm(`Remove staff member "${member.name}" from database?`)) {
-                          deleteStaff(member.id);
-                        }
-                      }}
-                      className="p-1.5 text-rose-700 hover:bg-rose-50 rounded-lg"
-                      title="Delete Staff Member"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="inline-flex items-center justify-end gap-1">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(member)}
+                        className="p-1.5 text-[#1B3826] hover:bg-[#EFECE4] rounded-lg"
+                        title="Edit Staff Member"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (confirm(`Remove staff member "${member.name}" from database?`)) {
+                            deleteStaff(member.id);
+                          }
+                        }}
+                        className="p-1.5 text-rose-700 hover:bg-rose-50 rounded-lg"
+                        title="Delete Staff Member"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -165,7 +196,9 @@ export const StaffTab = () => {
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
           <div className="bg-[#FAF8F5] rounded-3xl max-w-lg w-full border border-[#D5CEBF] shadow-2xl overflow-hidden my-auto">
             <div className="bg-[#1B3826] text-white px-5 py-4 flex items-center justify-between">
-              <h3 className="font-serif text-lg font-bold">Add Personnel / Staff Member</h3>
+              <h3 className="font-serif text-lg font-bold">
+                {editingStaffId ? 'Edit Personnel / Staff Member' : 'Add Personnel / Staff Member'}
+              </h3>
               <button type="button" onClick={resetForm} className="p-1 text-white/80">✕</button>
             </div>
 
@@ -291,7 +324,7 @@ export const StaffTab = () => {
                   type="submit"
                   className="px-5 py-2 text-xs font-semibold uppercase text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C]"
                 >
-                  Save Staff to Database
+                  {editingStaffId ? 'Update Staff Member' : 'Save Staff to Database'}
                 </button>
               </div>
             </form>

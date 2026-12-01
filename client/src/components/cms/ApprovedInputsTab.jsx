@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Plus, Trash2, Upload, X } from 'lucide-react';
+import { Plus, Trash2, Upload, X, Edit } from 'lucide-react';
 import { useCMS } from '../../context/CMSContext';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 import { readAndResizeImage } from '../../utils/imageUpload';
@@ -25,6 +25,7 @@ const getProducts = (group) =>
 export const ApprovedInputsTab = () => {
   const { approvedInputs, addApprovedInput, updateApprovedInput, deleteApprovedInput } = useCMS();
   const [showAddInputModal, setShowAddInputModal] = useState(false);
+  const [editingGroupId, setEditingGroupId] = useState(null);
   const [srNo, setSrNo] = useState('');
   const [producerName, setProducerName] = useState('');
   const [producerLogo, setProducerLogo] = useState('');
@@ -43,11 +44,28 @@ export const ApprovedInputsTab = () => {
         .filter((n) => !Number.isNaN(n));
       return Math.max(max, ...(nums.length ? nums : [0]));
     }, 0);
+    setEditingGroupId(null);
     setSrNo(String(maxSr + 1));
     setProducerName('');
     setProducerLogo('');
     setLogoFileName('');
     setProducts([createEmptyProduct()]);
+    if (logoInputRef.current) logoInputRef.current.value = '';
+    setShowAddInputModal(true);
+  };
+
+  const openEditModal = (group) => {
+    setEditingGroupId(group.id);
+    setSrNo(String(group.srNo || ''));
+    setProducerName(group.producerName || group.producer || '');
+    setProducerLogo(group.producerLogo || '');
+    setLogoFileName('');
+    const items = getProducts(group).map((p) => ({
+      productName: p.productName || '',
+      use: p.use || '',
+      validity: p.validity || ''
+    }));
+    setProducts(items.length > 0 ? items : [createEmptyProduct()]);
     if (logoInputRef.current) logoInputRef.current.value = '';
     setShowAddInputModal(true);
   };
@@ -82,7 +100,7 @@ export const ApprovedInputsTab = () => {
     const validProducts = products.filter((p) => p.productName.trim());
     if (!producerName.trim() || validProducts.length === 0) return;
 
-    addApprovedInput({
+    const payload = {
       srNo: srNo.trim(),
       producerName: producerName.trim(),
       producerLogo,
@@ -91,7 +109,14 @@ export const ApprovedInputsTab = () => {
         use: p.use.trim(),
         validity: p.validity.trim()
       }))
-    });
+    };
+
+    if (editingGroupId) {
+      updateApprovedInput(editingGroupId, payload);
+    } else {
+      addApprovedInput(payload);
+    }
+    setEditingGroupId(null);
     setShowAddInputModal(false);
   };
 
@@ -171,18 +196,28 @@ export const ApprovedInputsTab = () => {
                               className="max-h-16 max-w-[180px] object-contain"
                             />
                           )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (confirm(`Remove entire producer "${group.producerName}" (${items.length} products) from database?`)) {
-                                deleteApprovedInput(group.id);
-                              }
-                            }}
-                            className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-700 hover:underline"
-                          >
-                            <Trash2 className="w-3 h-3" />
-                            <span>Remove Producer</span>
-                          </button>
+                          <div className="flex items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(group)}
+                              className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1B3826] hover:underline"
+                            >
+                              <Edit className="w-3 h-3" />
+                              <span>Edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (confirm(`Remove entire producer "${group.producerName}" (${items.length} products) from database?`)) {
+                                  deleteApprovedInput(group.id);
+                                }
+                              }}
+                              className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-700 hover:underline"
+                            >
+                              <Trash2 className="w-3 h-3" />
+                              <span>Remove Producer</span>
+                            </button>
+                          </div>
                         </div>
                       </td>
                     )}
@@ -196,14 +231,24 @@ export const ApprovedInputsTab = () => {
                       {formatDateDDMMYYYY(prod.validity, prod.validity)}
                     </td>
                     <td className="py-3 px-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteProductFromGroup(group, pIdx)}
-                        className="p-1.5 text-rose-700 hover:bg-rose-50 rounded-lg"
-                        title="Remove Product Row"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      <div className="inline-flex items-center justify-end gap-1">
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(group)}
+                          className="p-1.5 text-[#1B3826] hover:bg-[#EFECE4] rounded-lg"
+                          title="Edit Producer & Products"
+                        >
+                          <Edit className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteProductFromGroup(group, pIdx)}
+                          className="p-1.5 text-rose-700 hover:bg-rose-50 rounded-lg"
+                          title="Remove Product Row"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ));
@@ -229,7 +274,9 @@ export const ApprovedInputsTab = () => {
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
           <div className="bg-[#FAF8F5] rounded-3xl max-w-2xl w-full border border-[#D5CEBF] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
             <div className="bg-[#1B3826] text-white px-5 py-4 flex items-center justify-between shrink-0">
-              <h3 className="font-serif text-lg font-bold">Add GOPCA Approved Input</h3>
+              <h3 className="font-serif text-lg font-bold">
+                {editingGroupId ? 'Edit GOPCA Approved Input' : 'Add GOPCA Approved Input'}
+              </h3>
               <button type="button" onClick={() => setShowAddInputModal(false)} className="p-1 text-white/80">✕</button>
             </div>
 
@@ -373,7 +420,7 @@ export const ApprovedInputsTab = () => {
                   type="submit"
                   className="px-5 py-2 text-xs font-semibold uppercase text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C]"
                 >
-                  Save to Database
+                  {editingGroupId ? 'Update Approved Input' : 'Save to Database'}
                 </button>
               </div>
             </form>

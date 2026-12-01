@@ -1,9 +1,10 @@
 import React, { useState, useRef } from 'react';
-import { Plus, Trash2, Search, Upload, FileSpreadsheet } from 'lucide-react';
+import { Plus, Trash2, Edit, Search, Upload, FileSpreadsheet } from 'lucide-react';
 import { useCMS } from '../../context/CMSContext';
 import { parseSpreadsheetFile, mapRowsToOperators } from '../../utils/excelParser';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 import { usePagination, TablePagination } from '../common/TablePagination';
+import { AddOperatorIcsModal } from './AddOperatorIcsModal';
 
 export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
   const {
@@ -20,6 +21,7 @@ export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [excelUploadStatus, setExcelUploadStatus] = useState(null);
   const [isUploadingExcel, setIsUploadingExcel] = useState(false);
+  const [editingOp, setEditingOp] = useState(null);
 
   const icsFileInputRef = useRef(null);
   const farmersFileInputRef = useRef(null);
@@ -258,7 +260,15 @@ export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
                   <td className="py-3.5 px-3 text-[11px] text-[#6F7D73] min-w-[100px]">
                     {op.remarks || '—'}
                   </td>
-                  <td className="py-3.5 px-3 text-right">
+                  <td className="py-3.5 px-3 text-right whitespace-nowrap">
+                    <button
+                      type="button"
+                      onClick={() => setEditingOp(op)}
+                      className="p-1.5 text-[#1B3826] hover:bg-[#EBF2ED] rounded-lg transition-colors mr-1"
+                      title="Edit"
+                    >
+                      <Edit className="w-4 h-4" />
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
@@ -290,6 +300,13 @@ export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
           itemLabel={isICS ? 'ICS groups' : 'operators'}
         />
       </div>
+
+      <AddOperatorIcsModal
+        isOpen={Boolean(editingOp)}
+        initialType={targetType}
+        editingItem={editingOp}
+        onClose={() => setEditingOp(null)}
+      />
     </div>
   );
 };

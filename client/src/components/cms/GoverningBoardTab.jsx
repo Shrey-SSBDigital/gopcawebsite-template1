@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Plus, Trash2, Upload, ShieldCheck } from 'lucide-react';
+import { Plus, Trash2, Upload, ShieldCheck, Edit } from 'lucide-react';
 import { useCMS } from '../../context/CMSContext';
 import { readAndResizeImage } from '../../utils/imageUpload';
 import { usePagination, TablePagination } from '../common/TablePagination';
@@ -14,10 +14,11 @@ const INITIAL_BOARD_FORM = {
 };
 
 export const GoverningBoardTab = () => {
-  const { governingBoard, addGoverningBoardMember, deleteGoverningBoardMember } = useCMS();
+  const { governingBoard, addGoverningBoardMember, updateGoverningBoardMember, deleteGoverningBoardMember } = useCMS();
   const pagination = usePagination(governingBoard, 10, 'board');
 
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingMemberId, setEditingMemberId] = useState(null);
   const [newMember, setNewMember] = useState(INITIAL_BOARD_FORM);
   const [photoFileName, setPhotoFileName] = useState('');
   const photoInputRef = useRef(null);
@@ -37,18 +38,39 @@ export const GoverningBoardTab = () => {
 
   const resetForm = () => {
     setShowAddModal(false);
+    setEditingMemberId(null);
     setPhotoFileName('');
     if (photoInputRef.current) photoInputRef.current.value = '';
     setNewMember(INITIAL_BOARD_FORM);
   };
 
+  const openEditModal = (member) => {
+    setEditingMemberId(member.id);
+    setNewMember({
+      name: member.name || '',
+      role: member.role || member.designation || 'Member',
+      address: member.address || member.rawName || '',
+      contactNumber: member.contactNumber || '',
+      email: member.email || '',
+      photo: member.photo || ''
+    });
+    setPhotoFileName('');
+    if (photoInputRef.current) photoInputRef.current.value = '';
+    setShowAddModal(true);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!newMember.name || !newMember.role) return;
-    addGoverningBoardMember({
+    const payload = {
       ...newMember,
       designation: newMember.role
-    });
+    };
+    if (editingMemberId) {
+      updateGoverningBoardMember(editingMemberId, payload);
+    } else {
+      addGoverningBoardMember(payload);
+    }
     resetForm();
   };
 
@@ -144,18 +166,28 @@ export const GoverningBoardTab = () => {
                   <td className="py-3.5 px-4 font-mono text-[#526055]">{member.contactNumber || '—'}</td>
                   <td className="py-3.5 px-4 text-[#1B3826] min-w-[240px] whitespace-nowrap">{member.email || '—'}</td>
                   <td className="py-3.5 px-4 text-right">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (confirm(`Remove Governing Board member "${member.name}" from database?`)) {
-                          deleteGoverningBoardMember(member.id);
-                        }
-                      }}
-                      className="p-1.5 text-rose-700 hover:bg-rose-50 rounded-lg"
-                      title="Delete Board Member"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="inline-flex items-center justify-end gap-1">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(member)}
+                        className="p-1.5 text-[#1B3826] hover:bg-[#EFECE4] rounded-lg"
+                        title="Edit Board Member"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (confirm(`Remove Governing Board member "${member.name}" from database?`)) {
+                            deleteGoverningBoardMember(member.id);
+                          }
+                        }}
+                        className="p-1.5 text-rose-700 hover:bg-rose-50 rounded-lg"
+                        title="Delete Board Member"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -180,7 +212,9 @@ export const GoverningBoardTab = () => {
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
           <div className="bg-[#FAF8F5] rounded-3xl max-w-lg w-full border border-[#D5CEBF] shadow-2xl overflow-hidden my-auto">
             <div className="bg-[#1B3826] text-white px-5 py-4 flex items-center justify-between">
-              <h3 className="font-serif text-lg font-bold">Add Governing Board Member</h3>
+              <h3 className="font-serif text-lg font-bold">
+                {editingMemberId ? 'Edit Governing Board Member' : 'Add Governing Board Member'}
+              </h3>
               <button type="button" onClick={resetForm} className="p-1 text-white/80">✕</button>
             </div>
 
@@ -308,7 +342,7 @@ export const GoverningBoardTab = () => {
                   type="submit"
                   className="px-5 py-2 text-xs font-semibold uppercase text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C]"
                 >
-                  Save Member to Database
+                  {editingMemberId ? 'Update Board Member' : 'Save Member to Database'}
                 </button>
               </div>
             </form>

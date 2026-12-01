@@ -25,15 +25,37 @@ const createEmptyOp = (operatorType = 'Individual Farmer') => ({
   scopeCertificateNo: ''
 });
 
-export const AddOperatorIcsModal = ({ isOpen, initialType = 'Individual Farmer', onClose }) => {
-  const { addOperator, addICS } = useCMS();
+const toDateInputValue = (val) => {
+  if (!val) return '';
+  const str = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+  const match = str.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
+  if (match) return `${match[3]}-${match[2]}-${match[1]}`;
+  return '';
+};
+
+export const AddOperatorIcsModal = ({ isOpen, initialType = 'Individual Farmer', editingItem = null, onClose }) => {
+  const { addOperator, updateOperator, addICS, updateICS } = useCMS();
   const [newOp, setNewOp] = useState(() => createEmptyOp(initialType));
+  const isEditing = Boolean(editingItem);
 
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return;
+    if (editingItem) {
+      setNewOp({
+        ...createEmptyOp(editingItem.operatorType || initialType),
+        ...editingItem,
+        operatorType: editingItem.operatorType || initialType,
+        validFrom: toDateInputValue(editingItem.validFrom),
+        validUntil: toDateInputValue(editingItem.validUntil),
+        crops:
+          editingItem.crops ||
+          (Array.isArray(editingItem.cropTypes) ? editingItem.cropTypes.join(', ') : '')
+      });
+    } else {
       setNewOp(createEmptyOp(initialType));
     }
-  }, [isOpen, initialType]);
+  }, [isOpen, initialType, editingItem]);
 
   if (!isOpen) return null;
 
@@ -62,7 +84,13 @@ export const AddOperatorIcsModal = ({ isOpen, initialType = 'Individual Farmer',
         (newOp.registrationNumber ? newOp.registrationNumber.replace(/^ORG-/, 'ORG/SC/') : '')
     };
 
-    if (newOp.operatorType === 'Grower Group (ICS)') {
+    if (isEditing) {
+      if (newOp.operatorType === 'Grower Group (ICS)') {
+        updateICS(editingItem.id, payload);
+      } else {
+        updateOperator(editingItem.id, payload);
+      }
+    } else if (newOp.operatorType === 'Grower Group (ICS)') {
       addICS(payload);
     } else {
       addOperator(payload);
@@ -75,7 +103,11 @@ export const AddOperatorIcsModal = ({ isOpen, initialType = 'Individual Farmer',
       <div className="bg-[#FAF8F5] rounded-3xl max-w-2xl w-full border border-[#D5CEBF] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
         <div className="bg-[#1B3826] text-white px-5 py-4 flex items-center justify-between shrink-0">
           <h3 className="font-serif text-lg font-bold">
-            {newOp.operatorType === 'Grower Group (ICS)'
+            {isEditing
+              ? newOp.operatorType === 'Grower Group (ICS)'
+                ? 'Edit ICS Grower Group'
+                : 'Edit Farmer Operator'
+              : newOp.operatorType === 'Grower Group (ICS)'
               ? 'Add ICS Grower Group'
               : 'Add Farmer Operator'}
           </h3>
@@ -276,7 +308,11 @@ export const AddOperatorIcsModal = ({ isOpen, initialType = 'Individual Farmer',
               type="submit"
               className="px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C]"
             >
-              {newOp.operatorType === 'Grower Group (ICS)' ? 'Save ICS to Database' : 'Save Operator to Database'}
+              {isEditing
+                ? 'Update in Database'
+                : newOp.operatorType === 'Grower Group (ICS)'
+                ? 'Save ICS to Database'
+                : 'Save Operator to Database'}
             </button>
           </div>
         </form>
