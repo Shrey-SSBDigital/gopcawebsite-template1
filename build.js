@@ -8,9 +8,11 @@ try {
 
   if (hasClientFolder) {
     console.log('==> Building GOPCA Web Portal from repository root...');
-    if (!fs.existsSync(path.join(cwd, 'client', 'node_modules'))) {
+    const hasClientModules = fs.existsSync(path.join(cwd, 'client', 'node_modules'));
+    const hasRouter = fs.existsSync(path.join(cwd, 'client', 'node_modules', 'react-router-dom'));
+    if (!hasClientModules || !hasRouter || process.env.VERCEL) {
       console.log('==> Installing client dependencies...');
-      execSync('npm --prefix client install', { stdio: 'inherit' });
+      execSync('npm --prefix client install --no-audit --no-fund', { stdio: 'inherit' });
     }
     console.log('==> Running Vite build...');
     execSync('npm --prefix client run build', { stdio: 'inherit' });
