@@ -295,23 +295,23 @@ export const InfoSubViews = ({ pageType, onNavigate, onOpenApply }) => {
                     <button
                       type="button"
                       onClick={() => setOpenFaq(isOpen ? null : faqId)}
-                      className="w-full text-left p-5 flex items-center justify-between gap-4 text-xs sm:text-sm font-semibold text-[#18231C] hover:bg-[#FAF8F5]"
+                      className="w-full text-left p-5 sm:p-6 flex items-center justify-between gap-4 text-base sm:text-lg font-semibold text-[#18231C] hover:bg-[#FAF8F5]"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="font-mono text-xs px-2 py-0.5 rounded bg-[#EBF2ED] text-[#1B3826]">
+                        <span className="font-mono text-sm px-2.5 py-1 rounded bg-[#EBF2ED] text-[#1B3826]">
                           Q{qNum}
                         </span>
                         <span>{questionText}</span>
                       </div>
                       {isOpen ? (
-                        <ChevronUp className="w-4 h-4 text-[#8C6D37] shrink-0" />
+                        <ChevronUp className="w-5 h-5 text-[#8C6D37] shrink-0" />
                       ) : (
-                        <ChevronDown className="w-4 h-4 text-[#8C6D37] shrink-0" />
+                        <ChevronDown className="w-5 h-5 text-[#8C6D37] shrink-0" />
                       )}
                     </button>
 
                     {isOpen && (
-                      <div className="px-5 pb-5 pt-1 text-xs text-[#4F5E53] leading-relaxed border-t border-[#EDE7DC] bg-[#FAF8F5]/50 whitespace-pre-line">
+                      <div className="px-5 sm:px-6 pb-6 pt-3 text-sm sm:text-base text-[#38463D] leading-relaxed border-t border-[#EDE7DC] bg-[#FAF8F5]/50 whitespace-pre-line">
                         {answerText}
                       </div>
                     )}

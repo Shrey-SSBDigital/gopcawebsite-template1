@@ -73,6 +73,7 @@ async function connectDB() {
     const Banner = require('./models/Banner');
     const Album = require('./models/Album');
     const InspectionPlan = require('./models/InspectionPlan');
+    const FAQ = require('./models/FAQ');
     const seedData = loadStore();
 
     if ((await Operator.countDocuments()) === 0 && Array.isArray(seedData.operators)) {
@@ -133,6 +134,11 @@ async function connectDB() {
         await InspectionPlan.insertMany(plansToSeed, { ordered: false }).catch(() => {});
         console.log(`✓ Seeded ${plansToSeed.length} Annual Inspection Plan(s) into MongoDB.`);
       }
+    }
+
+    if ((await FAQ.countDocuments()) === 0 && Array.isArray(seedData.faqs) && seedData.faqs.length > 0) {
+      await FAQ.insertMany(seedData.faqs, { ordered: false }).catch(() => {});
+      console.log(`✓ Seeded ${seedData.faqs.length} FAQs into MongoDB.`);
     }
   } catch (err) {
     isMongoConnected = false;

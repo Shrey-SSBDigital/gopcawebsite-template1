@@ -375,6 +375,34 @@ export const api = {
     return await handleResponse(res);
   },
 
+  // FAQs
+  getFAQs: async () => {
+    const res = await fetch(`${API_BASE}/faqs`);
+    return await handleResponse(res);
+  },
+  addFAQ: async (data) => {
+    const res = await fetch(`${API_BASE}/faqs`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return await handleResponse(res);
+  },
+  updateFAQ: async (id, data) => {
+    const res = await fetch(`${API_BASE}/faqs/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return await handleResponse(res);
+  },
+  deleteFAQ: async (id) => {
+    const res = await fetch(`${API_BASE}/faqs/${id}`, {
+      method: 'DELETE'
+    });
+    return await handleResponse(res);
+  },
+
   // Reset
   resetDatabase: async () => {
     const res = await fetch(`${API_BASE}/reset`, { method: 'POST' });

@@ -62,7 +62,7 @@ export const CMSProvider = ({ children }) => {
       try {
         const statsRes = await api.getStats();
         if (statsRes.success) {
-          const [opsRes, icsRes, staffRes, gbRes, banRes, albRes, planRes, appsRes, inqRes, circRes, inpRes, dlRes] = await Promise.allSettled([
+          const [opsRes, icsRes, staffRes, gbRes, banRes, albRes, planRes, faqRes, appsRes, inqRes, circRes, inpRes, dlRes] = await Promise.allSettled([
             api.getOperators(),
             api.getICS(),
             api.getStaff(),
@@ -70,6 +70,7 @@ export const CMSProvider = ({ children }) => {
             api.getBanners(),
             api.getAlbums(),
             api.getInspectionPlans(),
+            api.getFAQs(),
             api.getApplications(),
             api.getInquiries(),
             api.getCirculars(),
@@ -107,6 +108,9 @@ export const CMSProvider = ({ children }) => {
               if (planRes.value.plans[0]?.rows) {
                 next.inspectionPlan = planRes.value.plans[0].rows;
               }
+            }
+            if (faqRes.status === 'fulfilled' && Array.isArray(faqRes.value?.faqs)) {
+              next.faqs = faqRes.value.faqs;
             }
             if (appsRes.status === 'fulfilled' && appsRes.value?.applications?.length) {
               next.applications = appsRes.value.applications;
@@ -641,6 +645,47 @@ export const CMSProvider = ({ children }) => {
     showNotification('Photo album removed from database.');
   };
 
+  // FAQs
+  const addFAQ = async (faq) => {
+    const list = data.faqs || [];
+    const maxNum = list.length > 0 ? Math.max(...list.map((f) => Number(f.questionNumber) || 0)) : 0;
+    const newFAQ = {
+      ...faq,
+      id: `faq-${Date.now()}`,
+      questionNumber: Number(faq.questionNumber) || maxNum + 1
+    };
+    setData((prev) => ({
+      ...prev,
+      faqs: [...(prev.faqs || []), newFAQ]
+    }));
+    try {
+      await api.addFAQ(newFAQ);
+    } catch (e) {}
+    showNotification(`FAQ Q${newFAQ.questionNumber} added to database.`);
+  };
+
+  const updateFAQ = async (id, updates) => {
+    setData((prev) => ({
+      ...prev,
+      faqs: (prev.faqs || []).map((f) => (String(f.id) === String(id) ? { ...f, ...updates } : f))
+    }));
+    try {
+      await api.updateFAQ(id, updates);
+    } catch (e) {}
+    showNotification('FAQ updated in database.');
+  };
+
+  const deleteFAQ = async (id) => {
+    setData((prev) => ({
+      ...prev,
+      faqs: (prev.faqs || []).filter((f) => String(f.id) !== String(id))
+    }));
+    try {
+      await api.deleteFAQ(id);
+    } catch (e) {}
+    showNotification('FAQ removed from database.');
+  };
+
   // Inquiries
   const addInquiry = async (inq) => {
     const newInq = {
@@ -803,6 +848,9 @@ export const CMSProvider = ({ children }) => {
     terminatedOps: data.terminatedOps || [],
     suspendedOps: data.suspendedOps || [],
     faqs: data.faqs || [],
+    addFAQ,
+    updateFAQ,
+    deleteFAQ,
     photos: data.photos || [],
     videos: data.videos || [],
     officers: data.officers || [],

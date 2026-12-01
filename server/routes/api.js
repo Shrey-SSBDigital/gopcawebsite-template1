@@ -17,6 +17,7 @@ const approvedInputController = require('../controllers/approvedInputController'
 const bannerController = require('../controllers/bannerController');
 const albumController = require('../controllers/albumController');
 const inspectionPlanController = require('../controllers/inspectionPlanController');
+const faqController = require('../controllers/faqController');
 
 // Helper to get collection either from DB or Store
 const getCollection = (name) => {
@@ -334,6 +335,12 @@ router.get('/inspection-plans', inspectionPlanController.getInspectionPlans);
 router.post('/inspection-plans', inspectionPlanController.upsertInspectionPlan);
 router.put('/inspection-plans/:yearOrId', inspectionPlanController.upsertInspectionPlan);
 router.delete('/inspection-plans/:yearOrId', inspectionPlanController.deleteInspectionPlan);
+
+// ================= FAQS =================
+router.get('/faqs', faqController.getFAQs);
+router.post('/faqs', faqController.createFAQ);
+router.put('/faqs/:id', faqController.updateFAQ);
+router.delete('/faqs/:id', faqController.deleteFAQ);
 
 // ================= BACKUP & RESET =================
 router.get('/backup', (req, res) => {

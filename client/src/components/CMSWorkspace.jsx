@@ -16,7 +16,8 @@ import {
   FileSpreadsheet,
   Image as ImageIcon,
   FolderOpen,
-  Calendar
+  Calendar,
+  HelpCircle
 } from 'lucide-react';
 import { OverviewTab } from './cms/OverviewTab';
 import { OperatorsIcsTab } from './cms/OperatorsIcsTab';
@@ -26,6 +27,7 @@ import { GoverningBoardTab } from './cms/GoverningBoardTab';
 import { BannersTab } from './cms/BannersTab';
 import { AlbumsTab } from './cms/AlbumsTab';
 import { InspectionPlanTab } from './cms/InspectionPlanTab';
+import { FAQsTab } from './cms/FAQsTab';
 import { ApprovedInputsTab } from './cms/ApprovedInputsTab';
 import { CircularsTab, PublishCircularModal } from './cms/CircularsTab';
 import { InquiriesTab } from './cms/InquiriesTab';
@@ -45,6 +47,7 @@ export const CMSWorkspace = ({ onReturnToPublicSite, onLogout }) => {
     banners,
     albums,
     inspectionPlans,
+    faqs,
     inquiries,
     notification
   } = useCMS();
@@ -68,6 +71,7 @@ export const CMSWorkspace = ({ onReturnToPublicSite, onLogout }) => {
     { id: 'inputs', label: `Approved Inputs (${approvedInputs.length})`, icon: FlaskConical },
     { id: 'inspection-plan', label: `Inspection Plans (${inspectionPlans.length})`, icon: Calendar },
     { id: 'circulars', label: `Circulars (${circulars.length})`, icon: Bell },
+    { id: 'faqs', label: `FAQs (${faqs.length})`, icon: HelpCircle },
     { id: 'downloads', label: `Downloads (${downloads.length})`, icon: Download },
     { id: 'inquiries', label: `Inquiries (${inquiries.length})`, icon: Mail },
     { id: 'settings', label: 'Backup & Reset', icon: Settings }
@@ -186,6 +190,7 @@ export const CMSWorkspace = ({ onReturnToPublicSite, onLogout }) => {
         {activeTab === 'circulars' && (
           <CircularsTab onOpenPublishModal={() => setShowAddCircModal(true)} />
         )}
+        {activeTab === 'faqs' && <FAQsTab />}
         {activeTab === 'inquiries' && <InquiriesTab />}
         {activeTab === 'settings' && <SettingsTab />}
       </main>
