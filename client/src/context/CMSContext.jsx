@@ -62,11 +62,12 @@ export const CMSProvider = ({ children }) => {
       try {
         const statsRes = await api.getStats();
         if (statsRes.success) {
-          const [opsRes, icsRes, staffRes, gbRes, appsRes, inqRes, circRes, inpRes, dlRes] = await Promise.allSettled([
+          const [opsRes, icsRes, staffRes, gbRes, banRes, appsRes, inqRes, circRes, inpRes, dlRes] = await Promise.allSettled([
             api.getOperators(),
             api.getICS(),
             api.getStaff(),
             api.getGoverningBoard(),
+            api.getBanners(),
             api.getApplications(),
             api.getInquiries(),
             api.getCirculars(),
@@ -92,6 +93,9 @@ export const CMSProvider = ({ children }) => {
             }
             if (gbRes.status === 'fulfilled' && Array.isArray(gbRes.value?.governingBoard)) {
               next.governingBoard = gbRes.value.governingBoard;
+            }
+            if (banRes.status === 'fulfilled' && Array.isArray(banRes.value?.banners)) {
+              next.banners = banRes.value.banners;
             }
             if (appsRes.status === 'fulfilled' && appsRes.value?.applications?.length) {
               next.applications = appsRes.value.applications;
@@ -489,6 +493,45 @@ export const CMSProvider = ({ children }) => {
     showNotification('Governing Board member removed from database.');
   };
 
+  // Home Banners
+  const addBanner = async (banner) => {
+    const newBanner = {
+      ...banner,
+      id: `ban-${Date.now()}`,
+      order: (data.banners || []).length + 1
+    };
+    setData((prev) => ({
+      ...prev,
+      banners: [...(prev.banners || []), newBanner]
+    }));
+    try {
+      await api.addBanner(newBanner);
+    } catch (e) {}
+    showNotification(`Home banner "${newBanner.title}" added to database.`);
+  };
+
+  const updateBanner = async (id, updates) => {
+    setData((prev) => ({
+      ...prev,
+      banners: (prev.banners || []).map((b) => (String(b.id) === String(id) ? { ...b, ...updates } : b))
+    }));
+    try {
+      await api.updateBanner(id, updates);
+    } catch (e) {}
+    showNotification('Home banner updated.');
+  };
+
+  const deleteBanner = async (id) => {
+    setData((prev) => ({
+      ...prev,
+      banners: (prev.banners || []).filter((b) => String(b.id) !== String(id))
+    }));
+    try {
+      await api.deleteBanner(id);
+    } catch (e) {}
+    showNotification('Home banner removed from database.');
+  };
+
   // Inquiries
   const addInquiry = async (inq) => {
     const newInq = {
@@ -661,6 +704,9 @@ export const CMSProvider = ({ children }) => {
     deleteApplication,
     stats: data.stats || [],
     banners: data.banners || [],
+    addBanner,
+    updateBanner,
+    deleteBanner,
     albums: data.albums || [],
     rti: data.rti || {},
     streams: data.streams || [],

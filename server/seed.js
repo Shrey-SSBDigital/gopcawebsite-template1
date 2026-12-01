@@ -8,6 +8,7 @@ const ICS = require('./models/ICS');
 const Staff = require('./models/Staff');
 const GoverningBoard = require('./models/GoverningBoard');
 const ApprovedInput = require('./models/ApprovedInput');
+const Banner = require('./models/Banner');
 
 dotenv.config({ path: path.join(__dirname, '.env') });
 
@@ -36,6 +37,11 @@ async function seedDatabase() {
   const staffList = data.staff || [];
   const boardList = data.governingBoard || [];
   const inputsList = data.approvedInputs || [];
+  const bannersList = (data.banners || []).map((b, idx) => ({
+    ...b,
+    id: String(b.id || `ban-${idx + 1}`),
+    order: b.order !== undefined ? Number(b.order) : idx + 1
+  }));
 
   await Operator.deleteMany({});
   if (farmers.length > 0) await Operator.insertMany(farmers, { ordered: false });
@@ -52,7 +58,10 @@ async function seedDatabase() {
   await ApprovedInput.deleteMany({});
   if (inputsList.length > 0) await ApprovedInput.insertMany(inputsList, { ordered: false });
 
-  console.log(`Seeded MongoDB: ${farmers.length} Farmer Operators, ${icsList.length} ICS Grower Groups, ${staffList.length} Staff, ${boardList.length} Governing Board, ${inputsList.length} Approved Inputs.`);
+  await Banner.deleteMany({});
+  if (bannersList.length > 0) await Banner.insertMany(bannersList, { ordered: false });
+
+  console.log(`Seeded MongoDB: ${farmers.length} Farmer Operators, ${icsList.length} ICS Grower Groups, ${staffList.length} Staff, ${boardList.length} Governing Board, ${inputsList.length} Approved Inputs, ${bannersList.length} Banners.`);
 
   await mongoose.disconnect();
   process.exit(0);

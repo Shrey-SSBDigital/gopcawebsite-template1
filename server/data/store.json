@@ -11606,5 +11606,161 @@
     "publicFieldInspection": "/images/gopca_field_inspection_1793874076841.jpg",
     "publicGrowerCommunity": "/images/gopca_grower_community_1793874077498.jpg",
     "publicOrganicHarvest": "/images/gopca_organic_harvest_1793874076295.jpg"
-  }
+  },
+  "banners": [
+    {
+      "id": 1,
+      "image": "/BannerImageFile/WELCOMINGDYNEMICDIRECTION1214202541117PM.jpg",
+      "title": "Welcoming Dynamic Leadership & Direction",
+      "subtitle": "Strengthening Organic Certification Governance across Gujarat",
+      "tag": "Leadership"
+    },
+    {
+      "id": 2,
+      "image": "/BannerImageFile/PRAKRUTIKDANGICSCERTIFICATION762022124731PM.jpg",
+      "title": "Prakrutik Dang ICS Certification Milestone",
+      "subtitle": "Empowering tribal organic farming groups in the Dang district",
+      "tag": "Prakrutik Kheti"
+    },
+    {
+      "id": 3,
+      "image": "/BannerImageFile/GOVERNINGBOARDMEETING2726202163026PM.jpeg",
+      "title": "GOPCA Governing Board Meeting",
+      "subtitle": "Strategic state-level policy formulation and operational oversight",
+      "tag": "Governance"
+    },
+    {
+      "id": 4,
+      "image": "/BannerImageFile/ADVISORYCOMMITTEEMEET20251214202543038PM.jpeg",
+      "title": "Advisory Committee Meet 2025-2026",
+      "subtitle": "Aligning certification standards with international benchmarks",
+      "tag": "Advisory"
+    },
+    {
+      "id": 5,
+      "image": "/BannerImageFile/REPRESENTATIONGOPCABIOFACH20251214202541055PM.jpg",
+      "title": "GOPCA Representation at Biofach 2025",
+      "subtitle": "Showcasing Gujarat certified organic commodities at premier trade forums",
+      "tag": "Biofach 2025"
+    },
+    {
+      "id": 6,
+      "image": "/BannerImageFile/GOPCASTAFFTRAINING942023112328AM.jpg",
+      "title": "GOPCA Technical Staff Training Session",
+      "subtitle": "Continuous capacity building for lead evaluators and inspectors",
+      "tag": "Capacity Building"
+    },
+    {
+      "id": 7,
+      "image": "/BannerImageFile/APEDATrainingDec20231230202355940PM.jpeg",
+      "title": "APEDA Technical Accreditation Training",
+      "subtitle": "Rigorous auditor competency enhancement under NPOP standards",
+      "tag": "APEDA Training"
+    },
+    {
+      "id": 8,
+      "image": "/BannerImageFile/APEDATRAINING726202163310PM.jpeg",
+      "title": "APEDA Lead Auditor Certification Program",
+      "subtitle": "Standardizing organic evaluation protocols nationwide",
+      "tag": "NPOP Compliance"
+    },
+    {
+      "id": 9,
+      "image": "/BannerImageFile/APEDAAUDITORREVIEWERTRAININGDEC20231230202362624PM.jpeg",
+      "title": "Auditor & Reviewer Advanced Training Workshop",
+      "subtitle": "TraceNet documentation and multi-tier verification workflows",
+      "tag": "TraceNet Workshop"
+    },
+    {
+      "id": 10,
+      "image": "/BannerImageFile/ICSMANGROLVISIT,DIRECTORGOPCA942023103059AM.jpeg",
+      "title": "Director GOPCA Inspection Visit to ICS Mangrol",
+      "subtitle": "Direct field surveillance and grower group verification in Saurashtra",
+      "tag": "Field Inspection"
+    },
+    {
+      "id": 11,
+      "image": "/BannerImageFile/FIELDVISIT,EVALUATIONCOMMITTEEAPEDA942023112527AM.jpg",
+      "title": "APEDA Evaluation Committee On-Site Field Visit",
+      "subtitle": "Rigorous peer inspection of GOPCA certified organic agricultural plots",
+      "tag": "APEDA Audit"
+    },
+    {
+      "id": 12,
+      "image": "/BannerImageFile/TRAININGONPROCESSING&HANDLLING1214202534919PM.jpg",
+      "title": "Training on Processing & Post-Harvest Handling",
+      "subtitle": "Maintaining organic chain of custody from farm to packaged consumer unit",
+      "tag": "Processing"
+    },
+    {
+      "id": 13,
+      "image": "/BannerImageFile/OGGFARMERSVERIFICATIOPN1214202565921PM.jpg",
+      "title": "Organic Grower Group (OGG) Farmer Verification",
+      "subtitle": "Transparent on-farm verification and internal control system reviews",
+      "tag": "Farmer Verification"
+    },
+    {
+      "id": 14,
+      "image": "/BannerImageFile/NPOP8thEDITIONTRAININGtoASOCA1214202535744PM.jpg",
+      "title": "NPOP 8th Edition Implementation Training",
+      "subtitle": "Institutional orientation to updated national organic standards",
+      "tag": "NPOP 8th Edition"
+    },
+    {
+      "id": 15,
+      "image": "/BannerImageFile/FARMERSUPDATIONtowardsNPOP8thEDITION1214202541550PM.jpg",
+      "title": "Grassroots Farmers Updation on NPOP 8th Edition",
+      "subtitle": "Demystifying conversion timelines, buffer zones, and record maintenance",
+      "tag": "Grassroots Outreach"
+    },
+    {
+      "id": 16,
+      "image": "/BannerImageFile/ORGANICGROWERSINTERACTION94202394314AM.jpeg",
+      "title": "Organic Growers Interactive Consultation",
+      "subtitle": "Direct dialogue with certified farmers addressing certification challenges",
+      "tag": "Growers Forum"
+    },
+    {
+      "id": 17,
+      "image": "/BannerImageFile/DANGFARMERS942023111213AM.jpg",
+      "title": "Dang Organic Farmers Congregation",
+      "subtitle": "Celebrating 100% natural and organic agricultural practices in Dang",
+      "tag": "Dang Kheti"
+    },
+    {
+      "id": 18,
+      "image": "/BannerImageFile/PrakrutikDangDeclarationCeremony318202455804PM.jpeg",
+      "title": "Prakrutik Dang Official Certification Ceremony",
+      "subtitle": "State-wide recognition of organic grower group accomplishments",
+      "tag": "Declaration Ceremony"
+    },
+    {
+      "id": 19,
+      "image": "/BannerImageFile/AMULVISIT,DIRECTOR,APEDA942023105832AM.jpg",
+      "title": "Joint Visit with Director APEDA to Amul Facilities",
+      "subtitle": "Exploring large-scale organic dairy and value-chain certification synergies",
+      "tag": "Organic Dairy"
+    },
+    {
+      "id": 20,
+      "image": "/BannerImageFile/APEDATRAINING2726202163354PM.jpeg",
+      "title": "GOPCA Core Team APEDA Refresher Sessions",
+      "subtitle": "Stringent standard operating procedures for pesticide residue testing",
+      "tag": "Quality Assurance"
+    },
+    {
+      "id": 21,
+      "image": "/BannerImageFile/GIRCOW-THEPRIDEOFGUJARAT628202473332PM.jpg",
+      "title": "Gir Cow - The Pride of Gujarat & Ecological Farming",
+      "subtitle": "Indigenous cattle-based formulations as the cornerstone of natural farming",
+      "tag": "Indigenous Breeds"
+    },
+    {
+      "id": 22,
+      "image": "/BannerImageFile/ICSTrainigatUTTARAKHAND942023102407AM.jpeg",
+      "title": "Inter-State Knowledge Exchange: ICS Training in Uttarakhand",
+      "subtitle": "Fostering best practices in mountain and hill organic farming ecosystems",
+      "tag": "Interstate Exchange"
+    }
+  ]
 }

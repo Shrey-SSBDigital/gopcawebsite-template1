@@ -14,6 +14,7 @@ const icsController = require('../controllers/icsController');
 const staffController = require('../controllers/staffController');
 const governingBoardController = require('../controllers/governingBoardController');
 const approvedInputController = require('../controllers/approvedInputController');
+const bannerController = require('../controllers/bannerController');
 
 // Helper to get collection either from DB or Store
 const getCollection = (name) => {
@@ -313,6 +314,12 @@ router.get('/governing-board', governingBoardController.getGoverningBoard);
 router.post('/governing-board', governingBoardController.createGoverningBoardMember);
 router.put('/governing-board/:id', governingBoardController.updateGoverningBoardMember);
 router.delete('/governing-board/:id', governingBoardController.deleteGoverningBoardMember);
+
+// ================= HOME BANNERS =================
+router.get('/banners', bannerController.getBanners);
+router.post('/banners', bannerController.createBanner);
+router.put('/banners/:id', bannerController.updateBanner);
+router.delete('/banners/:id', bannerController.deleteBanner);
 
 // ================= BACKUP & RESET =================
 router.get('/backup', (req, res) => {

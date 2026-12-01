@@ -299,6 +299,34 @@ export const api = {
     return await handleResponse(res);
   },
 
+  // Home Banners
+  getBanners: async () => {
+    const res = await fetch(`${API_BASE}/banners`);
+    return await handleResponse(res);
+  },
+  addBanner: async (data) => {
+    const res = await fetch(`${API_BASE}/banners`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return await handleResponse(res);
+  },
+  updateBanner: async (id, data) => {
+    const res = await fetch(`${API_BASE}/banners/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return await handleResponse(res);
+  },
+  deleteBanner: async (id) => {
+    const res = await fetch(`${API_BASE}/banners/${id}`, {
+      method: 'DELETE'
+    });
+    return await handleResponse(res);
+  },
+
   // Reset
   resetDatabase: async () => {
     const res = await fetch(`${API_BASE}/reset`, { method: 'POST' });

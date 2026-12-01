@@ -14,7 +14,8 @@ import {
   Mail,
   Settings,
   CheckCircle2,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Image as ImageIcon
 } from 'lucide-react';
 import { OverviewTab } from './cms/OverviewTab';
 import { OperatorsIcsTab } from './cms/OperatorsIcsTab';
@@ -22,6 +23,7 @@ import { AddOperatorIcsModal } from './cms/AddOperatorIcsModal';
 import { ApplicationsTab } from './cms/ApplicationsTab';
 import { StaffTab } from './cms/StaffTab';
 import { GoverningBoardTab } from './cms/GoverningBoardTab';
+import { BannersTab } from './cms/BannersTab';
 import { ApprovedInputsTab } from './cms/ApprovedInputsTab';
 import { CircularsTab, PublishCircularModal } from './cms/CircularsTab';
 import { InquiriesTab } from './cms/InquiriesTab';
@@ -38,6 +40,7 @@ export const CMSWorkspace = ({ onReturnToPublicSite, onLogout }) => {
     downloads,
     staff,
     governingBoard,
+    banners,
     inquiries,
     applications,
     notification
@@ -57,6 +60,7 @@ export const CMSWorkspace = ({ onReturnToPublicSite, onLogout }) => {
     { id: 'ics', label: `ICS (${icsList.length})`, icon: FileSpreadsheet },
     { id: 'staff', label: `Personnel & Staff (${staff.length})`, icon: UserCheck },
     { id: 'board', label: `Governing Board (${governingBoard.length})`, icon: ShieldCheck },
+    { id: 'banners', label: `Home Banners (${banners.length})`, icon: ImageIcon },
     { id: 'applications', label: `Applications (${applications.length})`, icon: FileCheck },
     { id: 'inputs', label: `Approved Inputs (${approvedInputs.length})`, icon: FlaskConical },
     { id: 'circulars', label: `Circulars (${circulars.length})`, icon: Bell },
@@ -173,6 +177,7 @@ export const CMSWorkspace = ({ onReturnToPublicSite, onLogout }) => {
         {activeTab === 'applications' && <ApplicationsTab />}
         {activeTab === 'staff' && <StaffTab />}
         {activeTab === 'board' && <GoverningBoardTab />}
+        {activeTab === 'banners' && <BannersTab />}
         {activeTab === 'inputs' && <ApprovedInputsTab />}
         {activeTab === 'circulars' && (
           <CircularsTab onOpenPublishModal={() => setShowAddCircModal(true)} />

@@ -70,6 +70,7 @@ async function connectDB() {
     const Staff = require('./models/Staff');
     const GoverningBoard = require('./models/GoverningBoard');
     const ApprovedInput = require('./models/ApprovedInput');
+    const Banner = require('./models/Banner');
     const seedData = loadStore();
 
     if ((await Operator.countDocuments()) === 0 && Array.isArray(seedData.operators)) {
@@ -103,6 +104,16 @@ async function connectDB() {
     if ((await ApprovedInput.countDocuments()) === 0 && Array.isArray(seedData.approvedInputs) && seedData.approvedInputs.length > 0) {
       await ApprovedInput.insertMany(seedData.approvedInputs, { ordered: false }).catch(() => {});
       console.log(`✓ Seeded ${seedData.approvedInputs.length} Approved Inputs into MongoDB.`);
+    }
+
+    if ((await Banner.countDocuments()) === 0 && Array.isArray(seedData.banners) && seedData.banners.length > 0) {
+      const normalizedBanners = seedData.banners.map((b, idx) => ({
+        ...b,
+        id: String(b.id || `ban-${idx + 1}`),
+        order: b.order !== undefined ? Number(b.order) : idx + 1
+      }));
+      await Banner.insertMany(normalizedBanners, { ordered: false }).catch(() => {});
+      console.log(`✓ Seeded ${normalizedBanners.length} Home Banners into MongoDB.`);
     }
   } catch (err) {
     isMongoConnected = false;
