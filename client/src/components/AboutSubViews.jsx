@@ -14,7 +14,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 
-export const AboutSubViews = ({ view, onNavigate, onOpenApply }) => {
+export const AboutSubViews = ({ view, onNavigate }) => {
   const { staff, governingBoard } = useCMS();
 
   return (
@@ -79,13 +79,6 @@ export const AboutSubViews = ({ view, onNavigate, onOpenApply }) => {
               </div>
 
               <div className="pt-4 flex flex-wrap items-center gap-3">
-                <button
-                  onClick={onOpenApply}
-                  className="inline-flex items-center gap-2 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-colors shadow-sm"
-                >
-                  <span>Apply for Organic Certification</span>
-                  <ArrowRight className="w-4 h-4 text-[#D4A373]" />
-                </button>
                 <button
                   onClick={() => onNavigate('governing-board')}
                   className="inline-flex items-center gap-2 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#1B3826] bg-[#FAF8F5] border border-[#D5CEBF] rounded-xl hover:bg-[#EFE9DC] transition-colors"

@@ -14,7 +14,6 @@ import { CMSPage } from '../pages/CMSPage';
 export const AppRoutes = ({
   currentPage,
   onNavigate,
-  onOpenApply,
   onOpenAdminCMS,
   onSelectOperator
 }) => {
@@ -27,7 +26,6 @@ export const AppRoutes = ({
           <PublicLayout
             currentPage={currentPage}
             onNavigate={onNavigate}
-            onOpenApply={onOpenApply}
             onOpenAdminCMS={onOpenAdminCMS}
           />
         }
@@ -36,7 +34,6 @@ export const AppRoutes = ({
           path={PAGE_PATHS.home}
           element={
             <HomePage
-              onOpenApply={onOpenApply}
               onNavigate={onNavigate}
               onSelectOperator={onSelectOperator}
             />
@@ -46,33 +43,33 @@ export const AppRoutes = ({
         {/* About */}
         <Route
           path={PAGE_PATHS.about}
-          element={<AboutPages view="about" onNavigate={onNavigate} onOpenApply={onOpenApply} />}
+          element={<AboutPages view="about" onNavigate={onNavigate} />}
         />
         <Route
           path={PAGE_PATHS['governing-board']}
-          element={<AboutPages view="governing-board" onNavigate={onNavigate} onOpenApply={onOpenApply} />}
+          element={<AboutPages view="governing-board" onNavigate={onNavigate} />}
         />
         <Route
           path={PAGE_PATHS.staff}
-          element={<AboutPages view="staff" onNavigate={onNavigate} onOpenApply={onOpenApply} />}
+          element={<AboutPages view="staff" onNavigate={onNavigate} />}
         />
         <Route
           path={PAGE_PATHS.services}
-          element={<AboutPages view="services" onNavigate={onNavigate} onOpenApply={onOpenApply} />}
+          element={<AboutPages view="services" onNavigate={onNavigate} />}
         />
         <Route
           path={PAGE_PATHS.policy}
-          element={<AboutPages view="policy" onNavigate={onNavigate} onOpenApply={onOpenApply} />}
+          element={<AboutPages view="policy" onNavigate={onNavigate} />}
         />
         <Route
           path={PAGE_PATHS.accreditation}
-          element={<AboutPages view="accreditation" onNavigate={onNavigate} onOpenApply={onOpenApply} />}
+          element={<AboutPages view="accreditation" onNavigate={onNavigate} />}
         />
 
         {/* Certification */}
         <Route
           path={PAGE_PATHS.certification}
-          element={<CertificationPage onOpenApply={onOpenApply} onNavigate={onNavigate} />}
+          element={<CertificationPage onNavigate={onNavigate} />}
         />
 
         {/* Standards */}
@@ -134,27 +131,27 @@ export const AppRoutes = ({
         <Route path={PAGE_PATHS.contact} element={<ContactPage />} />
         <Route
           path={PAGE_PATHS.inquiry}
-          element={<ResourcesPage pageType="inquiry" onNavigate={onNavigate} onOpenApply={onOpenApply} />}
+          element={<ResourcesPage pageType="inquiry" onNavigate={onNavigate} />}
         />
         <Route
           path={PAGE_PATHS['payment-qr']}
-          element={<ResourcesPage pageType="payment-qr" onNavigate={onNavigate} onOpenApply={onOpenApply} />}
+          element={<ResourcesPage pageType="payment-qr" onNavigate={onNavigate} />}
         />
         <Route
           path={PAGE_PATHS['ics-circular']}
-          element={<ResourcesPage pageType="ics-circular" onNavigate={onNavigate} onOpenApply={onOpenApply} />}
+          element={<ResourcesPage pageType="ics-circular" onNavigate={onNavigate} />}
         />
         <Route
           path={PAGE_PATHS['organic-farming']}
-          element={<ResourcesPage pageType="organic-farming" onNavigate={onNavigate} onOpenApply={onOpenApply} />}
+          element={<ResourcesPage pageType="organic-farming" onNavigate={onNavigate} />}
         />
         <Route
           path={PAGE_PATHS.rti}
-          element={<ResourcesPage pageType="rti" onNavigate={onNavigate} onOpenApply={onOpenApply} />}
+          element={<ResourcesPage pageType="rti" onNavigate={onNavigate} />}
         />
         <Route
           path={PAGE_PATHS.faq}
-          element={<ResourcesPage pageType="faq" onNavigate={onNavigate} onOpenApply={onOpenApply} />}
+          element={<ResourcesPage pageType="faq" onNavigate={onNavigate} />}
         />
 
         <Route path="*" element={<Navigate to={PAGE_PATHS.home} replace />} />

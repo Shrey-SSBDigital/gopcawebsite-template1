@@ -7,7 +7,6 @@ import {
   ArrowLeft,
   LayoutDashboard,
   Users,
-  FileCheck,
   FlaskConical,
   Bell,
   Download,
@@ -22,7 +21,6 @@ import {
 import { OverviewTab } from './cms/OverviewTab';
 import { OperatorsIcsTab } from './cms/OperatorsIcsTab';
 import { AddOperatorIcsModal } from './cms/AddOperatorIcsModal';
-import { ApplicationsTab } from './cms/ApplicationsTab';
 import { StaffTab } from './cms/StaffTab';
 import { GoverningBoardTab } from './cms/GoverningBoardTab';
 import { BannersTab } from './cms/BannersTab';
@@ -48,7 +46,6 @@ export const CMSWorkspace = ({ onReturnToPublicSite, onLogout }) => {
     albums,
     inspectionPlans,
     inquiries,
-    applications,
     notification
   } = useCMS();
 
@@ -68,7 +65,6 @@ export const CMSWorkspace = ({ onReturnToPublicSite, onLogout }) => {
     { id: 'board', label: `Governing Board (${governingBoard.length})`, icon: ShieldCheck },
     { id: 'banners', label: `Home Banners (${banners.length})`, icon: ImageIcon },
     { id: 'albums', label: `Photo Albums (${albums.length})`, icon: FolderOpen },
-    { id: 'applications', label: `Applications (${applications.length})`, icon: FileCheck },
     { id: 'inputs', label: `Approved Inputs (${approvedInputs.length})`, icon: FlaskConical },
     { id: 'inspection-plan', label: `Inspection Plans (${inspectionPlans.length})`, icon: Calendar },
     { id: 'circulars', label: `Circulars (${circulars.length})`, icon: Bell },
@@ -170,7 +166,6 @@ export const CMSWorkspace = ({ onReturnToPublicSite, onLogout }) => {
           <OverviewTab
             onAddOperator={openAddOperatorModal}
             onPublishCircular={() => setShowAddCircModal(true)}
-            onViewApplications={() => setActiveTab('applications')}
           />
         )}
 
@@ -182,7 +177,6 @@ export const CMSWorkspace = ({ onReturnToPublicSite, onLogout }) => {
           />
         )}
 
-        {activeTab === 'applications' && <ApplicationsTab />}
         {activeTab === 'staff' && <StaffTab />}
         {activeTab === 'board' && <GoverningBoardTab />}
         {activeTab === 'banners' && <BannersTab />}

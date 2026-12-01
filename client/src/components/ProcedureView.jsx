@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { procedurePhases } from '../data/staticData';
 import { CheckCircle2, Clock, FileText, ArrowRight, ShieldCheck, Download, ChevronRight } from 'lucide-react';
 
-export const ProcedureView = ({ onOpenApply, onNavigate }) => {
+export const ProcedureView = ({ onNavigate }) => {
   const [activeTab, setActiveTab] = useState('individual');
 
   return (
@@ -125,13 +125,6 @@ export const ProcedureView = ({ onOpenApply, onNavigate }) => {
 
                 <div className="pt-4 flex flex-wrap items-center gap-4">
                   <button
-                    onClick={onOpenApply}
-                    className="inline-flex items-center gap-2 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-colors"
-                  >
-                    <span>Apply for Individual Certification</span>
-                    <ArrowRight className="w-4 h-4 text-[#D4A373]" />
-                  </button>
-                  <button
                     onClick={() => onNavigate('downloads')}
                     className="inline-flex items-center gap-2 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#1B3826] bg-[#FAF8F5] border border-[#D5CEBF] rounded-xl hover:bg-[#EFE9DC] transition-colors"
                   >
@@ -186,13 +179,6 @@ export const ProcedureView = ({ onOpenApply, onNavigate }) => {
 
                 <div className="pt-4 flex flex-wrap items-center gap-4">
                   <button
-                    onClick={onOpenApply}
-                    className="inline-flex items-center gap-2 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-colors"
-                  >
-                    <span>Apply for Grower Group ICS</span>
-                    <ArrowRight className="w-4 h-4 text-[#D4A373]" />
-                  </button>
-                  <button
                     onClick={() => onNavigate('ics-circular')}
                     className="inline-flex items-center gap-2 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#1B3826] bg-[#FAF8F5] border border-[#D5CEBF] rounded-xl hover:bg-[#EFE9DC] transition-colors"
                   >
@@ -223,16 +209,6 @@ export const ProcedureView = ({ onOpenApply, onNavigate }) => {
                 <p className="text-sm text-[#4E5C52] leading-relaxed">
                   Certification for spice grinding units, cold-pressed oil expellers, grain cleaning facilities, and packaging plants. Audits focus on physical separation of organic vs conventional lots, pest control without prohibited fumigants, and TraceNet transaction certificates (TC).
                 </p>
-
-                <div className="pt-4">
-                  <button
-                    onClick={onOpenApply}
-                    className="inline-flex items-center gap-2 px-6 py-3 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-colors"
-                  >
-                    <span>Apply for Processing Unit Certification</span>
-                    <ArrowRight className="w-4 h-4 text-[#D4A373]" />
-                  </button>
-                </div>
               </div>
             </div>
           )}

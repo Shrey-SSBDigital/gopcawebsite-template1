@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { useCMS } from '../context/CMSContext';
 
-export const Hero = ({ onOpenApply, onNavigate }) => {
+export const Hero = ({ onNavigate }) => {
   const { banners = [], images } = useCMS();
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -125,19 +125,11 @@ export const Hero = ({ onOpenApply, onNavigate }) => {
             {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
-                onClick={onOpenApply}
-                className="inline-flex items-center gap-2 px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-all shadow-md hover:shadow-lg active:scale-[0.98]"
-              >
-                <span>Apply for Certification</span>
-                <ArrowRight className="w-4 h-4 text-[#D4A373]" />
-              </button>
-
-              <button
                 onClick={() => onNavigate('certification')}
-                className="inline-flex items-center gap-2 px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-[#1B3826] bg-[#FAF8F5] border border-[#D5CEBF] rounded-xl hover:bg-[#EFE9DC] transition-all"
+                className="inline-flex items-center gap-2 px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-all shadow-md hover:shadow-lg"
               >
                 <span>View Procedure</span>
-                <ChevronRight className="w-4 h-4 text-[#8C6D37]" />
+                <ChevronRight className="w-4 h-4 text-[#D4A373]" />
               </button>
 
               <button

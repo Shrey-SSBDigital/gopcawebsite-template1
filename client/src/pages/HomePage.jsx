@@ -9,15 +9,15 @@ import { DownloadsSection } from '../components/DownloadsSection';
 import { CircularsSection } from '../components/CircularsSection';
 import { ContactSection } from '../components/ContactSection';
 
-export const HomePage = ({ onOpenApply, onNavigate, onSelectOperator }) => {
+export const HomePage = ({ onNavigate, onSelectOperator }) => {
   return (
     <>
-      <Hero onOpenApply={() => onOpenApply()} onNavigate={onNavigate} />
+      <Hero onNavigate={onNavigate} />
       <StatsBanner />
       <AboutSection />
-      <CertificationStreams onSelectStream={(scope) => onOpenApply(scope)} />
+      <CertificationStreams />
       <OperatorRegistryPreview onSelectOperator={onSelectOperator} />
-      <TariffCalculator onPreFillApply={(scope, area) => onOpenApply(scope, area)} />
+      <TariffCalculator />
       <DownloadsSection />
       <CircularsSection />
       <ContactSection />

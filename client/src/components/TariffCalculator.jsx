@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useCMS } from '../context/CMSContext';
 import { Calculator, ArrowRight, Copy, Check, Info, FileSpreadsheet, Sparkles } from 'lucide-react';
 
-export const TariffCalculator = ({ onPreFillApply }) => {
+export const TariffCalculator = () => {
   const { feeStructure } = useCMS();
   const [selectedStream, setSelectedStream] = useState('crop-individual');
   const [areaHectares, setAreaHectares] = useState(3.5);
@@ -317,17 +317,8 @@ Accreditation: NPOP/NAB/0028 | Beej Pramanan Bhavan, Satellite, Ahmedabad.
             <div className="mt-6 pt-4 border-t border-[#EDE7DC] flex flex-col sm:flex-row items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => onPreFillApply(selectedStream, areaHectares)}
-                className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 text-xs font-semibold tracking-wider uppercase text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-colors shadow-xs"
-              >
-                <span>Apply with this Estimate</span>
-                <ArrowRight className="w-4 h-4 text-[#D4A373]" />
-              </button>
-
-              <button
-                type="button"
                 onClick={handleCopyMemo}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-3 text-xs font-medium text-[#38463D] bg-[#FAF8F5] border border-[#D5CEBF] rounded-xl hover:bg-[#EFE9DC] transition-colors"
+                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-colors shadow-xs"
               >
                 {copied ? (
                   <>

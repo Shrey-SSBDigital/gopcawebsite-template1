@@ -2,7 +2,7 @@ import React from 'react';
 import { useCMS } from '../context/CMSContext';
 import { ArrowRight, Check, Clock, Sprout, Users, Factory, FlaskConical } from 'lucide-react';
 
-export const CertificationStreams = ({ onSelectStream }) => {
+export const CertificationStreams = () => {
   const { streams } = useCMS();
 
   const getStreamIcon = (id) => {
@@ -84,15 +84,6 @@ export const CertificationStreams = ({ onSelectStream }) => {
                   <div className="text-[10px] text-[#718075] uppercase tracking-wider">Conversion / Turnaround</div>
                   <div className="font-medium text-[#18231C] text-[11px]">{stream.transitionPeriod}</div>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() => onSelectStream(stream.id)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-lg hover:bg-[#132A1C] transition-colors"
-                >
-                  <span>Select & Apply</span>
-                  <ArrowRight className="w-3 h-3 text-[#D4A373]" />
-                </button>
               </div>
             </div>
           ))}

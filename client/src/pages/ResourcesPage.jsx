@@ -15,10 +15,6 @@ export const ContactPage = () => (
   </div>
 );
 
-export const ResourcesPage = ({ pageType, onNavigate, onOpenApply }) => (
-  <InfoSubViews
-    pageType={pageType}
-    onNavigate={onNavigate}
-    onOpenApply={() => onOpenApply()}
-  />
+export const ResourcesPage = ({ pageType, onNavigate }) => (
+  <InfoSubViews pageType={pageType} onNavigate={onNavigate} />
 );

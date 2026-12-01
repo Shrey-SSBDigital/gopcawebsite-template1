@@ -16,7 +16,7 @@ import {
   Lock
 } from 'lucide-react';
 
-export const Navbar = ({ currentPage, onNavigate, onOpenApply, onOpenAdminCMS }) => {
+export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
   const { currentUser, isAdminMode, logoutAdmin } = useCMS();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
@@ -189,15 +189,6 @@ export const Navbar = ({ currentPage, onNavigate, onOpenApply, onOpenAdminCMS })
               <span className="md:hidden">CMS</span>
             </button>
 
-            {/* Apply for Certification CTA */}
-            <button
-              onClick={onOpenApply}
-              className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2.5 text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-white bg-[#1B3826] rounded-lg hover:bg-[#132A1C] transition-all duration-200 shadow-sm active:scale-[0.98]"
-            >
-              <span>Apply</span>
-              <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#D4A373]" />
-            </button>
-
             {/* Mobile Hamburger Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -247,16 +238,6 @@ export const Navbar = ({ currentPage, onNavigate, onOpenApply, onOpenAdminCMS })
             >
               <ShieldCheck className="w-3.5 h-3.5 text-[#8C6D37]" />
               <span>GOPCA Directorate CMS Workspace</span>
-            </button>
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenApply();
-              }}
-              className="w-full text-center py-2.5 text-xs font-semibold tracking-wider uppercase text-white bg-[#1B3826] rounded-lg flex items-center justify-center gap-1.5 shadow-sm"
-            >
-              <span>Apply for NPOP Organic Certification</span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#D4A373]" />
             </button>
           </div>
         </div>
