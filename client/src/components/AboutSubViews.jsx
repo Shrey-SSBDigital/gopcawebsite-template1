@@ -115,7 +115,7 @@ export const AboutSubViews = ({ view, onNavigate }) => {
                       <th className="py-3.5 px-4">Name & Address</th>
                       <th className="py-3.5 px-4">Designation / Role</th>
                       <th className="py-3.5 px-4">Contact Number</th>
-                      <th className="py-3.5 px-4">Email</th>
+                      <th className="py-3.5 px-4 min-w-[240px]">Email</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EDE7DC]">
@@ -184,11 +184,11 @@ export const AboutSubViews = ({ view, onNavigate }) => {
                             </a>
                           ) : '—'}
                         </td>
-                        <td className="py-4 px-4 text-xs text-[#38463D]">
+                        <td className="py-4 px-4 text-xs text-[#38463D] min-w-[240px] whitespace-nowrap">
                           {m.email ? (
                             <a href={`mailto:${m.email}`} className="text-[#1B3826] hover:underline flex items-center gap-1.5">
                               <Mail className="w-3.5 h-3.5 text-[#8C6D37] shrink-0" />
-                              <span className="truncate max-w-xs">{m.email}</span>
+                              <span>{m.email}</span>
                             </a>
                           ) : '—'}
                         </td>
@@ -234,7 +234,7 @@ export const AboutSubViews = ({ view, onNavigate }) => {
                       <th className="py-3.5 px-4">Name & Headquarter</th>
                       <th className="py-3.5 px-4">Designation</th>
                       <th className="py-3.5 px-4">Contact Number</th>
-                      <th className="py-3.5 px-4">Email</th>
+                      <th className="py-3.5 px-4 min-w-[240px]">Email</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EDE7DC]">
@@ -296,11 +296,11 @@ export const AboutSubViews = ({ view, onNavigate }) => {
                             </a>
                           ) : '—'}
                         </td>
-                        <td className="py-4 px-4 text-xs text-[#38463D]">
+                        <td className="py-4 px-4 text-xs text-[#38463D] min-w-[240px] whitespace-nowrap">
                           {member.email ? (
-                            <a href={`mailto:${member.email}`} className="text-[#1B3826] hover:underline flex items-center gap-1.5 truncate max-w-xs">
+                            <a href={`mailto:${member.email}`} className="text-[#1B3826] hover:underline flex items-center gap-1.5">
                               <Mail className="w-3.5 h-3.5 text-[#8C6D37] shrink-0" />
-                              <span className="truncate">{member.email}</span>
+                              <span>{member.email}</span>
                             </a>
                           ) : '—'}
                         </td>

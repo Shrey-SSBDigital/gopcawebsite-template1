@@ -187,7 +187,7 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
                     <th className="py-3.5 px-3">Complete Address with District & State</th>
                     <th className="py-3.5 px-3">Organic Status</th>
                     <th className="py-3.5 px-3">Contact Person</th>
-                    <th className="py-3.5 px-3">Email ID</th>
+                    <th className="py-3.5 px-3 min-w-[240px]">Email ID</th>
                     <th className="py-3.5 px-3">Contact No</th>
                     <th className="py-3.5 px-3">Major Crops Certified</th>
                     <th className="py-3.5 px-3">Remarks</th>
@@ -210,7 +210,7 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
                         </span>
                       </td>
                       <td className="py-3.5 px-3 text-xs text-[#18231C] min-w-[140px]">{op.contactPerson || op.name}</td>
-                      <td className="py-3.5 px-3 text-[11px] text-[#1B3826] max-w-[180px] break-all">
+                      <td className="py-3.5 px-3 text-[11px] text-[#1B3826] min-w-[240px] whitespace-nowrap">
                         {op.email ? <a href={`mailto:${op.email}`} className="hover:underline">{op.email}</a> : '—'}
                       </td>
                       <td className="py-3.5 px-3 font-mono text-[11px] text-[#38463D] whitespace-nowrap">{op.contactNumber || '—'}</td>
@@ -252,7 +252,7 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
                     <th className="py-3.5 px-3">Complete Address with District & State</th>
                     <th className="py-3.5 px-3">Organic Status</th>
                     <th className="py-3.5 px-3">Contact Person</th>
-                    <th className="py-3.5 px-3">Email ID</th>
+                    <th className="py-3.5 px-3 min-w-[240px]">Email ID</th>
                     <th className="py-3.5 px-3">Contact No</th>
                     <th className="py-3.5 px-3">Major Crops Certified</th>
                     <th className="py-3.5 px-3">Remarks</th>
@@ -275,7 +275,7 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
                         </span>
                       </td>
                       <td className="py-3.5 px-3 text-xs text-[#18231C] min-w-[140px]">{op.contactPerson || op.name}</td>
-                      <td className="py-3.5 px-3 text-[11px] text-[#1B3826] max-w-[180px] break-all">
+                      <td className="py-3.5 px-3 text-[11px] text-[#1B3826] min-w-[240px] whitespace-nowrap">
                         {op.email ? <a href={`mailto:${op.email}`} className="hover:underline">{op.email}</a> : '—'}
                       </td>
                       <td className="py-3.5 px-3 font-mono text-[11px] text-[#38463D] whitespace-nowrap">{op.contactNumber || '—'}</td>

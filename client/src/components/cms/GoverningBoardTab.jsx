@@ -83,7 +83,7 @@ export const GoverningBoardTab = () => {
                 <th className="py-3 px-4">Name &amp; Address</th>
                 <th className="py-3 px-4">Designation / Role</th>
                 <th className="py-3 px-4">Contact Number</th>
-                <th className="py-3 px-4">Email</th>
+                <th className="py-3 px-4 min-w-[240px]">Email</th>
                 <th className="py-3 px-4 text-right">Action</th>
               </tr>
             </thead>
@@ -142,7 +142,7 @@ export const GoverningBoardTab = () => {
                     </span>
                   </td>
                   <td className="py-3.5 px-4 font-mono text-[#526055]">{member.contactNumber || '—'}</td>
-                  <td className="py-3.5 px-4 text-[#1B3826]">{member.email || '—'}</td>
+                  <td className="py-3.5 px-4 text-[#1B3826] min-w-[240px] whitespace-nowrap">{member.email || '—'}</td>
                   <td className="py-3.5 px-4 text-right">
                     <button
                       type="button"
