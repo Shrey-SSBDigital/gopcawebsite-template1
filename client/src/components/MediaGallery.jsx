@@ -14,12 +14,29 @@ import {
 } from 'lucide-react';
 
 export const MediaGallery = ({ mediaType = 'photos', onNavigate }) => {
-  const { albums = [], videos = [] } = useCMS();
+  const { albums = [], banners = [], videos = [] } = useCMS();
   const [selectedAlbumId, setSelectedAlbumId] = useState('all');
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
 
+  const bannerAlbum = banners.length > 0
+    ? {
+        id: 'home-banners',
+        title: 'Home Page Highlights & Field Visits',
+        coverImage: banners[0]?.image || '',
+        category: 'Home Banner Archive',
+        description: 'Official field visits, governance meetings, and certification highlights featured on the home page.',
+        photos: banners.map((b, idx) => ({
+          id: `banner-${b.id || idx}`,
+          src: b.image,
+          caption: b.subtitle ? `${b.title} — ${b.subtitle}` : b.title
+        }))
+      }
+    : null;
+
+  const displayAlbums = bannerAlbum ? [...albums, bannerAlbum] : albums;
+
   // Flatten all photos from all albums for "all" view
-  const allPhotos = albums.flatMap((alb) =>
+  const allPhotos = displayAlbums.flatMap((alb) =>
     (alb.photos || []).map((p) => ({
       ...p,
       albumTitle: alb.title,
@@ -27,13 +44,15 @@ export const MediaGallery = ({ mediaType = 'photos', onNavigate }) => {
     }))
   );
 
+  const selectedAlbum = displayAlbums.find((a) => a.id === selectedAlbumId);
+
   const displayedPhotos =
     selectedAlbumId === 'all'
       ? allPhotos
-      : (albums.find((a) => a.id === selectedAlbumId)?.photos || []).map((p) => ({
+      : (selectedAlbum?.photos || []).map((p) => ({
           ...p,
-          albumTitle: albums.find((a) => a.id === selectedAlbumId)?.title,
-          albumCategory: albums.find((a) => a.id === selectedAlbumId)?.category
+          albumTitle: selectedAlbum?.title,
+          albumCategory: selectedAlbum?.category
         }));
 
   const openLightbox = (photo) => {
@@ -95,11 +114,11 @@ export const MediaGallery = ({ mediaType = 'photos', onNavigate }) => {
             <div>
               <div className="flex items-center gap-2 text-xs uppercase font-mono tracking-wider text-[#8C6D37] font-bold mb-4">
                 <FolderOpen className="w-4 h-4 text-[#1B3826]" />
-                <span>Official Photo Albums ({albums.length})</span>
+                <span>Official Photo Albums ({displayAlbums.length})</span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                {albums.map((alb) => {
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {displayAlbums.map((alb) => {
                   const isActive = selectedAlbumId === alb.id;
                   const photoCount = (alb.photos || []).length;
                   return (
@@ -161,7 +180,7 @@ export const MediaGallery = ({ mediaType = 'photos', onNavigate }) => {
                 {selectedAlbumId !== 'all' && (
                   <span>
                     in "
-                    {albums.find((a) => a.id === selectedAlbumId)?.title}"
+                    {selectedAlbum?.title}"
                   </span>
                 )}
               </div>

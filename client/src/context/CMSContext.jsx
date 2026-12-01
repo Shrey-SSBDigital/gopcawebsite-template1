@@ -62,12 +62,13 @@ export const CMSProvider = ({ children }) => {
       try {
         const statsRes = await api.getStats();
         if (statsRes.success) {
-          const [opsRes, icsRes, staffRes, gbRes, banRes, appsRes, inqRes, circRes, inpRes, dlRes] = await Promise.allSettled([
+          const [opsRes, icsRes, staffRes, gbRes, banRes, albRes, appsRes, inqRes, circRes, inpRes, dlRes] = await Promise.allSettled([
             api.getOperators(),
             api.getICS(),
             api.getStaff(),
             api.getGoverningBoard(),
             api.getBanners(),
+            api.getAlbums(),
             api.getApplications(),
             api.getInquiries(),
             api.getCirculars(),
@@ -96,6 +97,9 @@ export const CMSProvider = ({ children }) => {
             }
             if (banRes.status === 'fulfilled' && Array.isArray(banRes.value?.banners)) {
               next.banners = banRes.value.banners;
+            }
+            if (albRes.status === 'fulfilled' && Array.isArray(albRes.value?.albums)) {
+              next.albums = albRes.value.albums;
             }
             if (appsRes.status === 'fulfilled' && appsRes.value?.applications?.length) {
               next.applications = appsRes.value.applications;
@@ -532,6 +536,45 @@ export const CMSProvider = ({ children }) => {
     showNotification('Home banner removed from database.');
   };
 
+  // Photo Albums
+  const addAlbum = async (album) => {
+    const newAlbum = {
+      ...album,
+      id: `alb-${Date.now()}`,
+      photos: Array.isArray(album.photos) ? album.photos : []
+    };
+    setData((prev) => ({
+      ...prev,
+      albums: [...(prev.albums || []), newAlbum]
+    }));
+    try {
+      await api.addAlbum(newAlbum);
+    } catch (e) {}
+    showNotification(`Album "${newAlbum.title}" added to database.`);
+  };
+
+  const updateAlbum = async (id, updates) => {
+    setData((prev) => ({
+      ...prev,
+      albums: (prev.albums || []).map((a) => (String(a.id) === String(id) ? { ...a, ...updates } : a))
+    }));
+    try {
+      await api.updateAlbum(id, updates);
+    } catch (e) {}
+    showNotification('Photo album updated.');
+  };
+
+  const deleteAlbum = async (id) => {
+    setData((prev) => ({
+      ...prev,
+      albums: (prev.albums || []).filter((a) => String(a.id) !== String(id))
+    }));
+    try {
+      await api.deleteAlbum(id);
+    } catch (e) {}
+    showNotification('Photo album removed from database.');
+  };
+
   // Inquiries
   const addInquiry = async (inq) => {
     const newInq = {
@@ -708,6 +751,9 @@ export const CMSProvider = ({ children }) => {
     updateBanner,
     deleteBanner,
     albums: data.albums || [],
+    addAlbum,
+    updateAlbum,
+    deleteAlbum,
     rti: data.rti || {},
     streams: data.streams || [],
     feeStructure: data.feeStructure || {},

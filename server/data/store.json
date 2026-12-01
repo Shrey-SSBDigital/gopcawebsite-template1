@@ -11762,5 +11762,79 @@
       "subtitle": "Fostering best practices in mountain and hill organic farming ecosystems",
       "tag": "Interstate Exchange"
     }
+  ],
+  "albums": [
+    {
+      "id": "alb-1",
+      "title": "APEDA Auditor & Personnel Training",
+      "coverImage": "/AlbumImages/ApedaTraining628202421538PM.jpeg",
+      "category": "Accreditation & Training",
+      "description": "National Programme for Organic Production auditor and reviewer training sessions conducted in New Delhi and Ahmedabad.",
+      "photos": [
+        {
+          "id": "p-1",
+          "src": "/PhotoImages/NPOPTRAININGatAPEDA726202154529PM.jpeg",
+          "caption": "NPOP Auditor Training at APEDA Headquarters"
+        },
+        {
+          "id": "p-2",
+          "src": "/PhotoImages/NPOPTRAININGAPEDA726202154636PM.jpeg",
+          "caption": "APEDA Technical Assessment Committee in Session"
+        },
+        {
+          "id": "p-3",
+          "src": "/PhotoImages/NPOPTRAININGAPEDANEWDELHI726202154740PM.jpeg",
+          "caption": "Lead Reviewer Deliberation at APEDA New Delhi"
+        },
+        {
+          "id": "p-4",
+          "src": "/PhotoImages/NPOPTRAININGatAPEDADelhi726202154808PM.jpeg",
+          "caption": "Certification Body Evaluation Panel Briefing"
+        },
+        {
+          "id": "p-5",
+          "src": "/PhotoImages/1528201312719PM.jpg",
+          "caption": "Field Sample Protocol Hands-on Demonstration"
+        },
+        {
+          "id": "p-6",
+          "src": "/PhotoImages/2528201313151PM.jpg",
+          "caption": "Chemical Residue Prevention and Buffer Zone Inspection"
+        },
+        {
+          "id": "p-7",
+          "src": "/PhotoImages/3528201313449PM.jpg",
+          "caption": "Technical Evaluators Field Audit Verification"
+        }
+      ]
+    },
+    {
+      "id": "alb-2",
+      "title": "AAU Academic & Research Capacity Training",
+      "coverImage": "/AlbumImages/TRAINING219202141722PM.jpeg",
+      "category": "Institutional Training",
+      "description": "Joint orientation and technical workshops held at Anand Agricultural University (AAU) for organic inspectors.",
+      "photos": [
+        {
+          "id": "p-8",
+          "src": "/PhotoImages/AAU222202130213PM.jpg",
+          "caption": "Anand Agricultural University (AAU) Organic Research Center Session"
+        }
+      ]
+    },
+    {
+      "id": "alb-3",
+      "title": "On-Site ICS Grower Group Verification",
+      "coverImage": "/AlbumImages/ONSITETRAINING219202141817PM.jpeg",
+      "category": "Field Surveillance",
+      "description": "Field-level internal control system verification and farmer record maintenance training in Gujarat districts.",
+      "photos": [
+        {
+          "id": "p-9",
+          "src": "/PhotoImages/ICSTRAINING227202293515AM.jpg",
+          "caption": "Village Level Internal Control System (ICS) Lead Inspector Training"
+        }
+      ]
+    }
   ]
 }

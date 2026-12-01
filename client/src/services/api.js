@@ -327,6 +327,34 @@ export const api = {
     return await handleResponse(res);
   },
 
+  // Photo Albums
+  getAlbums: async () => {
+    const res = await fetch(`${API_BASE}/albums`);
+    return await handleResponse(res);
+  },
+  addAlbum: async (data) => {
+    const res = await fetch(`${API_BASE}/albums`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return await handleResponse(res);
+  },
+  updateAlbum: async (id, data) => {
+    const res = await fetch(`${API_BASE}/albums/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return await handleResponse(res);
+  },
+  deleteAlbum: async (id) => {
+    const res = await fetch(`${API_BASE}/albums/${id}`, {
+      method: 'DELETE'
+    });
+    return await handleResponse(res);
+  },
+
   // Reset
   resetDatabase: async () => {
     const res = await fetch(`${API_BASE}/reset`, { method: 'POST' });

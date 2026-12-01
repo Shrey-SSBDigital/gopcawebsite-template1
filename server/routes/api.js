@@ -15,6 +15,7 @@ const staffController = require('../controllers/staffController');
 const governingBoardController = require('../controllers/governingBoardController');
 const approvedInputController = require('../controllers/approvedInputController');
 const bannerController = require('../controllers/bannerController');
+const albumController = require('../controllers/albumController');
 
 // Helper to get collection either from DB or Store
 const getCollection = (name) => {
@@ -320,6 +321,12 @@ router.get('/banners', bannerController.getBanners);
 router.post('/banners', bannerController.createBanner);
 router.put('/banners/:id', bannerController.updateBanner);
 router.delete('/banners/:id', bannerController.deleteBanner);
+
+// ================= PHOTO ALBUMS =================
+router.get('/albums', albumController.getAlbums);
+router.post('/albums', albumController.createAlbum);
+router.put('/albums/:id', albumController.updateAlbum);
+router.delete('/albums/:id', albumController.deleteAlbum);
 
 // ================= BACKUP & RESET =================
 router.get('/backup', (req, res) => {
