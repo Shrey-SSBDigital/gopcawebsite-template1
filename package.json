@@ -8,6 +8,7 @@
     "start": "node start.js",
     "server": "cd server && npm start",
     "server:dev": "cd server && npm run dev",
+    "seed": "node server/seed.js",
     "client": "cd client && npm run dev"
   },
   "dependencies": {

@@ -4,11 +4,20 @@ import { api } from '../services/api';
 
 const CMSContext = createContext(null);
 
-const STORAGE_KEY = 'gopca_cms_state_v3';
+const STORAGE_KEY = 'gopca_cms_state_v5';
 const OFFICER_KEY = 'gopca_officer_session';
 
+const buildInitialState = () => {
+  const allOps = initialData.operators || [];
+  return {
+    ...initialData,
+    operators: allOps.filter((o) => o.operatorType !== 'Grower Group (ICS)'),
+    icsList: allOps.filter((o) => o.operatorType === 'Grower Group (ICS)')
+  };
+};
+
 export const CMSProvider = ({ children }) => {
-  // Try loading from localStorage first, else initialData
+  // Try loading from localStorage first, else buildInitialState
   const [data, setData] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -16,7 +25,7 @@ export const CMSProvider = ({ children }) => {
     } catch (e) {
       console.warn('Could not read saved GOPCA state:', e);
     }
-    return initialData;
+    return buildInitialState();
   });
 
   const [currentUser, setCurrentUser] = useState(() => {
@@ -53,22 +62,36 @@ export const CMSProvider = ({ children }) => {
       try {
         const statsRes = await api.getStats();
         if (statsRes.success) {
-          const [opsRes, appsRes, inqRes, circRes, inpRes, dlRes, farmRes] = await Promise.allSettled([
+          const [opsRes, icsRes, staffRes, gbRes, appsRes, inqRes, circRes, inpRes, dlRes] = await Promise.allSettled([
             api.getOperators(),
+            api.getICS(),
+            api.getStaff(),
+            api.getGoverningBoard(),
             api.getApplications(),
             api.getInquiries(),
             api.getCirculars(),
             api.getInputs(),
-            api.getDownloads(),
-            api.getFarmers()
+            api.getDownloads()
           ]);
 
           if (!isMounted) return;
 
           setData((prev) => {
             const next = { ...prev };
-            if (opsRes.status === 'fulfilled' && opsRes.value?.operators?.length) {
+            if (opsRes.status === 'fulfilled' && Array.isArray(opsRes.value?.operators)) {
               next.operators = opsRes.value.operators;
+            }
+            if (icsRes.status === 'fulfilled' && Array.isArray(icsRes.value?.ics)) {
+              next.icsList = icsRes.value.ics;
+            }
+            if (staffRes.status === 'fulfilled' && Array.isArray(staffRes.value?.staff)) {
+              next.staff = staffRes.value.staff;
+              if (Array.isArray(staffRes.value?.governingBoard) && staffRes.value.governingBoard.length > 0) {
+                next.governingBoard = staffRes.value.governingBoard;
+              }
+            }
+            if (gbRes.status === 'fulfilled' && Array.isArray(gbRes.value?.governingBoard)) {
+              next.governingBoard = gbRes.value.governingBoard;
             }
             if (appsRes.status === 'fulfilled' && appsRes.value?.applications?.length) {
               next.applications = appsRes.value.applications;
@@ -79,14 +102,11 @@ export const CMSProvider = ({ children }) => {
             if (circRes.status === 'fulfilled' && circRes.value?.circulars?.length) {
               next.circulars = circRes.value.circulars;
             }
-            if (inpRes.status === 'fulfilled' && inpRes.value?.inputs?.length) {
+            if (inpRes.status === 'fulfilled' && Array.isArray(inpRes.value?.inputs)) {
               next.approvedInputs = inpRes.value.inputs;
             }
             if (dlRes.status === 'fulfilled' && dlRes.value?.downloads?.length) {
               next.downloads = dlRes.value.downloads;
-            }
-            if (farmRes.status === 'fulfilled' && farmRes.value?.farmers?.length) {
-              next.growerFarmers = farmRes.value.farmers;
             }
             return next;
           });
@@ -178,54 +198,127 @@ export const CMSProvider = ({ children }) => {
     updateOperator(id, { status });
   };
 
-  // Grower Farmers
-  const addGrowerFarmer = async (f) => {
-    const list = data.growerFarmers || [];
-    const maxSr = list.length > 0 ? Math.max(...list.map((item) => Number(item.srNo) || 0)) : 0;
-    const newFarmer = {
-      ...f,
-      srNo: maxSr + 1
+  const bulkImportOperators = async (incoming, mode = 'replace') => {
+    if (!Array.isArray(incoming) || incoming.length === 0) return { count: 0 };
+    const normalized = incoming.map((o) => ({ ...o, operatorType: 'Individual Farmer' }));
+
+    setData((prev) => {
+      const nextOps = mode === 'replace'
+        ? normalized
+        : [...normalized, ...(prev.operators || [])];
+      return { ...prev, operators: nextOps };
+    });
+
+    try {
+      await api.bulkImportOperators(normalized, mode);
+    } catch (e) {}
+
+    showNotification(`Uploaded ${normalized.length} Farmers Operators to database.`);
+    return { count: normalized.length };
+  };
+
+  // ICS (Grower Groups)
+  const addICS = async (ics) => {
+    const newICS = {
+      ...ics,
+      id: `op-ics-${Date.now()}`,
+      operatorType: 'Grower Group (ICS)',
+      status: ics.status || 'Certified Organic',
+      cropTypes: Array.isArray(ics.cropTypes)
+        ? ics.cropTypes
+        : typeof ics.crops === 'string'
+        ? ics.crops.split(',').map((s) => s.trim()).filter(Boolean)
+        : [],
+      totalAreaHectares: Number(ics.totalAreaHectares) || 45
     };
 
     setData((prev) => ({
       ...prev,
-      growerFarmers: [...(prev.growerFarmers || []), newFarmer]
+      icsList: [newICS, ...(prev.icsList || [])]
     }));
+
     try {
-      await api.addFarmer(newFarmer);
+      await api.addICS(newICS);
     } catch (e) {}
-    showNotification(`Farmer "${newFarmer.farmerName}" added to ICS registry.`);
+    showNotification(`ICS Group "${newICS.name}" saved to database.`);
   };
 
-  const deleteGrowerFarmer = async (srNo) => {
+  const updateICS = async (id, updates) => {
     setData((prev) => ({
       ...prev,
-      growerFarmers: (prev.growerFarmers || []).filter((f) => f.srNo !== srNo)
+      icsList: (prev.icsList || []).map((o) => (o.id === id ? { ...o, ...updates } : o))
     }));
     try {
-      await api.deleteFarmer(srNo);
+      await api.updateICS(id, updates);
     } catch (e) {}
-    showNotification('Member farmer record removed.');
+    showNotification('ICS Group updated.');
   };
 
-  // Approved Inputs
+  const deleteICS = async (id) => {
+    setData((prev) => ({
+      ...prev,
+      icsList: (prev.icsList || []).filter((o) => o.id !== id)
+    }));
+    try {
+      await api.deleteICS(id);
+    } catch (e) {}
+    showNotification('ICS Group removed from database.');
+  };
+
+  const changeICSStatus = (id, status) => {
+    updateICS(id, { status });
+  };
+
+  const bulkImportICS = async (incoming, mode = 'replace') => {
+    if (!Array.isArray(incoming) || incoming.length === 0) return { count: 0 };
+    const normalized = incoming.map((o) => ({ ...o, operatorType: 'Grower Group (ICS)' }));
+
+    setData((prev) => {
+      const nextICS = mode === 'replace'
+        ? normalized
+        : [...normalized, ...(prev.icsList || [])];
+      return { ...prev, icsList: nextICS };
+    });
+
+    try {
+      await api.bulkImportICS(normalized, mode);
+    } catch (e) {}
+
+    showNotification(`Uploaded ${normalized.length} ICS Grower Groups to database.`);
+    return { count: normalized.length };
+  };
+
+  // Approved Inputs (Grouped by Producer)
   const addApprovedInput = async (inp) => {
     const list = data.approvedInputs || [];
-    const maxSr = list.length > 0 ? Math.max(...list.map((item) => Number(item.srNo) || 0)) : 0;
-    const newInput = {
-      ...inp,
-      id: `inp-${Date.now()}`,
-      srNo: maxSr + 1
+    const maxSr = list.reduce((max, item) => {
+      const nums = String(item.srNo || '')
+        .split(/\s+/)
+        .map((n) => parseInt(n, 10))
+        .filter((n) => !Number.isNaN(n));
+      return Math.max(max, ...(nums.length ? nums : [0]));
+    }, 0);
+
+    const products = Array.isArray(inp.products) && inp.products.length > 0
+      ? inp.products
+      : [{ productName: inp.productName || '', use: inp.use || '', validity: inp.validity || '' }];
+
+    const newGroup = {
+      id: `inp-grp-${Date.now()}`,
+      srNo: String(inp.srNo || maxSr + 1),
+      producerName: inp.producerName || '',
+      producerLogo: inp.producerLogo || '',
+      products
     };
 
     setData((prev) => ({
       ...prev,
-      approvedInputs: [newInput, ...(prev.approvedInputs || [])]
+      approvedInputs: [...(prev.approvedInputs || []), newGroup]
     }));
     try {
-      await api.addInput(newInput);
+      await api.addInput(newGroup);
     } catch (e) {}
-    showNotification(`Approved input "${newInput.productName}" published.`);
+    showNotification(`Approved input group "${newGroup.producerName}" published.`);
   };
 
   const updateApprovedInput = async (id, updates) => {
@@ -332,20 +425,68 @@ export const CMSProvider = ({ children }) => {
     showNotification(`Staff member "${newStaff.name}" added to directory.`);
   };
 
-  const updateStaff = (id, updates) => {
+  const updateStaff = async (id, updates) => {
     setData((prev) => ({
       ...prev,
       staff: (prev.staff || []).map((s) => (s.id === id ? { ...s, ...updates } : s))
     }));
+    try {
+      await api.updateStaff(id, updates);
+    } catch (e) {}
     showNotification('Staff record updated.');
   };
 
-  const deleteStaff = (id) => {
+  const deleteStaff = async (id) => {
     setData((prev) => ({
       ...prev,
       staff: (prev.staff || []).filter((s) => s.id !== id)
     }));
-    showNotification('Staff member removed.');
+    try {
+      await api.deleteStaff(id);
+    } catch (e) {}
+    showNotification('Staff member removed from database.');
+  };
+
+  // Governing Board
+  const addGoverningBoardMember = async (member) => {
+    const role = member.role || member.designation || 'Member';
+    const newMember = {
+      ...member,
+      id: `gb-${Date.now()}`,
+      role,
+      designation: member.designation || role,
+      rawName: member.rawName || member.address || member.name
+    };
+    setData((prev) => ({
+      ...prev,
+      governingBoard: [...(prev.governingBoard || []), newMember]
+    }));
+    try {
+      await api.addGoverningBoardMember(newMember);
+    } catch (e) {}
+    showNotification(`Governing Board member "${newMember.name}" added to database.`);
+  };
+
+  const updateGoverningBoardMember = async (id, updates) => {
+    setData((prev) => ({
+      ...prev,
+      governingBoard: (prev.governingBoard || []).map((m) => (m.id === id ? { ...m, ...updates } : m))
+    }));
+    try {
+      await api.updateGoverningBoardMember(id, updates);
+    } catch (e) {}
+    showNotification('Governing Board member updated.');
+  };
+
+  const deleteGoverningBoardMember = async (id) => {
+    setData((prev) => ({
+      ...prev,
+      governingBoard: (prev.governingBoard || []).filter((m) => m.id !== id)
+    }));
+    try {
+      await api.deleteGoverningBoardMember(id);
+    } catch (e) {}
+    showNotification('Governing Board member removed from database.');
   };
 
   // Inquiries
@@ -476,9 +617,13 @@ export const CMSProvider = ({ children }) => {
     updateOperator,
     deleteOperator,
     changeOperatorStatus,
-    growerFarmers: data.growerFarmers || [],
-    addGrowerFarmer,
-    deleteGrowerFarmer,
+    bulkImportOperators,
+    icsList: data.icsList || [],
+    addICS,
+    updateICS,
+    deleteICS,
+    changeICSStatus,
+    bulkImportICS,
     approvedInputs: data.approvedInputs || [],
     addApprovedInput,
     updateApprovedInput,
@@ -496,6 +641,9 @@ export const CMSProvider = ({ children }) => {
     addStaff,
     updateStaff,
     deleteStaff,
+    addGoverningBoardMember,
+    updateGoverningBoardMember,
+    deleteGoverningBoardMember,
     discontinuedOps: data.discontinuedOps || [],
     terminatedOps: data.terminatedOps || [],
     suspendedOps: data.suspendedOps || [],

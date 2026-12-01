@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useCMS } from '../context/CMSContext';
+import { formatDateDDMMYYYY } from '../utils/dateFormat';
 import {
   Image as ImageIcon,
   Play,
@@ -263,7 +264,7 @@ export const MediaGallery = ({ mediaType = 'photos', onNavigate }) => {
                 </div>
 
                 <div className="px-5 pb-5 pt-2 text-[11px] text-[#718075] border-t border-[#EDE7DC]">
-                  Published: {vid.date} · Directorate Media Division
+                  Published: {formatDateDDMMYYYY(vid.date)} · Directorate Media Division
                 </div>
               </div>
             ))}

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useCMS } from '../context/CMSContext';
+import { formatDateDDMMYYYY } from '../utils/dateFormat';
 import { FileText, Bell, Calendar, ArrowRight, Download } from 'lucide-react';
 
 export const CircularsSection = () => {
@@ -61,7 +62,7 @@ Beej Pramanan Bhavan, Satellite, Ahmedabad - 380015.
                   </span>
                   <div className="flex items-center gap-1 text-[11px] text-[#718075]">
                     <Calendar className="w-3 h-3" />
-                    <span>{circ.date}</span>
+                    <span>{formatDateDDMMYYYY(circ.date)}</span>
                   </div>
                 </div>
 

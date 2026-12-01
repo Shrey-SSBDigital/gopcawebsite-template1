@@ -2,12 +2,18 @@ const express = require('express');
 const router = express.Router();
 const { isMongoConnected, getStore, saveStore, resetStore } = require('../db');
 const Operator = require('../models/Operator');
+const ICS = require('../models/ICS');
+const Staff = require('../models/Staff');
 const Application = require('../models/Application');
 const Inquiry = require('../models/Inquiry');
 const Circular = require('../models/Circular');
 const ApprovedInput = require('../models/ApprovedInput');
-const Staff = require('../models/Staff');
-const GrowerFarmer = require('../models/GrowerFarmer');
+
+const operatorController = require('../controllers/operatorController');
+const icsController = require('../controllers/icsController');
+const staffController = require('../controllers/staffController');
+const governingBoardController = require('../controllers/governingBoardController');
+const approvedInputController = require('../controllers/approvedInputController');
 
 // Helper to get collection either from DB or Store
 const getCollection = (name) => {
@@ -31,27 +37,48 @@ router.get('/health', (req, res) => {
 router.get('/stats', async (req, res) => {
   try {
     const store = getStore();
-    const operators = getCollection('operators');
+    let individualCount = 0;
+    let icsCount = 0;
+    let staffCount = 0;
+    let totalLand = 0;
+
+    if (isMongoConnected()) {
+      const [ops, icsDocs, sCount] = await Promise.all([
+        Operator.find({}, 'totalAreaHectares').lean(),
+        ICS.find({}, 'totalAreaHectares').lean(),
+        Staff.countDocuments()
+      ]);
+      individualCount = ops.length;
+      icsCount = icsDocs.length;
+      staffCount = sCount;
+      totalLand = [...ops, ...icsDocs].reduce((acc, curr) => acc + (Number(curr.totalAreaHectares) || 0), 0);
+    } else {
+      const operators = getCollection('operators');
+      const icsDocs = store.ics && store.ics.length > 0
+        ? store.ics
+        : operators.filter(o => o.operatorType === 'Grower Group (ICS)');
+      const farmers = operators.filter(o => o.operatorType !== 'Grower Group (ICS)');
+      individualCount = farmers.length;
+      icsCount = icsDocs.length;
+      staffCount = getCollection('staff').length;
+      totalLand = [...farmers, ...icsDocs].reduce((acc, curr) => acc + (Number(curr.totalAreaHectares) || 0), 0);
+    }
+
     const applications = getCollection('applications');
     const inputs = getCollection('approvedInputs');
-    const farmers = getCollection('growerFarmers');
-
-    const totalLand = operators.reduce((acc, curr) => acc + (Number(curr.totalAreaHectares) || 0), 0);
-    const individualCount = operators.filter(o => o.operatorType === 'Individual Farmer').length;
-    const icsCount = operators.filter(o => o.operatorType === 'Grower Group (ICS)').length;
 
     res.json({
       success: true,
       stats: store.stats || [],
       counts: {
-        totalOperators: operators.length,
+        totalOperators: individualCount + icsCount,
         individualFarmers: individualCount,
         growerGroups: icsCount,
+        staffCount,
         totalLandHectares: Math.round(totalLand),
         approvedInputs: inputs.length,
         pendingApplications: applications.filter(a => a.status === 'Submitted' || a.status === 'Under Review').length,
-        totalApplications: applications.length,
-        memberFarmersCount: farmers.length
+        totalApplications: applications.length
       }
     });
   } catch (err) {
@@ -106,191 +133,25 @@ router.post('/auth/login', (req, res) => {
   });
 });
 
-// ================= OPERATORS =================
-router.get('/operators', (req, res) => {
-  const { q, district, status, type } = req.query;
-  let operators = getCollection('operators');
+// ================= OPERATORS (INDIVIDUAL FARMERS) =================
+router.get('/operators', operatorController.getOperators);
+router.post('/operators', operatorController.createOperator);
+router.post('/operators/bulk', operatorController.bulkImportOperators);
+router.put('/operators/:id', operatorController.updateOperator);
+router.delete('/operators/:id', operatorController.deleteOperator);
 
-  if (q) {
-    const term = q.toLowerCase();
-    operators = operators.filter(o => 
-      o.name?.toLowerCase().includes(term) ||
-      o.registrationNumber?.toLowerCase().includes(term) ||
-      o.village?.toLowerCase().includes(term) ||
-      o.taluka?.toLowerCase().includes(term) ||
-      o.district?.toLowerCase().includes(term) ||
-      (o.cropTypes && o.cropTypes.some(c => c.toLowerCase().includes(term)))
-    );
-  }
-
-  if (district && district !== 'All') {
-    operators = operators.filter(o => o.district === district);
-  }
-
-  if (status && status !== 'All') {
-    operators = operators.filter(o => o.status === status);
-  }
-
-  if (type && type !== 'All') {
-    operators = operators.filter(o => o.operatorType === type);
-  }
-
-  res.json({ success: true, count: operators.length, operators });
-});
-
-router.post('/operators', (req, res) => {
-  const store = getStore();
-  const operators = getCollection('operators');
-
-  const newOp = {
-    id: `op-${Date.now()}`,
-    registrationNumber: req.body.registrationNumber || `ORG-${new Date().getFullYear().toString().slice(-2)}${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(100000 + Math.random() * 900000)}`,
-    name: req.body.name,
-    operatorType: req.body.operatorType || 'Individual Farmer',
-    district: req.body.district || 'Ahmedabad',
-    taluka: req.body.taluka || '',
-    village: req.body.village || '',
-    cropTypes: Array.isArray(req.body.cropTypes) ? req.body.cropTypes : (req.body.cropTypes ? req.body.cropTypes.split(',').map(s => s.trim()) : ['Cotton', 'Wheat']),
-    totalAreaHectares: Number(req.body.totalAreaHectares) || 1.5,
-    farmerCount: req.body.farmerCount ? Number(req.body.farmerCount) : undefined,
-    status: req.body.status || 'Certified Organic',
-    validFrom: req.body.validFrom || new Date().toISOString().slice(0, 10),
-    validUntil: req.body.validUntil || new Date(Date.now() + 365*24*60*60*1000).toISOString().slice(0, 10),
-    scopeCertificateNo: req.body.scopeCertificateNo || `ORG/SC/${Date.now().toString().slice(-4)}/${Math.floor(100000 + Math.random() * 900000)}`,
-    cbRemarks: req.body.cbRemarks || ''
-  };
-
-  operators.unshift(newOp);
-  saveStore();
-  res.status(201).json({ success: true, operator: newOp });
-});
-
-router.put('/operators/:id', (req, res) => {
-  const operators = getCollection('operators');
-  const index = operators.findIndex(o => o.id === req.params.id);
-
-  if (index === -1) {
-    return res.status(404).json({ success: false, message: 'Operator not found' });
-  }
-
-  operators[index] = { ...operators[index], ...req.body };
-  saveStore();
-  res.json({ success: true, operator: operators[index] });
-});
-
-router.delete('/operators/:id', (req, res) => {
-  const store = getStore();
-  store.operators = getCollection('operators').filter(o => o.id !== req.params.id);
-  saveStore();
-  res.json({ success: true, message: 'Operator deleted successfully' });
-});
-
-// ================= GROWER FARMERS =================
-router.get('/farmers', (req, res) => {
-  const { q, district, group } = req.query;
-  let farmers = getCollection('growerFarmers');
-
-  if (q) {
-    const term = q.toLowerCase();
-    farmers = farmers.filter(f =>
-      f.farmerName?.toLowerCase().includes(term) ||
-      f.growerGroup?.toLowerCase().includes(term) ||
-      f.groupRegNo?.toLowerCase().includes(term) ||
-      f.village?.toLowerCase().includes(term) ||
-      f.district?.toLowerCase().includes(term)
-    );
-  }
-
-  if (district && district !== 'All') {
-    farmers = farmers.filter(f => f.district === district);
-  }
-
-  if (group) {
-    farmers = farmers.filter(f => f.growerGroup === group || f.groupRegNo === group);
-  }
-
-  res.json({ success: true, count: farmers.length, farmers });
-});
-
-router.post('/farmers', (req, res) => {
-  const farmers = getCollection('growerFarmers');
-  const maxSr = farmers.length > 0 ? Math.max(...farmers.map(f => Number(f.srNo) || 0)) : 0;
-
-  const newFarmer = {
-    srNo: maxSr + 1,
-    farmerName: req.body.farmerName,
-    fatherHusbandName: req.body.fatherHusbandName || '',
-    growerGroup: req.body.growerGroup || 'Gujarat Organic Growers Collective',
-    groupRegNo: req.body.groupRegNo || 'ORG-2202-000684',
-    village: req.body.village || '',
-    taluka: req.body.taluka || '',
-    district: req.body.district || 'Ahmedabad',
-    majorCrops: req.body.majorCrops || 'Groundnut, Wheat'
-  };
-
-  farmers.push(newFarmer);
-  saveStore();
-  res.status(201).json({ success: true, farmer: newFarmer });
-});
-
-router.delete('/farmers/:srNo', (req, res) => {
-  const store = getStore();
-  store.growerFarmers = getCollection('growerFarmers').filter(f => f.srNo != req.params.srNo);
-  saveStore();
-  res.json({ success: true, message: 'Farmer removed from group' });
-});
+// ================= ICS (GROWER GROUPS) =================
+router.get('/ics', icsController.getICSList);
+router.post('/ics', icsController.createICS);
+router.post('/ics/bulk', icsController.bulkImportICS);
+router.put('/ics/:id', icsController.updateICS);
+router.delete('/ics/:id', icsController.deleteICS);
 
 // ================= APPROVED INPUTS =================
-router.get('/inputs', (req, res) => {
-  const { q } = req.query;
-  let inputs = getCollection('approvedInputs');
-
-  if (q) {
-    const term = q.toLowerCase();
-    inputs = inputs.filter(i =>
-      i.productName?.toLowerCase().includes(term) ||
-      i.producerName?.toLowerCase().includes(term) ||
-      i.use?.toLowerCase().includes(term)
-    );
-  }
-
-  res.json({ success: true, count: inputs.length, inputs });
-});
-
-router.post('/inputs', (req, res) => {
-  const inputs = getCollection('approvedInputs');
-  const maxSr = inputs.length > 0 ? Math.max(...inputs.map(i => Number(i.srNo) || 0)) : 0;
-
-  const newInput = {
-    id: `inp-${Date.now()}`,
-    srNo: maxSr + 1,
-    producerName: req.body.producerName,
-    productName: req.body.productName,
-    use: req.body.use || 'Bio-fertilizer / Organic Input',
-    validity: req.body.validity || new Date(Date.now() + 365*24*60*60*1000).toLocaleDateString('en-GB')
-  };
-
-  inputs.unshift(newInput);
-  saveStore();
-  res.status(201).json({ success: true, input: newInput });
-});
-
-router.put('/inputs/:id', (req, res) => {
-  const inputs = getCollection('approvedInputs');
-  const idx = inputs.findIndex(i => i.id === req.params.id);
-  if (idx === -1) return res.status(404).json({ success: false, message: 'Input not found' });
-
-  inputs[idx] = { ...inputs[idx], ...req.body };
-  saveStore();
-  res.json({ success: true, input: inputs[idx] });
-});
-
-router.delete('/inputs/:id', (req, res) => {
-  const store = getStore();
-  store.approvedInputs = getCollection('approvedInputs').filter(i => i.id !== req.params.id);
-  saveStore();
-  res.json({ success: true, message: 'Approved input deleted' });
-});
+router.get('/inputs', approvedInputController.getInputs);
+router.post('/inputs', approvedInputController.createInput);
+router.put('/inputs/:id', approvedInputController.updateInput);
+router.delete('/inputs/:id', approvedInputController.deleteInput);
 
 // ================= CIRCULARS =================
 router.get('/circulars', (req, res) => {
@@ -443,28 +304,15 @@ router.delete('/inquiries/:id', (req, res) => {
 });
 
 // ================= STAFF & GOVERNING BOARD =================
-router.get('/staff', (req, res) => {
-  const staff = getCollection('staff');
-  const governingBoard = getCollection('governingBoard');
-  res.json({ success: true, staff, governingBoard });
-});
+router.get('/staff', staffController.getStaff);
+router.post('/staff', staffController.createStaff);
+router.put('/staff/:id', staffController.updateStaff);
+router.delete('/staff/:id', staffController.deleteStaff);
 
-router.post('/staff', (req, res) => {
-  const staff = getCollection('staff');
-  const newStaff = {
-    id: `st-${Date.now()}`,
-    name: req.body.name,
-    designation: req.body.designation,
-    role: req.body.role || '',
-    office: req.body.office || 'GOPCA Head Office, Ahmedabad',
-    contactNumber: req.body.contactNumber || '07926740031',
-    email: req.body.email || 'dirgopca@gmail.com'
-  };
-
-  staff.push(newStaff);
-  saveStore();
-  res.status(201).json({ success: true, staff: newStaff });
-});
+router.get('/governing-board', governingBoardController.getGoverningBoard);
+router.post('/governing-board', governingBoardController.createGoverningBoardMember);
+router.put('/governing-board/:id', governingBoardController.updateGoverningBoardMember);
+router.delete('/governing-board/:id', governingBoardController.deleteGoverningBoardMember);
 
 // ================= BACKUP & RESET =================
 router.get('/backup', (req, res) => {

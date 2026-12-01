@@ -223,7 +223,7 @@ export const AboutSubViews = ({ view, onNavigate, onOpenApply }) => {
                 <table className="w-full text-left border-collapse text-xs min-w-[760px]">
                   <thead>
                     <tr className="bg-[#FAF8F5] border-b border-[#E3DBD0] text-[11px] uppercase tracking-wider text-[#6A796F] font-semibold">
-                      <th className="py-3.5 px-4 w-32 sm:w-36">Profile Photo</th>
+                      <th className="py-3.5 px-4 w-36 sm:w-44">Profile Photo</th>
                       <th className="py-3.5 px-4">Name & Headquarter</th>
                       <th className="py-3.5 px-4">Designation</th>
                       <th className="py-3.5 px-4">Contact Number</th>
@@ -234,7 +234,7 @@ export const AboutSubViews = ({ view, onNavigate, onOpenApply }) => {
                     {staff.map((member, idx) => (
                       <tr key={member.id || idx} className="hover:bg-[#FAF8F5]/80 transition-colors">
                         <td className="py-3.5 px-4">
-                          <div className="w-20 h-26 sm:w-24 sm:h-32 aspect-[3/4] rounded-xl overflow-hidden bg-[#E8E2D5] border-2 border-[#D5CEBE] shadow-sm shrink-0">
+                          <div className="w-28 h-36 sm:w-36 sm:h-44 aspect-[3/4] rounded-xl overflow-hidden bg-[#E8E2D5] border-2 border-[#D5CEBE] shadow-sm shrink-0">
                             {member.photo ? (
                               <img
                                 src={member.photo}

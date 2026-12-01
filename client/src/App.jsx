@@ -172,7 +172,6 @@ export function App() {
         {[
           'active-individual',
           'active-ics',
-          'farmer-details',
           'approved-inputs',
           'inspection-plan',
           'discontinued',

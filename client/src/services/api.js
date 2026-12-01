@@ -60,6 +60,14 @@ export const api = {
     });
     return await handleResponse(res);
   },
+  bulkImportOperators: async (operators, mode = 'replace') => {
+    const res = await fetch(`${API_BASE}/operators/bulk`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ operators, mode })
+    });
+    return await handleResponse(res);
+  },
   updateOperator: async (id, data) => {
     const res = await fetch(`${API_BASE}/operators/${id}`, {
       method: 'PUT',
@@ -75,22 +83,38 @@ export const api = {
     return await handleResponse(res);
   },
 
-  // Grower Farmers
-  getFarmers: async (params = {}) => {
+  // ICS (Grower Groups)
+  getICS: async (params = {}) => {
     const query = new URLSearchParams(params).toString();
-    const res = await fetch(`${API_BASE}/farmers?${query}`);
+    const res = await fetch(`${API_BASE}/ics?${query}`);
     return await handleResponse(res);
   },
-  addFarmer: async (data) => {
-    const res = await fetch(`${API_BASE}/farmers`, {
+  addICS: async (data) => {
+    const res = await fetch(`${API_BASE}/ics`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     });
     return await handleResponse(res);
   },
-  deleteFarmer: async (srNo) => {
-    const res = await fetch(`${API_BASE}/farmers/${srNo}`, {
+  bulkImportICS: async (ics, mode = 'replace') => {
+    const res = await fetch(`${API_BASE}/ics/bulk`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ics, mode })
+    });
+    return await handleResponse(res);
+  },
+  updateICS: async (id, data) => {
+    const res = await fetch(`${API_BASE}/ics/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return await handleResponse(res);
+  },
+  deleteICS: async (id) => {
+    const res = await fetch(`${API_BASE}/ics/${id}`, {
       method: 'DELETE'
     });
     return await handleResponse(res);
@@ -231,6 +255,46 @@ export const api = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
+    });
+    return await handleResponse(res);
+  },
+  updateStaff: async (id, data) => {
+    const res = await fetch(`${API_BASE}/staff/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return await handleResponse(res);
+  },
+  deleteStaff: async (id) => {
+    const res = await fetch(`${API_BASE}/staff/${id}`, {
+      method: 'DELETE'
+    });
+    return await handleResponse(res);
+  },
+  getGoverningBoard: async () => {
+    const res = await fetch(`${API_BASE}/governing-board`);
+    return await handleResponse(res);
+  },
+  addGoverningBoardMember: async (data) => {
+    const res = await fetch(`${API_BASE}/governing-board`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return await handleResponse(res);
+  },
+  updateGoverningBoardMember: async (id, data) => {
+    const res = await fetch(`${API_BASE}/governing-board/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return await handleResponse(res);
+  },
+  deleteGoverningBoardMember: async (id) => {
+    const res = await fetch(`${API_BASE}/governing-board/${id}`, {
+      method: 'DELETE'
     });
     return await handleResponse(res);
   },

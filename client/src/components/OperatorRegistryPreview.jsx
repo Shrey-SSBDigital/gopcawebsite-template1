@@ -1,15 +1,20 @@
 import React, { useState, useMemo } from 'react';
 import { useCMS } from '../context/CMSContext';
 import { districtsList } from '../data/staticData';
+import { formatDateDDMMYYYY } from '../utils/dateFormat';
 import { Search, Filter, ShieldCheck, MapPin, Eye, FileText } from 'lucide-react';
 
 export const OperatorRegistryPreview = ({ onSelectOperator }) => {
-  const { operators } = useCMS();
+  const { operators, icsList } = useCMS();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDistrict, setSelectedDistrict] = useState('All');
 
+  const allOperators = useMemo(() => {
+    return [...(operators || []), ...(icsList || [])];
+  }, [operators, icsList]);
+
   const filteredOperators = useMemo(() => {
-    return operators.filter((op) => {
+    return allOperators.filter((op) => {
       const matchesDistrict = selectedDistrict === 'All' || op.district === selectedDistrict;
       const term = searchTerm.toLowerCase().trim();
       const matchesSearch =
@@ -21,7 +26,7 @@ export const OperatorRegistryPreview = ({ onSelectOperator }) => {
         (op.cropTypes && op.cropTypes.some((c) => c.toLowerCase().includes(term)));
       return matchesDistrict && matchesSearch;
     });
-  }, [operators, searchTerm, selectedDistrict]);
+  }, [allOperators, searchTerm, selectedDistrict]);
 
   const getStatusBadge = (status) => {
     switch (status) {
@@ -102,93 +107,82 @@ export const OperatorRegistryPreview = ({ onSelectOperator }) => {
         {/* Table Container */}
         <div className="bg-white rounded-3xl border border-[#D5CEBF] overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs min-w-[700px]">
+            <table className="w-full text-left border-collapse text-xs min-w-[1400px]">
               <thead>
                 <tr className="bg-[#FAF8F5] border-b border-[#E3DBD0] text-[11px] uppercase tracking-wider text-[#6A796F] font-semibold">
-                  <th className="py-3.5 px-4">Operator / Reg. No.</th>
-                  <th className="py-3.5 px-4">Location (Gujarat)</th>
-                  <th className="py-3.5 px-4">Certified Crops</th>
-                  <th className="py-3.5 px-4">Area / Farmers</th>
-                  <th className="py-3.5 px-4">NPOP Status</th>
-                  <th className="py-3.5 px-4 text-right">Scope Certificate</th>
+                  <th className="py-3.5 px-3">S. No.</th>
+                  <th className="py-3.5 px-3">Registration No.</th>
+                  <th className="py-3.5 px-3">Name of the Operator</th>
+                  <th className="py-3.5 px-3">Scope Issuance Date</th>
+                  <th className="py-3.5 px-3">Date of Expiry</th>
+                  <th className="py-3.5 px-3">Complete Address with District & State</th>
+                  <th className="py-3.5 px-3">Organic Status</th>
+                  <th className="py-3.5 px-3">Contact Person</th>
+                  <th className="py-3.5 px-3">Email ID</th>
+                  <th className="py-3.5 px-3">Contact No</th>
+                  <th className="py-3.5 px-3">Major Crops Certified</th>
+                  <th className="py-3.5 px-3">Remarks</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EDE7DC]">
                 {filteredOperators.length === 0 ? (
                   <tr>
-                    <td colSpan="6" className="py-12 text-center text-[#6A796F]">
+                    <td colSpan="12" className="py-12 text-center text-[#6A796F]">
                       No operators found matching your search or district criteria.
                     </td>
                   </tr>
                 ) : (
-                  filteredOperators.slice(0, 10).map((op) => {
+                  filteredOperators.slice(0, 15).map((op, idx) => {
                     const badge = getStatusBadge(op.status);
                     return (
-                      <tr key={op.id} className="hover:bg-[#FAF8F5]/80 transition-colors">
-                        <td className="py-4 px-4">
-                          <div className="font-semibold text-sm text-[#18231C]">
+                      <tr key={op.id || idx} className="hover:bg-[#FAF8F5]/80 transition-colors align-top">
+                        <td className="py-3.5 px-3 font-mono text-[#8C6D37] font-semibold">
+                          {idx + 1}
+                        </td>
+                        <td className="py-3.5 px-3 font-mono text-[11px] text-[#18231C] whitespace-nowrap">
+                          {op.registrationNumber}
+                        </td>
+                        <td className="py-3.5 px-3 min-w-[200px]">
+                          <div className="font-semibold text-xs text-[#18231C]">
                             {op.name}
                           </div>
-                          <div className="flex items-center gap-2 text-[11px] text-[#6F7D73] font-mono mt-0.5">
-                            <span>{op.registrationNumber}</span>
-                            <span aria-hidden="true">·</span>
-                            <span className="font-sans text-[#8C6D37]">{op.operatorType}</span>
-                          </div>
+                          <span className="inline-block mt-1 text-[10px] font-medium text-[#8C6D37] bg-[#FAF8F5] px-1.5 py-0.5 rounded border border-[#E5DFD4]">
+                            {op.operatorType}
+                          </span>
                         </td>
-
-                        <td className="py-4 px-4">
-                          <div className="flex items-center gap-1.5 text-xs text-[#222F26]">
-                            <MapPin className="w-3.5 h-3.5 text-[#8C6D37] shrink-0" />
-                            <span>{op.village || 'Field Parcel'}</span>
-                          </div>
-                          <div className="text-[11px] text-[#6F7D73] pl-5">
-                            Taluka {op.taluka || 'Rural'}, Dist. {op.district}
-                          </div>
+                        <td className="py-3.5 px-3 font-mono text-[11px] text-[#38463D] whitespace-nowrap">
+                          {formatDateDDMMYYYY(op.validFrom)}
                         </td>
-
-                        <td className="py-4 px-4">
-                          <div className="flex flex-wrap gap-1 max-w-xs">
-                            {op.cropTypes?.map((crop, cIdx) => (
-                              <span
-                                key={cIdx}
-                                className="text-[11px] text-[#3A483E] bg-[#FAF8F5] px-2 py-0.5 rounded border border-[#E5DFD4]"
-                              >
-                                {crop}
-                              </span>
-                            ))}
-                          </div>
+                        <td className="py-3.5 px-3 font-mono text-[11px] text-[#38463D] whitespace-nowrap">
+                          {formatDateDDMMYYYY(op.validUntil)}
                         </td>
-
-                        <td className="py-4 px-4 font-mono">
-                          <div className="tabular-nums font-medium text-[#18231C]">
-                            {Number(op.totalAreaHectares || 0).toFixed(2)} Ha
-                          </div>
-                          {op.farmerCount && (
-                            <div className="text-[11px] text-[#6F7D73] font-sans">
-                              {op.farmerCount} Member Farmers
-                            </div>
-                          )}
+                        <td className="py-3.5 px-3 text-[11px] text-[#38463D] min-w-[220px]">
+                          {op.address || `${op.village ? `VILLAGE-${op.village}, ` : ''}${op.taluka ? `TALUKA-${op.taluka}, ` : ''}DIST-${op.district}, STATE-GUJARAT`}
                         </td>
-
-                        <td className="py-4 px-4">
+                        <td className="py-3.5 px-3 whitespace-nowrap">
                           <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${badge.bg}`}>
                             <span className={`w-1.5 h-1.5 rounded-full ${badge.dot}`}></span>
                             <span>{op.status}</span>
                           </span>
-                          <div className="text-[10px] text-[#78867C] font-mono mt-0.5">
-                            Valid to {op.validUntil || '2026-11-30'}
-                          </div>
                         </td>
-
-                        <td className="py-4 px-4 text-right">
-                          <button
-                            type="button"
-                            onClick={() => onSelectOperator(op)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#1B3826] bg-[#FAF8F5] border border-[#D5CEBF] rounded-lg hover:bg-[#1B3826] hover:text-white transition-all shadow-2xs"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                            <span>View Certificate</span>
-                          </button>
+                        <td className="py-3.5 px-3 text-xs text-[#18231C] min-w-[140px]">
+                          {op.contactPerson || op.name}
+                        </td>
+                        <td className="py-3.5 px-3 text-[11px] text-[#1B3826] max-w-[180px] break-all">
+                          {op.email ? (
+                            <a href={`mailto:${op.email}`} className="hover:underline">
+                              {op.email}
+                            </a>
+                          ) : '—'}
+                        </td>
+                        <td className="py-3.5 px-3 font-mono text-[11px] text-[#38463D] whitespace-nowrap">
+                          {op.contactNumber || '—'}
+                        </td>
+                        <td className="py-3.5 px-3 text-[11px] text-[#3A483E] min-w-[220px]">
+                          {op.crops || (op.cropTypes && op.cropTypes.join(', ')) || '—'}
+                        </td>
+                        <td className="py-3.5 px-3 text-[11px] text-[#6F7D73] min-w-[100px]">
+                          {op.remarks || '—'}
                         </td>
                       </tr>
                     );

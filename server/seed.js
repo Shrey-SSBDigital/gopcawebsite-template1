@@ -1,0 +1,64 @@
+const dotenv = require('dotenv');
+const dns = require('dns');
+const fs = require('fs');
+const path = require('path');
+const mongoose = require('mongoose');
+const Operator = require('./models/Operator');
+const ICS = require('./models/ICS');
+const Staff = require('./models/Staff');
+const GoverningBoard = require('./models/GoverningBoard');
+const ApprovedInput = require('./models/ApprovedInput');
+
+dotenv.config({ path: path.join(__dirname, '.env') });
+
+async function seedDatabase() {
+  const mongoUri = process.env.MONGO_URI;
+  if (!mongoUri) {
+    console.error('ERROR: MONGO_URI environment variable is not set.');
+    process.exit(1);
+  }
+
+  if (mongoUri.startsWith('mongodb+srv://') && !process.env.VERCEL) {
+    try { dns.setServers(['8.8.8.8', '1.1.1.1']); } catch (e) {}
+  }
+
+  await mongoose.connect(mongoUri);
+  console.log('Connected to MongoDB.');
+
+  const initialPath = path.join(__dirname, 'data', 'initialData.json');
+  const data = JSON.parse(fs.readFileSync(initialPath, 'utf8'));
+
+  const allOps = data.operators || [];
+  const farmers = allOps.filter((o) => o.operatorType !== 'Grower Group (ICS)');
+  const icsList = Array.isArray(data.ics) && data.ics.length > 0
+    ? data.ics
+    : allOps.filter((o) => o.operatorType === 'Grower Group (ICS)');
+  const staffList = data.staff || [];
+  const boardList = data.governingBoard || [];
+  const inputsList = data.approvedInputs || [];
+
+  await Operator.deleteMany({});
+  if (farmers.length > 0) await Operator.insertMany(farmers, { ordered: false });
+
+  await ICS.deleteMany({});
+  if (icsList.length > 0) await ICS.insertMany(icsList, { ordered: false });
+
+  await Staff.deleteMany({});
+  if (staffList.length > 0) await Staff.insertMany(staffList, { ordered: false });
+
+  await GoverningBoard.deleteMany({});
+  if (boardList.length > 0) await GoverningBoard.insertMany(boardList, { ordered: false });
+
+  await ApprovedInput.deleteMany({});
+  if (inputsList.length > 0) await ApprovedInput.insertMany(inputsList, { ordered: false });
+
+  console.log(`Seeded MongoDB: ${farmers.length} Farmer Operators, ${icsList.length} ICS Grower Groups, ${staffList.length} Staff, ${boardList.length} Governing Board, ${inputsList.length} Approved Inputs.`);
+
+  await mongoose.disconnect();
+  process.exit(0);
+}
+
+seedDatabase().catch((err) => {
+  console.error('Seed failed:', err);
+  process.exit(1);
+});

@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const dns = require('dns');
 const fs = require('fs');
 const path = require('path');
 
@@ -53,12 +54,56 @@ async function connectDB() {
   }
 
   try {
+    if (mongoUri.startsWith('mongodb+srv://') && !process.env.VERCEL) {
+      try { dns.setServers(['8.8.8.8', '1.1.1.1']); } catch (e) {}
+    }
     // Attempt Mongoose connection with 2.5s server selection timeout
     await mongoose.connect(mongoUri, {
-      serverSelectionTimeoutMS: 2500
+      serverSelectionTimeoutMS: 5000
     });
     isMongoConnected = true;
     console.log(`✓ Connected to MongoDB at ${mongoUri}`);
+
+    // Auto-seed Operators, ICS, Staff, Governing Board, and Approved Inputs into MongoDB if empty
+    const Operator = require('./models/Operator');
+    const ICS = require('./models/ICS');
+    const Staff = require('./models/Staff');
+    const GoverningBoard = require('./models/GoverningBoard');
+    const ApprovedInput = require('./models/ApprovedInput');
+    const seedData = loadStore();
+
+    if ((await Operator.countDocuments()) === 0 && Array.isArray(seedData.operators)) {
+      const farmers = seedData.operators.filter((o) => o.operatorType !== 'Grower Group (ICS)');
+      if (farmers.length > 0) {
+        await Operator.insertMany(farmers, { ordered: false }).catch(() => {});
+        console.log(`✓ Seeded ${farmers.length} Farmer Operators into MongoDB.`);
+      }
+    }
+
+    if ((await ICS.countDocuments()) === 0) {
+      const icsList = Array.isArray(seedData.ics) && seedData.ics.length > 0
+        ? seedData.ics
+        : (seedData.operators || []).filter((o) => o.operatorType === 'Grower Group (ICS)');
+      if (icsList.length > 0) {
+        await ICS.insertMany(icsList, { ordered: false }).catch(() => {});
+        console.log(`✓ Seeded ${icsList.length} ICS Grower Groups into MongoDB.`);
+      }
+    }
+
+    if ((await Staff.countDocuments()) === 0 && Array.isArray(seedData.staff) && seedData.staff.length > 0) {
+      await Staff.insertMany(seedData.staff, { ordered: false }).catch(() => {});
+      console.log(`✓ Seeded ${seedData.staff.length} Personnel & Staff into MongoDB.`);
+    }
+
+    if ((await GoverningBoard.countDocuments()) === 0 && Array.isArray(seedData.governingBoard) && seedData.governingBoard.length > 0) {
+      await GoverningBoard.insertMany(seedData.governingBoard, { ordered: false }).catch(() => {});
+      console.log(`✓ Seeded ${seedData.governingBoard.length} Governing Board members into MongoDB.`);
+    }
+
+    if ((await ApprovedInput.countDocuments()) === 0 && Array.isArray(seedData.approvedInputs) && seedData.approvedInputs.length > 0) {
+      await ApprovedInput.insertMany(seedData.approvedInputs, { ordered: false }).catch(() => {});
+      console.log(`✓ Seeded ${seedData.approvedInputs.length} Approved Inputs into MongoDB.`);
+    }
   } catch (err) {
     isMongoConnected = false;
     console.log(`ℹ MongoDB not reachable (${err.message}). Using resilient local JSON store.`);

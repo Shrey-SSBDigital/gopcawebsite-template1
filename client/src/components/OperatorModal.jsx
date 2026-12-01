@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ShieldCheck, X, Download, MapPin, Calendar, Award, CheckCircle2, Printer } from 'lucide-react';
+import { formatDateDDMMYYYY } from '../utils/dateFormat';
 
 export const OperatorModal = ({ operator, onClose }) => {
   if (!operator) return null;
@@ -23,8 +24,8 @@ Headquarters: "Beej Pramanan Bhavan", Satellite, Ahmedabad - 380015, Gujarat.
 ================================================================================
 CERTIFICATE REFERENCE NO. : ${operator.scopeCertificateNo || 'ORG/SC/2601/008891'}
 OPERATOR REGISTRATION NO. : ${operator.registrationNumber}
-DATE OF REGISTRATION      : ${operator.validFrom || '2025-12-01'}
-VALIDITY PERIOD           : ${operator.validFrom || '2025-12-01'} to ${operator.validUntil || '2026-11-30'}
+DATE OF REGISTRATION      : ${formatDateDDMMYYYY(operator.validFrom || '2025-12-01')}
+VALIDITY PERIOD           : ${formatDateDDMMYYYY(operator.validFrom || '2025-12-01')} to ${formatDateDDMMYYYY(operator.validUntil || '2026-11-30')}
 
 OPERATOR / ENTITY DETAILS:
 Name of Operator          : ${operator.name}
@@ -144,7 +145,7 @@ Ahmedabad, Gujarat, India.
               <div>
                 <span className="text-[11px] text-[#78887D] block">Certification Validity</span>
                 <span className="font-mono text-[#18231C]">
-                  {operator.validFrom || '2025-12-01'} to {operator.validUntil || '2026-11-30'}
+                  {formatDateDDMMYYYY(operator.validFrom || '2025-12-01')} to {formatDateDDMMYYYY(operator.validUntil || '2026-11-30')}
                 </span>
               </div>
             </div>

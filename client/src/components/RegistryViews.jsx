@@ -1,12 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import { useCMS } from '../context/CMSContext';
 import { districtsList } from '../data/staticData';
+import { formatDateDDMMYYYY } from '../utils/dateFormat';
 import { Search, MapPin, Eye, AlertCircle, CheckCircle2, XCircle } from 'lucide-react';
 
 export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) => {
   const {
     operators,
-    growerFarmers,
+    icsList,
     approvedInputs,
     inspectionPlan,
     discontinuedOps,
@@ -18,66 +19,57 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
   const [selectedDistrict, setSelectedDistrict] = useState('All');
 
   const filteredIndividual = useMemo(() => {
-    return operators.filter((o) => {
-      const isInd = o.operatorType === 'Individual Farmer';
+    return (operators || []).filter((o) => {
+      const isInd = o.operatorType !== 'Grower Group (ICS)';
       const matchDist = selectedDistrict === 'All' || o.district === selectedDistrict;
       const term = searchTerm.toLowerCase();
       const matchSearch =
         term === '' ||
         o.name.toLowerCase().includes(term) ||
         o.registrationNumber.toLowerCase().includes(term) ||
-        o.village.toLowerCase().includes(term) ||
+        (o.village || '').toLowerCase().includes(term) ||
+        (o.crops || '').toLowerCase().includes(term) ||
         (o.cropTypes && o.cropTypes.some((c) => c.toLowerCase().includes(term)));
       return isInd && matchDist && matchSearch;
     });
   }, [operators, searchTerm, selectedDistrict]);
 
   const filteredICS = useMemo(() => {
-    return operators.filter((o) => {
-      const isICS = o.operatorType === 'Grower Group (ICS)';
+    return (icsList || []).filter((o) => {
       const matchDist = selectedDistrict === 'All' || o.district === selectedDistrict;
       const term = searchTerm.toLowerCase();
       const matchSearch =
         term === '' ||
         o.name.toLowerCase().includes(term) ||
         o.registrationNumber.toLowerCase().includes(term) ||
-        o.district.toLowerCase().includes(term);
-      return isICS && matchDist && matchSearch;
+        (o.district || '').toLowerCase().includes(term) ||
+        (o.crops || '').toLowerCase().includes(term);
+      return matchDist && matchSearch;
     });
-  }, [operators, searchTerm, selectedDistrict]);
-
-  const filteredFarmers = useMemo(() => {
-    return growerFarmers.filter((f) => {
-      const term = searchTerm.toLowerCase();
-      const name = (f.farmerName || '').toLowerCase();
-      const group = (f.growerGroup || f.groupName || '').toLowerCase();
-      const reg = (f.groupRegNo || f.traceNetId || '').toLowerCase();
-      const dist = (f.district || '').toLowerCase();
-      const crops = (f.majorCrops || f.crop || '').toLowerCase();
-      return (
-        term === '' ||
-        name.includes(term) ||
-        group.includes(term) ||
-        reg.includes(term) ||
-        dist.includes(term) ||
-        crops.includes(term)
-      );
-    });
-  }, [growerFarmers, searchTerm]);
+  }, [icsList, searchTerm, selectedDistrict]);
 
   const filteredInputs = useMemo(() => {
-    return approvedInputs.filter((i) => {
-      const term = searchTerm.toLowerCase();
-      const prod = (i.productName || '').toLowerCase();
-      const mfr = (i.producerName || i.producer || '').toLowerCase();
-      const use = (i.use || '').toLowerCase();
-      return (
-        term === '' ||
-        prod.includes(term) ||
-        mfr.includes(term) ||
-        use.includes(term)
-      );
-    });
+    const term = searchTerm.toLowerCase().trim();
+    return approvedInputs
+      .map((group) => {
+        const items =
+          Array.isArray(group.products) && group.products.length > 0
+            ? group.products
+            : [{ productName: group.productName, use: group.use, validity: group.validity }];
+
+        if (!term) return { ...group, products: items };
+
+        const producerMatch = (group.producerName || group.producer || '').toLowerCase().includes(term);
+        if (producerMatch) return { ...group, products: items };
+
+        const matchingItems = items.filter(
+          (p) =>
+            (p.productName || '').toLowerCase().includes(term) ||
+            (p.use || '').toLowerCase().includes(term)
+        );
+        return matchingItems.length > 0 ? { ...group, products: matchingItems } : null;
+      })
+      .filter(Boolean);
   }, [approvedInputs, searchTerm]);
 
   const getTitle = () => {
@@ -163,55 +155,48 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
         {registerType === 'active-individual' && (
           <div className="bg-white rounded-3xl border border-[#D5CEBF] overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs min-w-[720px]">
+              <table className="w-full text-left border-collapse text-xs min-w-[1400px]">
                 <thead>
                   <tr className="bg-[#FAF8F5] border-b border-[#E3DBD0] text-[11px] uppercase tracking-wider text-[#6A796F] font-semibold">
-                    <th className="py-3.5 px-4">Operator Name & Reg No.</th>
-                    <th className="py-3.5 px-4">Location</th>
-                    <th className="py-3.5 px-4">Crops</th>
-                    <th className="py-3.5 px-4">Area (Ha)</th>
-                    <th className="py-3.5 px-4">Status & Validity</th>
-                    <th className="py-3.5 px-4 text-right">Scope Certificate</th>
+                    <th className="py-3.5 px-3">S. No.</th>
+                    <th className="py-3.5 px-3">Registration No.</th>
+                    <th className="py-3.5 px-3">Name of the Operator</th>
+                    <th className="py-3.5 px-3">Scope Issuance Date</th>
+                    <th className="py-3.5 px-3">Date of Expiry</th>
+                    <th className="py-3.5 px-3">Complete Address with District & State</th>
+                    <th className="py-3.5 px-3">Organic Status</th>
+                    <th className="py-3.5 px-3">Contact Person</th>
+                    <th className="py-3.5 px-3">Email ID</th>
+                    <th className="py-3.5 px-3">Contact No</th>
+                    <th className="py-3.5 px-3">Major Crops Certified</th>
+                    <th className="py-3.5 px-3">Remarks</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EDE7DC]">
-                  {filteredIndividual.map((op) => (
-                    <tr key={op.id} className="hover:bg-[#FAF8F5]/80 transition-colors">
-                      <td className="py-4 px-4">
-                        <div className="font-semibold text-sm text-[#18231C]">{op.name}</div>
-                        <div className="text-[11px] text-[#6F7D73] font-mono mt-0.5">{op.registrationNumber}</div>
+                  {filteredIndividual.map((op, idx) => (
+                    <tr key={op.id || idx} className="hover:bg-[#FAF8F5]/80 transition-colors align-top">
+                      <td className="py-3.5 px-3 font-mono text-[#8C6D37] font-semibold">{idx + 1}</td>
+                      <td className="py-3.5 px-3 font-mono text-[11px] text-[#18231C] whitespace-nowrap">{op.registrationNumber}</td>
+                      <td className="py-3.5 px-3 font-semibold text-xs text-[#18231C] min-w-[190px]">{op.name}</td>
+                      <td className="py-3.5 px-3 font-mono text-[11px] text-[#38463D] whitespace-nowrap">{formatDateDDMMYYYY(op.validFrom)}</td>
+                      <td className="py-3.5 px-3 font-mono text-[11px] text-[#38463D] whitespace-nowrap">{formatDateDDMMYYYY(op.validUntil)}</td>
+                      <td className="py-3.5 px-3 text-[11px] text-[#38463D] min-w-[220px]">
+                        {op.address || `${op.village ? `VILLAGE-${op.village}, ` : ''}${op.taluka ? `TALUKA-${op.taluka}, ` : ''}DIST-${op.district}, STATE-GUJARAT`}
                       </td>
-                      <td className="py-4 px-4">
-                        <div>{op.village}</div>
-                        <div className="text-[11px] text-[#6F7D73]">Taluka {op.taluka}, Dist. {op.district}</div>
-                      </td>
-                      <td className="py-4 px-4">
-                        <div className="flex flex-wrap gap-1 max-w-xs">
-                          {op.cropTypes?.map((c, i) => (
-                            <span key={i} className="text-[11px] bg-[#FAF8F5] border border-[#E3DBD0] px-2 py-0.5 rounded text-[#334237]">
-                              {c}
-                            </span>
-                          ))}
-                        </div>
-                      </td>
-                      <td className="py-4 px-4 font-mono font-medium text-[#18231C]">
-                        {Number(op.totalAreaHectares || 0).toFixed(2)} Ha
-                      </td>
-                      <td className="py-4 px-4">
+                      <td className="py-3.5 px-3 whitespace-nowrap">
                         <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300">
                           {op.status}
                         </span>
-                        <div className="text-[10px] text-[#78887D] font-mono mt-0.5">Valid to {op.validUntil}</div>
                       </td>
-                      <td className="py-4 px-4 text-right">
-                        <button
-                          onClick={() => onSelectOperator(op)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#1B3826] bg-[#FAF8F5] border border-[#D5CEBF] rounded-lg hover:bg-[#1B3826] hover:text-white transition-all"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>View Certificate</span>
-                        </button>
+                      <td className="py-3.5 px-3 text-xs text-[#18231C] min-w-[140px]">{op.contactPerson || op.name}</td>
+                      <td className="py-3.5 px-3 text-[11px] text-[#1B3826] max-w-[180px] break-all">
+                        {op.email ? <a href={`mailto:${op.email}`} className="hover:underline">{op.email}</a> : '—'}
                       </td>
+                      <td className="py-3.5 px-3 font-mono text-[11px] text-[#38463D] whitespace-nowrap">{op.contactNumber || '—'}</td>
+                      <td className="py-3.5 px-3 text-[11px] text-[#334237] min-w-[220px]">
+                        {op.crops || (op.cropTypes && op.cropTypes.join(', ')) || '—'}
+                      </td>
+                      <td className="py-3.5 px-3 text-[11px] text-[#6F7D73] min-w-[100px]">{op.remarks || '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -224,48 +209,48 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
         {registerType === 'active-ics' && (
           <div className="bg-white rounded-3xl border border-[#D5CEBF] overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs min-w-[700px]">
+              <table className="w-full text-left border-collapse text-xs min-w-[1400px]">
                 <thead>
                   <tr className="bg-[#FAF8F5] border-b border-[#E3DBD0] text-[11px] uppercase tracking-wider text-[#6A796F] font-semibold">
-                    <th className="py-3.5 px-4">Grower Group Name & Reg No.</th>
-                    <th className="py-3.5 px-4">Location (District)</th>
-                    <th className="py-3.5 px-4">Member Farmers</th>
-                    <th className="py-3.5 px-4">Certified Area</th>
-                    <th className="py-3.5 px-4">Status</th>
-                    <th className="py-3.5 px-4 text-right">Action</th>
+                    <th className="py-3.5 px-3">S. No.</th>
+                    <th className="py-3.5 px-3">Registration No.</th>
+                    <th className="py-3.5 px-3">Name of the Operator (ICS)</th>
+                    <th className="py-3.5 px-3">Scope Issuance Date</th>
+                    <th className="py-3.5 px-3">Date of Expiry</th>
+                    <th className="py-3.5 px-3">Complete Address with District & State</th>
+                    <th className="py-3.5 px-3">Organic Status</th>
+                    <th className="py-3.5 px-3">Contact Person</th>
+                    <th className="py-3.5 px-3">Email ID</th>
+                    <th className="py-3.5 px-3">Contact No</th>
+                    <th className="py-3.5 px-3">Major Crops Certified</th>
+                    <th className="py-3.5 px-3">Remarks</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EDE7DC]">
-                  {filteredICS.map((op) => (
-                    <tr key={op.id} className="hover:bg-[#FAF8F5]/80 transition-colors">
-                      <td className="py-4 px-4">
-                        <div className="font-semibold text-sm text-[#18231C]">{op.name}</div>
-                        <div className="text-[11px] text-[#6F7D73] font-mono mt-0.5">{op.registrationNumber}</div>
+                  {filteredICS.map((op, idx) => (
+                    <tr key={op.id || idx} className="hover:bg-[#FAF8F5]/80 transition-colors align-top">
+                      <td className="py-3.5 px-3 font-mono text-[#8C6D37] font-semibold">{idx + 1}</td>
+                      <td className="py-3.5 px-3 font-mono text-[11px] text-[#18231C] whitespace-nowrap">{op.registrationNumber}</td>
+                      <td className="py-3.5 px-3 font-semibold text-xs text-[#18231C] min-w-[220px]">{op.name}</td>
+                      <td className="py-3.5 px-3 font-mono text-[11px] text-[#38463D] whitespace-nowrap">{formatDateDDMMYYYY(op.validFrom)}</td>
+                      <td className="py-3.5 px-3 font-mono text-[11px] text-[#38463D] whitespace-nowrap">{formatDateDDMMYYYY(op.validUntil)}</td>
+                      <td className="py-3.5 px-3 text-[11px] text-[#38463D] min-w-[220px]">
+                        {op.address || `${op.village ? `VILLAGE-${op.village}, ` : ''}${op.taluka ? `TALUKA-${op.taluka}, ` : ''}DIST-${op.district}, STATE-GUJARAT`}
                       </td>
-                      <td className="py-4 px-4">
-                        <div>Taluka {op.taluka || 'District Cluster'}</div>
-                        <div className="text-[11px] text-[#6F7D73]">Dist. {op.district}</div>
-                      </td>
-                      <td className="py-4 px-4 font-mono font-medium text-[#1B3826]">
-                        {op.farmerCount} Farmers
-                      </td>
-                      <td className="py-4 px-4 font-mono font-medium text-[#18231C]">
-                        {Number(op.totalAreaHectares || 0).toFixed(2)} Ha
-                      </td>
-                      <td className="py-4 px-4">
+                      <td className="py-3.5 px-3 whitespace-nowrap">
                         <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300">
                           {op.status}
                         </span>
                       </td>
-                      <td className="py-4 px-4 text-right">
-                        <button
-                          onClick={() => onSelectOperator(op)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#1B3826] bg-[#FAF8F5] border border-[#D5CEBF] rounded-lg hover:bg-[#1B3826] hover:text-white transition-all"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>Group Certificate</span>
-                        </button>
+                      <td className="py-3.5 px-3 text-xs text-[#18231C] min-w-[140px]">{op.contactPerson || op.name}</td>
+                      <td className="py-3.5 px-3 text-[11px] text-[#1B3826] max-w-[180px] break-all">
+                        {op.email ? <a href={`mailto:${op.email}`} className="hover:underline">{op.email}</a> : '—'}
                       </td>
+                      <td className="py-3.5 px-3 font-mono text-[11px] text-[#38463D] whitespace-nowrap">{op.contactNumber || '—'}</td>
+                      <td className="py-3.5 px-3 text-[11px] text-[#334237] min-w-[220px]">
+                        {op.crops || (op.cropTypes && op.cropTypes.join(', ')) || '—'}
+                      </td>
+                      <td className="py-3.5 px-3 text-[11px] text-[#6F7D73] min-w-[100px]">{op.remarks || '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -274,68 +259,64 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
           </div>
         )}
 
-        {/* View 3: Grower Group Farmers Details */}
-        {registerType === 'farmer-details' && (
-          <div className="bg-white rounded-3xl border border-[#D5CEBF] overflow-hidden shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs min-w-[700px]">
-                <thead>
-                  <tr className="bg-[#FAF8F5] border-b border-[#E3DBD0] text-[11px] uppercase tracking-wider text-[#6A796F] font-semibold">
-                    <th className="py-3.5 px-4">Sr.</th>
-                    <th className="py-3.5 px-4">Farmer Name</th>
-                    <th className="py-3.5 px-4">Father / Husband</th>
-                    <th className="py-3.5 px-4">Grower Group & Reg No.</th>
-                    <th className="py-3.5 px-4">Village / District</th>
-                    <th className="py-3.5 px-4">Major Crops</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EDE7DC]">
-                  {filteredFarmers.map((f) => (
-                    <tr key={f.srNo} className="hover:bg-[#FAF8F5]/80 transition-colors">
-                      <td className="py-3.5 px-4 font-mono text-[#8C6D37] font-semibold">{f.srNo}</td>
-                      <td className="py-3.5 px-4 font-semibold text-[#18231C]">{f.farmerName}</td>
-                      <td className="py-3.5 px-4 text-[#526055]">{f.fatherHusbandName}</td>
-                      <td className="py-3.5 px-4">
-                        <div className="font-medium text-[#18231C]">{f.growerGroup}</div>
-                        <div className="text-[11px] text-[#718075] font-mono">{f.groupRegNo}</div>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        <div>{f.village}</div>
-                        <div className="text-[11px] text-[#718075]">Dist. {f.district}</div>
-                      </td>
-                      <td className="py-3.5 px-4 text-[#2A372E]">{f.majorCrops}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-
-        {/* View 4: Approved Inputs */}
+        {/* View 3: Approved Inputs */}
         {registerType === 'approved-inputs' && (
           <div className="bg-white rounded-3xl border border-[#D5CEBF] overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs min-w-[700px]">
+              <table className="w-full text-left border-collapse text-xs min-w-[760px]">
                 <thead>
-                  <tr className="bg-[#FAF8F5] border-b border-[#E3DBD0] text-[11px] uppercase tracking-wider text-[#6A796F] font-semibold">
-                    <th className="py-3.5 px-4">Sr.</th>
-                    <th className="py-3.5 px-4">Producer / Company Name</th>
-                    <th className="py-3.5 px-4">Product Name & Formulation</th>
-                    <th className="py-3.5 px-4">Approved Use / Category</th>
-                    <th className="py-3.5 px-4 font-mono">Validity Date</th>
+                  <tr className="bg-[#FAF8F5] border-b border-[#D5CEBF] text-[11px] uppercase tracking-wider text-[#6A796F] font-semibold">
+                    <th className="py-3.5 px-4 border-r border-[#EDE7DC] w-20">Sr. No</th>
+                    <th className="py-3.5 px-4 border-r border-[#EDE7DC] w-72">Producers Name</th>
+                    <th className="py-3.5 px-4 border-r border-[#EDE7DC]">Products</th>
+                    <th className="py-3.5 px-4 border-r border-[#EDE7DC]">Use</th>
+                    <th className="py-3.5 px-4 font-mono whitespace-nowrap">Validity</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EDE7DC]">
-                  {filteredInputs.map((inp, idx) => (
-                    <tr key={inp.id || idx} className="hover:bg-[#FAF8F5]/80 transition-colors">
-                      <td className="py-3.5 px-4 font-mono text-[#8C6D37] font-semibold">{inp.srNo || idx + 1}</td>
-                      <td className="py-3.5 px-4 font-semibold text-[#18231C]">{inp.producerName || inp.producer}</td>
-                      <td className="py-3.5 px-4 font-medium text-[#1B3826]">{inp.productName}</td>
-                      <td className="py-3.5 px-4 text-[#526055]">{inp.use}</td>
-                      <td className="py-3.5 px-4 font-mono text-[#2D5A3C] font-semibold">{inp.validity}</td>
-                    </tr>
-                  ))}
+                <tbody>
+                  {filteredInputs.map((group, gIdx) => {
+                    const items = group.products || [];
+                    return items.map((prod, pIdx) => (
+                      <tr key={`${group.id || gIdx}-${pIdx}`} className="border-b border-[#EDE7DC] hover:bg-[#FAF8F5]/80 transition-colors">
+                        {pIdx === 0 && (
+                          <td
+                            rowSpan={items.length}
+                            className="py-4 px-4 font-mono text-[#8C6D37] font-bold align-middle border-r border-[#EDE7DC] bg-[#FAF8F5]/40"
+                          >
+                            {group.srNo || gIdx + 1}
+                          </td>
+                        )}
+                        {pIdx === 0 && (
+                          <td
+                            rowSpan={items.length}
+                            className="py-4 px-4 align-middle border-r border-[#EDE7DC] bg-white"
+                          >
+                            <div className="space-y-3">
+                              <div className="font-semibold text-[#18231C] leading-snug">
+                                {group.producerName || group.producer}
+                              </div>
+                              {group.producerLogo && (
+                                <img
+                                  src={group.producerLogo}
+                                  alt={group.producerName || 'Producer Logo'}
+                                  className="max-h-16 max-w-[180px] object-contain"
+                                />
+                              )}
+                            </div>
+                          </td>
+                        )}
+                        <td className="py-3 px-4 font-medium text-[#1B3826] border-r border-[#EDE7DC]">
+                          {prod.productName}
+                        </td>
+                        <td className="py-3 px-4 text-[#526055] border-r border-[#EDE7DC]">
+                          {prod.use}
+                        </td>
+                        <td className="py-3 px-4 font-mono text-[#2D5A3C] font-semibold whitespace-nowrap">
+                          {formatDateDDMMYYYY(prod.validity, prod.validity)}
+                        </td>
+                      </tr>
+                    ));
+                  })}
                 </tbody>
               </table>
             </div>
@@ -472,7 +453,7 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
                         <div className="text-[11px] text-[#6F7D73] font-mono mt-0.5">{op.regNo || op.registrationNo}</div>
                       </td>
                       <td className="py-4 px-4 text-[#526055]">{op.operatorType || op.type || 'INDIVIDUAL PRODUCER'}</td>
-                      <td className="py-4 px-4 font-mono text-[#78887D]">{op.dateOfRegistration || op.date || '—'}</td>
+                      <td className="py-4 px-4 font-mono text-[#78887D]">{formatDateDDMMYYYY(op.dateOfRegistration || op.date)}</td>
                       <td className="py-4 px-4 text-[#445248] max-w-xs">{op.address || op.reason}</td>
                     </tr>
                   ))}

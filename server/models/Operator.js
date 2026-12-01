@@ -1,20 +1,32 @@
 const mongoose = require('mongoose');
 
 const OperatorSchema = new mongoose.Schema({
-  id: { type: String, required: true, unique: true },
-  registrationNumber: { type: String, required: true },
+  id: { type: String, required: true, unique: true, index: true },
+  registrationNumber: { type: String, required: true, index: true },
   name: { type: String, required: true },
-  operatorType: { type: String, required: true }, // 'Individual Farmer', 'Grower Group (ICS)'
-  district: { type: String, required: true },
-  taluka: { type: String },
-  village: { type: String },
+  operatorType: {
+    type: String,
+    required: true,
+    enum: ['Individual Farmer', 'Grower Group (ICS)'],
+    index: true
+  },
+  district: { type: String, default: 'Gujarat', index: true },
+  taluka: { type: String, default: '' },
+  village: { type: String, default: '' },
+  address: { type: String, default: '' },
   cropTypes: [{ type: String }],
+  crops: { type: String, default: '' },
   totalAreaHectares: { type: Number, default: 0 },
   farmerCount: { type: Number },
-  status: { type: String, default: 'Certified Organic' }, // 'Certified Organic', 'In-Conversion (C-1)', 'In-Conversion (C-2)', 'Suspended', 'Terminated'
-  validFrom: { type: String },
-  validUntil: { type: String },
-  scopeCertificateNo: { type: String },
+  status: { type: String, default: 'Certified Organic', index: true },
+  validFrom: { type: String, default: '' },
+  validUntil: { type: String, default: '' },
+  scopeCertificateNo: { type: String, default: '' },
+  contactPerson: { type: String, default: '' },
+  contactNumber: { type: String, default: '' },
+  email: { type: String, default: '' },
+  remarks: { type: String, default: '' },
+  standards: { type: String, default: 'NPOP (National Standards for Organic Production)' },
   traceNetUrl: { type: String },
   cbRemarks: { type: String },
   action: { type: String },
