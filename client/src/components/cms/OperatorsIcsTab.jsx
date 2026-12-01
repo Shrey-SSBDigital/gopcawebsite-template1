@@ -233,8 +233,20 @@ export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
                     <select
                       value={op.status}
                       onChange={(e) => (isICS ? changeICSStatus(op.id, e.target.value) : changeOperatorStatus(op.id, e.target.value))}
-                      className="px-2 py-1 bg-white border border-[#DFD8CC] rounded-lg text-xs text-[#18231C]"
+                      className="px-2 py-1 bg-white border border-[#DFD8CC] rounded-lg text-xs text-[#18231C] max-w-[200px]"
                     >
+                      {![
+                        'Certified Organic',
+                        'Certified Organic (ORG & C-2)',
+                        'In-Conversion (C-2)',
+                        'In-Conversion (C-1)',
+                        'In-Conversion (C-3)',
+                        'In-Conversion (C-2 & C-1)',
+                        'Suspended',
+                        'Terminated'
+                      ].includes(op.status) && op.status && (
+                        <option value={op.status}>{op.status}</option>
+                      )}
                       <option value="Certified Organic">Certified Organic</option>
                       <option value="Certified Organic (ORG & C-2)">Certified Organic (ORG &amp; C-2)</option>
                       <option value="In-Conversion (C-2)">In-Conversion (C-2)</option>

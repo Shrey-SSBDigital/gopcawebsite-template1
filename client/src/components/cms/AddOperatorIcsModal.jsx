@@ -3,6 +3,31 @@ import { districtsList } from '../../data/staticData';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 import { useCMS } from '../../context/CMSContext';
 
+const ORGANIC_STATUS_OPTIONS = [
+  { value: 'Certified Organic', label: 'Certified Organic (ORGANIC)' },
+  { value: 'In-Conversion (C-1)', label: 'C-1 (In-Conversion)' },
+  { value: 'In-Conversion (C-2)', label: 'C-2 (In-Conversion)' },
+  { value: 'In-Conversion (C-3)', label: 'C-3 (In-Conversion)' },
+  { value: 'Suspended', label: 'Suspended' },
+  { value: 'Terminated', label: 'Terminated' }
+];
+
+const parseStatusList = (statusVal) => {
+  if (Array.isArray(statusVal)) return statusVal.filter(Boolean);
+  const str = String(statusVal || '').trim();
+  if (!str) return ['Certified Organic'];
+
+  const matched = [];
+  if (/\bCertified Organic\b|\bORG\b/i.test(str)) matched.push('Certified Organic');
+  if (/C-1/i.test(str)) matched.push('In-Conversion (C-1)');
+  if (/C-2/i.test(str)) matched.push('In-Conversion (C-2)');
+  if (/C-3/i.test(str)) matched.push('In-Conversion (C-3)');
+  if (/Suspended/i.test(str)) matched.push('Suspended');
+  if (/Terminated/i.test(str)) matched.push('Terminated');
+
+  return matched.length > 0 ? matched : [str];
+};
+
 const createEmptyOp = (operatorType = 'Individual Farmer') => ({
   name: '',
   registrationNumber: '',
@@ -18,6 +43,7 @@ const createEmptyOp = (operatorType = 'Individual Farmer') => ({
   totalAreaHectares: operatorType === 'Grower Group (ICS)' ? 45 : 2.5,
   farmerCount: operatorType === 'Grower Group (ICS)' ? 35 : undefined,
   status: 'Certified Organic',
+  statusList: ['Certified Organic'],
   contactPerson: '',
   email: '',
   contactNumber: '',
@@ -42,12 +68,15 @@ export const AddOperatorIcsModal = ({ isOpen, initialType = 'Individual Farmer',
   useEffect(() => {
     if (!isOpen) return;
     if (editingItem) {
+      const parsedStatuses = parseStatusList(editingItem.status);
       setNewOp({
         ...createEmptyOp(editingItem.operatorType || initialType),
         ...editingItem,
         operatorType: editingItem.operatorType || initialType,
         validFrom: toDateInputValue(editingItem.validFrom),
         validUntil: toDateInputValue(editingItem.validUntil),
+        statusList: parsedStatuses,
+        status: parsedStatuses.join(', '),
         crops:
           editingItem.crops ||
           (Array.isArray(editingItem.cropTypes) ? editingItem.cropTypes.join(', ') : '')
@@ -59,9 +88,31 @@ export const AddOperatorIcsModal = ({ isOpen, initialType = 'Individual Farmer',
 
   if (!isOpen) return null;
 
+  const toggleStatusOption = (val) => {
+    setNewOp((prev) => {
+      const current = Array.isArray(prev.statusList) ? prev.statusList : parseStatusList(prev.status);
+      const next = current.includes(val)
+        ? current.filter((item) => item !== val)
+        : [...current, val];
+      return {
+        ...prev,
+        statusList: next,
+        status: next.join(', ')
+      };
+    });
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!newOp.name) return;
+
+    const selectedStatuses = Array.isArray(newOp.statusList) && newOp.statusList.length > 0
+      ? newOp.statusList
+      : parseStatusList(newOp.status);
+    if (selectedStatuses.length === 0) {
+      alert('Please select at least one Organic Status.');
+      return;
+    }
 
     const cropsStr = (newOp.crops || newOp.cropTypes || '').trim();
     const cropList = cropsStr
@@ -71,8 +122,10 @@ export const AddOperatorIcsModal = ({ isOpen, initialType = 'Individual Farmer',
       (newOp.address || '').trim() ||
       `${newOp.village ? `VILLAGE-${newOp.village.toUpperCase()}, ` : ''}${newOp.taluka ? `TALUKA-${newOp.taluka.toUpperCase()}, ` : ''}DIST-${(newOp.district || 'GUJARAT').toUpperCase()}, STATE-GUJARAT`;
 
+    const { statusList: _unusedStatusList, ...restOp } = newOp;
     const payload = {
-      ...newOp,
+      ...restOp,
+      status: selectedStatuses.join(', '),
       validFrom: formatDateDDMMYYYY(newOp.validFrom, ''),
       validUntil: formatDateDDMMYYYY(newOp.validUntil, ''),
       address: fullAddress,
@@ -157,7 +210,7 @@ export const AddOperatorIcsModal = ({ isOpen, initialType = 'Individual Farmer',
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-medium mb-1">Scope Issuance Date</label>
               <input
@@ -176,20 +229,37 @@ export const AddOperatorIcsModal = ({ isOpen, initialType = 'Individual Farmer',
                 className="w-full px-3 py-2 bg-white border border-[#DFD8CC] rounded-xl text-xs font-mono"
               />
             </div>
-            <div>
-              <label className="block font-medium mb-1">Organic Status</label>
-              <select
-                value={newOp.status}
-                onChange={(e) => setNewOp({ ...newOp, status: e.target.value })}
-                className="w-full px-3 py-2 bg-white border border-[#DFD8CC] rounded-xl text-xs"
-              >
-                <option value="Certified Organic">Certified Organic (ORGANIC)</option>
-                <option value="Certified Organic (ORG & C-2)">ORG &amp; C-2</option>
-                <option value="In-Conversion (C-1)">C-1</option>
-                <option value="In-Conversion (C-2)">C-2</option>
-                <option value="In-Conversion (C-3)">C-3</option>
-                <option value="In-Conversion (C-2 & C-1)">C-2 &amp; C-1</option>
-              </select>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block font-medium">Organic Status (Multi-select) *</label>
+              <span className="text-[11px] text-[#6A786F]">
+                {(newOp.statusList || []).length} selected
+              </span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 p-2.5 bg-white border border-[#DFD8CC] rounded-xl">
+              {ORGANIC_STATUS_OPTIONS.map((opt) => {
+                const checked = (newOp.statusList || []).includes(opt.value);
+                return (
+                  <label
+                    key={opt.value}
+                    className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs cursor-pointer transition-colors ${
+                      checked
+                        ? 'bg-[#EBF2ED] border-[#1B3826] text-[#1B3826] font-semibold'
+                        : 'bg-[#FAF8F5] border-[#E5DFD3] text-[#526055] hover:bg-[#F2EFE8]'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleStatusOption(opt.value)}
+                      className="accent-[#1B3826] rounded"
+                    />
+                    <span className="truncate">{opt.label}</span>
+                  </label>
+                );
+              })}
             </div>
           </div>
 

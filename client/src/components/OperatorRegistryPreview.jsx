@@ -32,33 +32,35 @@ export const OperatorRegistryPreview = ({ onSelectOperator }) => {
   const pagination = usePagination(filteredOperators, 15, `${searchTerm}|${selectedDistrict}`);
 
   const getStatusBadge = (status) => {
-    switch (status) {
-      case 'Certified Organic':
-        return {
-          bg: 'bg-emerald-50 text-emerald-800 border-emerald-300',
-          dot: 'bg-emerald-600'
-        };
-      case 'In-Conversion (C-2)':
-        return {
-          bg: 'bg-amber-50 text-amber-800 border-amber-300',
-          dot: 'bg-amber-500'
-        };
-      case 'In-Conversion (C-1)':
-        return {
-          bg: 'bg-orange-50 text-orange-800 border-orange-300',
-          dot: 'bg-orange-500'
-        };
-      case 'Suspended':
-        return {
-          bg: 'bg-rose-50 text-rose-800 border-rose-300',
-          dot: 'bg-rose-600'
-        };
-      default:
-        return {
-          bg: 'bg-gray-50 text-gray-800 border-gray-300',
-          dot: 'bg-gray-500'
-        };
+    const val = String(status || '');
+    if (val.includes('Suspended') || val.includes('Terminated')) {
+      return {
+        bg: 'bg-rose-50 text-rose-800 border-rose-300',
+        dot: 'bg-rose-600'
+      };
     }
+    if (val.includes('Certified Organic')) {
+      return {
+        bg: 'bg-emerald-50 text-emerald-800 border-emerald-300',
+        dot: 'bg-emerald-600'
+      };
+    }
+    if (val.includes('C-2')) {
+      return {
+        bg: 'bg-amber-50 text-amber-800 border-amber-300',
+        dot: 'bg-amber-500'
+      };
+    }
+    if (val.includes('C-1') || val.includes('C-3')) {
+      return {
+        bg: 'bg-orange-50 text-orange-800 border-orange-300',
+        dot: 'bg-orange-500'
+      };
+    }
+    return {
+      bg: 'bg-gray-50 text-gray-800 border-gray-300',
+      dot: 'bg-gray-500'
+    };
   };
 
   return (
