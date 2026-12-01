@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { Plus, Trash2, Upload, ShieldCheck } from 'lucide-react';
 import { useCMS } from '../../context/CMSContext';
 import { readAndResizeImage } from '../../utils/imageUpload';
+import { usePagination, TablePagination } from '../common/TablePagination';
 
 const INITIAL_BOARD_FORM = {
   name: '',
@@ -14,6 +15,7 @@ const INITIAL_BOARD_FORM = {
 
 export const GoverningBoardTab = () => {
   const { governingBoard, addGoverningBoardMember, deleteGoverningBoardMember } = useCMS();
+  const pagination = usePagination(governingBoard, 10, 'board');
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [newMember, setNewMember] = useState(INITIAL_BOARD_FORM);
@@ -86,7 +88,7 @@ export const GoverningBoardTab = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EDE7DC]">
-              {governingBoard.map((member, idx) => (
+              {pagination.paginatedItems.map((member, idx) => (
                 <tr key={member.id || idx} className="hover:bg-[#FAF8F5]">
                   <td className="py-3 px-4">
                     <div className="w-20 h-24 sm:w-24 sm:h-28 aspect-[3/4] rounded-xl overflow-hidden bg-[#E7E0D2] border-2 border-[#D5CEBE] shadow-xs">
@@ -160,6 +162,17 @@ export const GoverningBoardTab = () => {
             </tbody>
           </table>
         </div>
+        <TablePagination
+          currentPage={pagination.currentPage}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.totalItems}
+          startIndex={pagination.startIndex}
+          endIndex={pagination.endIndex}
+          pageSize={pagination.pageSize}
+          onPageChange={pagination.setCurrentPage}
+          onPageSizeChange={pagination.setPageSize}
+          itemLabel="board members"
+        />
       </div>
 
       {/* MODAL: ADD GOVERNING BOARD MEMBER */}

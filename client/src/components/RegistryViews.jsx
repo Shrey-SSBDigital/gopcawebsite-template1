@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useCMS } from '../context/CMSContext';
 import { districtsList } from '../data/staticData';
 import { formatDateDDMMYYYY } from '../utils/dateFormat';
+import { usePagination, TablePagination } from './common/TablePagination';
 import { Search, MapPin, Eye, AlertCircle, CheckCircle2, XCircle } from 'lucide-react';
 
 export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) => {
@@ -83,6 +84,14 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
       })
       .filter(Boolean);
   }, [approvedInputs, searchTerm]);
+
+  const indPagination = usePagination(filteredIndividual, 15, `${registerType}|${searchTerm}|${selectedDistrict}`);
+  const icsPagination = usePagination(filteredICS, 15, `${registerType}|${searchTerm}|${selectedDistrict}`);
+  const inputsPagination = usePagination(filteredInputs, 10, `${registerType}|${searchTerm}`);
+  const planPagination = usePagination(activeInspectionPlan?.rows || [], 12, `${registerType}|${activeInspectionPlan?.year}`);
+  const suspendedPagination = usePagination(suspendedOps, 15, registerType);
+  const terminatedPagination = usePagination(terminatedOps, 15, registerType);
+  const discontinuedPagination = usePagination(discontinuedOps, 25, registerType);
 
   const getTitle = () => {
     switch (registerType) {
@@ -185,9 +194,9 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EDE7DC]">
-                  {filteredIndividual.map((op, idx) => (
+                  {indPagination.paginatedItems.map((op, idx) => (
                     <tr key={op.id || idx} className="hover:bg-[#FAF8F5]/80 transition-colors align-top">
-                      <td className="py-3.5 px-3 font-mono text-[#8C6D37] font-semibold">{idx + 1}</td>
+                      <td className="py-3.5 px-3 font-mono text-[#8C6D37] font-semibold">{indPagination.startIndex + idx + 1}</td>
                       <td className="py-3.5 px-3 font-mono text-[11px] text-[#18231C] whitespace-nowrap">{op.registrationNumber}</td>
                       <td className="py-3.5 px-3 font-semibold text-xs text-[#18231C] min-w-[190px]">{op.name}</td>
                       <td className="py-3.5 px-3 font-mono text-[11px] text-[#38463D] whitespace-nowrap">{formatDateDDMMYYYY(op.validFrom)}</td>
@@ -214,6 +223,17 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
                 </tbody>
               </table>
             </div>
+            <TablePagination
+              currentPage={indPagination.currentPage}
+              totalPages={indPagination.totalPages}
+              totalItems={indPagination.totalItems}
+              startIndex={indPagination.startIndex}
+              endIndex={indPagination.endIndex}
+              pageSize={indPagination.pageSize}
+              onPageChange={indPagination.setCurrentPage}
+              onPageSizeChange={indPagination.setPageSize}
+              itemLabel="operators"
+            />
           </div>
         )}
 
@@ -239,9 +259,9 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EDE7DC]">
-                  {filteredICS.map((op, idx) => (
+                  {icsPagination.paginatedItems.map((op, idx) => (
                     <tr key={op.id || idx} className="hover:bg-[#FAF8F5]/80 transition-colors align-top">
-                      <td className="py-3.5 px-3 font-mono text-[#8C6D37] font-semibold">{idx + 1}</td>
+                      <td className="py-3.5 px-3 font-mono text-[#8C6D37] font-semibold">{icsPagination.startIndex + idx + 1}</td>
                       <td className="py-3.5 px-3 font-mono text-[11px] text-[#18231C] whitespace-nowrap">{op.registrationNumber}</td>
                       <td className="py-3.5 px-3 font-semibold text-xs text-[#18231C] min-w-[220px]">{op.name}</td>
                       <td className="py-3.5 px-3 font-mono text-[11px] text-[#38463D] whitespace-nowrap">{formatDateDDMMYYYY(op.validFrom)}</td>
@@ -268,6 +288,17 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
                 </tbody>
               </table>
             </div>
+            <TablePagination
+              currentPage={icsPagination.currentPage}
+              totalPages={icsPagination.totalPages}
+              totalItems={icsPagination.totalItems}
+              startIndex={icsPagination.startIndex}
+              endIndex={icsPagination.endIndex}
+              pageSize={icsPagination.pageSize}
+              onPageChange={icsPagination.setCurrentPage}
+              onPageSizeChange={icsPagination.setPageSize}
+              itemLabel="ICS groups"
+            />
           </div>
         )}
 
@@ -286,7 +317,7 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
                   </tr>
                 </thead>
                 <tbody>
-                  {filteredInputs.map((group, gIdx) => {
+                  {inputsPagination.paginatedItems.map((group, gIdx) => {
                     const items = group.products || [];
                     return items.map((prod, pIdx) => (
                       <tr key={`${group.id || gIdx}-${pIdx}`} className="border-b border-[#EDE7DC] hover:bg-[#FAF8F5]/80 transition-colors">
@@ -332,6 +363,17 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
                 </tbody>
               </table>
             </div>
+            <TablePagination
+              currentPage={inputsPagination.currentPage}
+              totalPages={inputsPagination.totalPages}
+              totalItems={inputsPagination.totalItems}
+              startIndex={inputsPagination.startIndex}
+              endIndex={inputsPagination.endIndex}
+              pageSize={inputsPagination.pageSize}
+              onPageChange={inputsPagination.setCurrentPage}
+              onPageSizeChange={inputsPagination.setPageSize}
+              itemLabel="producers"
+            />
           </div>
         )}
 
@@ -379,7 +421,7 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EDE7DC]">
-                    {(activeInspectionPlan?.rows || []).map((p, idx) => (
+                    {planPagination.paginatedItems.map((p, idx) => (
                       <tr key={idx} className="hover:bg-[#FAF8F5]/80 transition-colors">
                         <td className="py-3.5 px-4 font-semibold text-[#18231C]">{p.month}</td>
                         <td className="py-3.5 px-4 font-mono font-medium text-[#1B3826]">{p.numOperators || p.operators}</td>
@@ -392,6 +434,17 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
                   </tbody>
                 </table>
               </div>
+              <TablePagination
+                currentPage={planPagination.currentPage}
+                totalPages={planPagination.totalPages}
+                totalItems={planPagination.totalItems}
+                startIndex={planPagination.startIndex}
+                endIndex={planPagination.endIndex}
+                pageSize={planPagination.pageSize}
+                onPageChange={planPagination.setCurrentPage}
+                onPageSizeChange={planPagination.setPageSize}
+                itemLabel="months"
+              />
             </div>
           </div>
         )}
@@ -411,9 +464,9 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EDE7DC]">
-                  {suspendedOps.map((op, idx) => (
+                  {suspendedPagination.paginatedItems.map((op, idx) => (
                     <tr key={op.srNo || idx} className="hover:bg-rose-50/40 transition-colors">
-                      <td className="py-4 px-4 font-mono text-rose-700 font-semibold">{op.srNo || idx + 1}</td>
+                      <td className="py-4 px-4 font-mono text-rose-700 font-semibold">{op.srNo || suspendedPagination.startIndex + idx + 1}</td>
                       <td className="py-4 px-4">
                         <div className="font-semibold text-sm text-[#18231C]">{op.operatorName || op.name}</div>
                         <div className="text-[11px] text-[#6F7D73] font-mono mt-0.5">{op.registrationNo || op.regNo}</div>
@@ -433,6 +486,17 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
                 </tbody>
               </table>
             </div>
+            <TablePagination
+              currentPage={suspendedPagination.currentPage}
+              totalPages={suspendedPagination.totalPages}
+              totalItems={suspendedPagination.totalItems}
+              startIndex={suspendedPagination.startIndex}
+              endIndex={suspendedPagination.endIndex}
+              pageSize={suspendedPagination.pageSize}
+              onPageChange={suspendedPagination.setCurrentPage}
+              onPageSizeChange={suspendedPagination.setPageSize}
+              itemLabel="suspended operators"
+            />
           </div>
         )}
 
@@ -451,9 +515,9 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EDE7DC]">
-                  {terminatedOps.map((op, idx) => (
+                  {terminatedPagination.paginatedItems.map((op, idx) => (
                     <tr key={op.srNo || idx} className="hover:bg-red-50/40 transition-colors">
-                      <td className="py-4 px-4 font-mono text-red-700 font-semibold">{op.srNo || idx + 1}</td>
+                      <td className="py-4 px-4 font-mono text-red-700 font-semibold">{op.srNo || terminatedPagination.startIndex + idx + 1}</td>
                       <td className="py-4 px-4">
                         <div className="font-semibold text-sm text-[#18231C]">{op.operatorName || op.name}</div>
                         <div className="text-[11px] text-[#6F7D73] font-mono mt-0.5">{op.registrationNo || op.regNo}</div>
@@ -468,6 +532,17 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
                 </tbody>
               </table>
             </div>
+            <TablePagination
+              currentPage={terminatedPagination.currentPage}
+              totalPages={terminatedPagination.totalPages}
+              totalItems={terminatedPagination.totalItems}
+              startIndex={terminatedPagination.startIndex}
+              endIndex={terminatedPagination.endIndex}
+              pageSize={terminatedPagination.pageSize}
+              onPageChange={terminatedPagination.setCurrentPage}
+              onPageSizeChange={terminatedPagination.setPageSize}
+              itemLabel="terminated operators"
+            />
           </div>
         )}
 
@@ -486,9 +561,9 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#EDE7DC]">
-                  {discontinuedOps.slice(0, 100).map((op, idx) => (
+                  {discontinuedPagination.paginatedItems.map((op, idx) => (
                     <tr key={op.srNo || idx} className="hover:bg-[#FAF8F5]/80 transition-colors">
-                      <td className="py-4 px-4 font-mono text-[#8C6D37] font-semibold">{op.srNo || idx + 1}</td>
+                      <td className="py-4 px-4 font-mono text-[#8C6D37] font-semibold">{op.srNo || discontinuedPagination.startIndex + idx + 1}</td>
                       <td className="py-4 px-4">
                         <div className="font-semibold text-sm text-[#18231C]">{op.operatorName || op.name}</div>
                         <div className="text-[11px] text-[#6F7D73] font-mono mt-0.5">{op.regNo || op.registrationNo}</div>
@@ -501,6 +576,17 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
                 </tbody>
               </table>
             </div>
+            <TablePagination
+              currentPage={discontinuedPagination.currentPage}
+              totalPages={discontinuedPagination.totalPages}
+              totalItems={discontinuedPagination.totalItems}
+              startIndex={discontinuedPagination.startIndex}
+              endIndex={discontinuedPagination.endIndex}
+              pageSize={discontinuedPagination.pageSize}
+              onPageChange={discontinuedPagination.setCurrentPage}
+              onPageSizeChange={discontinuedPagination.setPageSize}
+              itemLabel="discontinued operators"
+            />
           </div>
         )}
       </div>

@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { Plus, Trash2, Upload, UserCheck } from 'lucide-react';
 import { useCMS } from '../../context/CMSContext';
 import { readAndResizeImage } from '../../utils/imageUpload';
+import { usePagination, TablePagination } from '../common/TablePagination';
 
 const INITIAL_STAFF_FORM = {
   name: '',
@@ -14,6 +15,7 @@ const INITIAL_STAFF_FORM = {
 
 export const StaffTab = () => {
   const { staff, addStaff, deleteStaff } = useCMS();
+  const pagination = usePagination(staff, 10, 'staff');
 
   const [showAddStaffModal, setShowAddStaffModal] = useState(false);
   const [newStaff, setNewStaff] = useState(INITIAL_STAFF_FORM);
@@ -83,7 +85,7 @@ export const StaffTab = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EDE7DC]">
-              {staff.map((member, idx) => (
+              {pagination.paginatedItems.map((member, idx) => (
                 <tr key={member.id || idx} className="hover:bg-[#FAF8F5]">
                   <td className="py-3 px-4">
                     <div className="w-20 h-24 sm:w-24 sm:h-28 aspect-[3/4] rounded-xl overflow-hidden bg-[#E8E2D5] border-2 border-[#D5CEBE] shadow-xs">
@@ -145,6 +147,17 @@ export const StaffTab = () => {
             </tbody>
           </table>
         </div>
+        <TablePagination
+          currentPage={pagination.currentPage}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.totalItems}
+          startIndex={pagination.startIndex}
+          endIndex={pagination.endIndex}
+          pageSize={pagination.pageSize}
+          onPageChange={pagination.setCurrentPage}
+          onPageSizeChange={pagination.setPageSize}
+          itemLabel="staff members"
+        />
       </div>
 
       {/* MODAL: ADD PERSONNEL / STAFF */}

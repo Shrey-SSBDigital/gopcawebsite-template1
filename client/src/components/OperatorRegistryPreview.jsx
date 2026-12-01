@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useCMS } from '../context/CMSContext';
 import { districtsList } from '../data/staticData';
 import { formatDateDDMMYYYY } from '../utils/dateFormat';
+import { usePagination, TablePagination } from './common/TablePagination';
 import { Search, Filter, ShieldCheck, MapPin, Eye, FileText } from 'lucide-react';
 
 export const OperatorRegistryPreview = ({ onSelectOperator }) => {
@@ -27,6 +28,8 @@ export const OperatorRegistryPreview = ({ onSelectOperator }) => {
       return matchesDistrict && matchesSearch;
     });
   }, [allOperators, searchTerm, selectedDistrict]);
+
+  const pagination = usePagination(filteredOperators, 15, `${searchTerm}|${selectedDistrict}`);
 
   const getStatusBadge = (status) => {
     switch (status) {
@@ -132,12 +135,12 @@ export const OperatorRegistryPreview = ({ onSelectOperator }) => {
                     </td>
                   </tr>
                 ) : (
-                  filteredOperators.slice(0, 15).map((op, idx) => {
+                  pagination.paginatedItems.map((op, idx) => {
                     const badge = getStatusBadge(op.status);
                     return (
                       <tr key={op.id || idx} className="hover:bg-[#FAF8F5]/80 transition-colors align-top">
                         <td className="py-3.5 px-3 font-mono text-[#8C6D37] font-semibold">
-                          {idx + 1}
+                          {pagination.startIndex + idx + 1}
                         </td>
                         <td className="py-3.5 px-3 font-mono text-[11px] text-[#18231C] whitespace-nowrap">
                           {op.registrationNumber}
@@ -192,9 +195,17 @@ export const OperatorRegistryPreview = ({ onSelectOperator }) => {
             </table>
           </div>
 
-          <div className="p-4 bg-[#FAF8F5] border-t border-[#E3DBD0] text-center text-xs text-[#6F7D73]">
-            All Scope Certificates are recorded with APEDA TraceNet and validated under Government of Gujarat Accreditation NPOP/NAB/0028.
-          </div>
+          <TablePagination
+            currentPage={pagination.currentPage}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.totalItems}
+            startIndex={pagination.startIndex}
+            endIndex={pagination.endIndex}
+            pageSize={pagination.pageSize}
+            onPageChange={pagination.setCurrentPage}
+            onPageSizeChange={pagination.setPageSize}
+            itemLabel="operators"
+          />
         </div>
       </div>
     </section>

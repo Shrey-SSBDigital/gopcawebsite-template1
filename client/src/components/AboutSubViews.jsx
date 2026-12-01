@@ -1,5 +1,6 @@
 import React from 'react';
 import { useCMS } from '../context/CMSContext';
+import { usePagination, TablePagination } from './common/TablePagination';
 import {
   ShieldCheck,
   Users,
@@ -16,6 +17,8 @@ import {
 
 export const AboutSubViews = ({ view, onNavigate }) => {
   const { staff, governingBoard } = useCMS();
+  const boardPagination = usePagination(governingBoard, 10, view);
+  const staffPagination = usePagination(staff, 10, view);
 
   return (
     <div className="py-12 sm:py-16 bg-[#FAF8F5]">
@@ -116,7 +119,7 @@ export const AboutSubViews = ({ view, onNavigate }) => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EDE7DC]">
-                    {governingBoard.map((m, idx) => (
+                    {boardPagination.paginatedItems.map((m, idx) => (
                       <tr key={m.id || idx} className="hover:bg-[#FAF8F5]/80 transition-colors">
                         <td className="py-3.5 px-4">
                           <div className="w-20 h-26 sm:w-24 sm:h-32 aspect-[3/4] rounded-xl overflow-hidden bg-[#E7E0D2] border-2 border-[#D5CEBE] shadow-sm shrink-0">
@@ -194,6 +197,17 @@ export const AboutSubViews = ({ view, onNavigate }) => {
                   </tbody>
                 </table>
               </div>
+              <TablePagination
+                currentPage={boardPagination.currentPage}
+                totalPages={boardPagination.totalPages}
+                totalItems={boardPagination.totalItems}
+                startIndex={boardPagination.startIndex}
+                endIndex={boardPagination.endIndex}
+                pageSize={boardPagination.pageSize}
+                onPageChange={boardPagination.setCurrentPage}
+                onPageSizeChange={boardPagination.setPageSize}
+                itemLabel="board members"
+              />
             </div>
           </div>
         )}
@@ -224,7 +238,7 @@ export const AboutSubViews = ({ view, onNavigate }) => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#EDE7DC]">
-                    {staff.map((member, idx) => (
+                    {staffPagination.paginatedItems.map((member, idx) => (
                       <tr key={member.id || idx} className="hover:bg-[#FAF8F5]/80 transition-colors">
                         <td className="py-3.5 px-4">
                           <div className="w-28 h-36 sm:w-36 sm:h-44 aspect-[3/4] rounded-xl overflow-hidden bg-[#E8E2D5] border-2 border-[#D5CEBE] shadow-sm shrink-0">
@@ -295,6 +309,17 @@ export const AboutSubViews = ({ view, onNavigate }) => {
                   </tbody>
                 </table>
               </div>
+              <TablePagination
+                currentPage={staffPagination.currentPage}
+                totalPages={staffPagination.totalPages}
+                totalItems={staffPagination.totalItems}
+                startIndex={staffPagination.startIndex}
+                endIndex={staffPagination.endIndex}
+                pageSize={staffPagination.pageSize}
+                onPageChange={staffPagination.setCurrentPage}
+                onPageSizeChange={staffPagination.setPageSize}
+                itemLabel="staff members"
+              />
             </div>
           </div>
         )}

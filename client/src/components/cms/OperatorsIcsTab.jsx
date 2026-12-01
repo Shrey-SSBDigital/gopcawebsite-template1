@@ -3,6 +3,7 @@ import { Plus, Trash2, Search, Upload, FileSpreadsheet } from 'lucide-react';
 import { useCMS } from '../../context/CMSContext';
 import { parseSpreadsheetFile, mapRowsToOperators } from '../../utils/excelParser';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
+import { usePagination, TablePagination } from '../common/TablePagination';
 
 export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
   const {
@@ -42,6 +43,8 @@ export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
       (op.crops || '').toLowerCase().includes(q)
     );
   });
+
+  const pagination = usePagination(filteredCmsOps, 15, `${mode}|${searchTerm}`);
 
   const handleExcelUpload = async (e, uploadType) => {
     const file = e.target.files?.[0];
@@ -204,10 +207,10 @@ export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EDE7DC]">
-              {filteredCmsOps.map((op, idx) => (
+              {pagination.paginatedItems.map((op, idx) => (
                 <tr key={op.id || idx} className="hover:bg-[#FAF8F5] align-top">
                   <td className="py-3.5 px-3 font-mono text-[#8C6D37] font-semibold">
-                    {idx + 1}
+                    {pagination.startIndex + idx + 1}
                   </td>
                   <td className="py-3.5 px-3 font-mono text-[11px] text-[#718075] whitespace-nowrap">
                     {op.registrationNumber}
@@ -275,6 +278,17 @@ export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
             </tbody>
           </table>
         </div>
+        <TablePagination
+          currentPage={pagination.currentPage}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.totalItems}
+          startIndex={pagination.startIndex}
+          endIndex={pagination.endIndex}
+          pageSize={pagination.pageSize}
+          onPageChange={pagination.setCurrentPage}
+          onPageSizeChange={pagination.setPageSize}
+          itemLabel={isICS ? 'ICS groups' : 'operators'}
+        />
       </div>
     </div>
   );

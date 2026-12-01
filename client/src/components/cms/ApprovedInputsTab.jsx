@@ -3,6 +3,7 @@ import { Plus, Trash2, Upload, X } from 'lucide-react';
 import { useCMS } from '../../context/CMSContext';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 import { readAndResizeImage } from '../../utils/imageUpload';
+import { usePagination, TablePagination } from '../common/TablePagination';
 
 const createEmptyProduct = () => ({
   productName: '',
@@ -30,6 +31,7 @@ export const ApprovedInputsTab = () => {
   const [logoFileName, setLogoFileName] = useState('');
   const [products, setProducts] = useState([createEmptyProduct()]);
   const logoInputRef = useRef(null);
+  const pagination = usePagination(approvedInputs, 10, 'inputs');
 
   const totalProductsCount = approvedInputs.reduce((sum, g) => sum + getProducts(g).length, 0);
 
@@ -141,7 +143,7 @@ export const ApprovedInputsTab = () => {
               </tr>
             </thead>
             <tbody>
-              {approvedInputs.map((group, gIdx) => {
+              {pagination.paginatedItems.map((group, gIdx) => {
                 const items = getProducts(group);
                 return items.map((prod, pIdx) => (
                   <tr key={`${group.id || gIdx}-${pIdx}`} className="border-b border-[#EDE7DC] hover:bg-[#FAF8F5]/60">
@@ -209,6 +211,17 @@ export const ApprovedInputsTab = () => {
             </tbody>
           </table>
         </div>
+        <TablePagination
+          currentPage={pagination.currentPage}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.totalItems}
+          startIndex={pagination.startIndex}
+          endIndex={pagination.endIndex}
+          pageSize={pagination.pageSize}
+          onPageChange={pagination.setCurrentPage}
+          onPageSizeChange={pagination.setPageSize}
+          itemLabel="producers"
+        />
       </div>
 
       {/* MODAL: ADD APPROVED INPUT (PRODUCER + MULTIPLE PRODUCTS) */}

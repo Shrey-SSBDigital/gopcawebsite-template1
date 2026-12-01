@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Trash2, Save, Calendar } from 'lucide-react';
 import { useCMS } from '../../context/CMSContext';
+import { usePagination, TablePagination } from '../common/TablePagination';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -24,6 +25,7 @@ export const InspectionPlanTab = () => {
   const [draftTitle, setDraftTitle] = useState('');
   const [showNewYearModal, setShowNewYearModal] = useState(false);
   const [newYearInput, setNewYearInput] = useState(String(new Date().getFullYear() + 1));
+  const pagination = usePagination(draftRows, 12, selectedYear);
 
   useEffect(() => {
     if (inspectionPlans.length === 0) return;
@@ -214,13 +216,15 @@ export const InspectionPlanTab = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EDE7DC]">
-              {draftRows.map((row, idx) => (
-                <tr key={idx} className="hover:bg-[#FAF8F5]">
+              {pagination.paginatedItems.map((row, idx) => {
+                const realIdx = pagination.startIndex + idx;
+                return (
+                <tr key={realIdx} className="hover:bg-[#FAF8F5]">
                   <td className="py-2.5 px-4">
                     <input
                       type="text"
                       value={row.month || ''}
-                      onChange={(e) => handleCellChange(idx, 'month', e.target.value)}
+                      onChange={(e) => handleCellChange(realIdx, 'month', e.target.value)}
                       placeholder="e.g. Jan-26"
                       className="w-28 px-2.5 py-1.5 bg-white border border-[#DFD8CC] rounded-lg text-xs font-semibold text-[#18231C]"
                     />
@@ -229,7 +233,7 @@ export const InspectionPlanTab = () => {
                     <input
                       type="text"
                       value={row.operators ?? row.numOperators ?? ''}
-                      onChange={(e) => handleCellChange(idx, 'operators', e.target.value)}
+                      onChange={(e) => handleCellChange(realIdx, 'operators', e.target.value)}
                       className="w-24 px-2.5 py-1.5 bg-white border border-[#DFD8CC] rounded-lg text-xs font-mono"
                     />
                   </td>
@@ -237,7 +241,7 @@ export const InspectionPlanTab = () => {
                     <input
                       type="text"
                       value={row.announced ?? row.announcedInspections ?? ''}
-                      onChange={(e) => handleCellChange(idx, 'announced', e.target.value)}
+                      onChange={(e) => handleCellChange(realIdx, 'announced', e.target.value)}
                       className="w-24 px-2.5 py-1.5 bg-white border border-[#DFD8CC] rounded-lg text-xs font-mono"
                     />
                   </td>
@@ -245,7 +249,7 @@ export const InspectionPlanTab = () => {
                     <input
                       type="text"
                       value={row.additional ?? row.additionalInspections ?? ''}
-                      onChange={(e) => handleCellChange(idx, 'additional', e.target.value)}
+                      onChange={(e) => handleCellChange(realIdx, 'additional', e.target.value)}
                       className="w-24 px-2.5 py-1.5 bg-white border border-[#DFD8CC] rounded-lg text-xs font-mono"
                     />
                   </td>
@@ -253,7 +257,7 @@ export const InspectionPlanTab = () => {
                     <input
                       type="text"
                       value={row.unannounced ?? row.unannouncedInspections ?? ''}
-                      onChange={(e) => handleCellChange(idx, 'unannounced', e.target.value)}
+                      onChange={(e) => handleCellChange(realIdx, 'unannounced', e.target.value)}
                       className="w-24 px-2.5 py-1.5 bg-white border border-[#DFD8CC] rounded-lg text-xs font-mono text-amber-800 font-semibold"
                     />
                   </td>
@@ -261,14 +265,14 @@ export const InspectionPlanTab = () => {
                     <input
                       type="text"
                       value={row.samples ?? row.sampleDrawn ?? ''}
-                      onChange={(e) => handleCellChange(idx, 'samples', e.target.value)}
+                      onChange={(e) => handleCellChange(realIdx, 'samples', e.target.value)}
                       className="w-24 px-2.5 py-1.5 bg-white border border-[#DFD8CC] rounded-lg text-xs font-mono text-[#2A4D37] font-semibold"
                     />
                   </td>
                   <td className="py-2.5 px-4 text-right">
                     <button
                       type="button"
-                      onClick={() => handleRemoveRow(idx)}
+                      onClick={() => handleRemoveRow(realIdx)}
                       className="p-1.5 text-rose-700 hover:bg-rose-50 rounded-lg"
                       title="Remove Row"
                     >
@@ -276,10 +280,21 @@ export const InspectionPlanTab = () => {
                     </button>
                   </td>
                 </tr>
-              ))}
+              );})}
             </tbody>
           </table>
         </div>
+        <TablePagination
+          currentPage={pagination.currentPage}
+          totalPages={pagination.totalPages}
+          totalItems={pagination.totalItems}
+          startIndex={pagination.startIndex}
+          endIndex={pagination.endIndex}
+          pageSize={pagination.pageSize}
+          onPageChange={pagination.setCurrentPage}
+          onPageSizeChange={pagination.setPageSize}
+          itemLabel="months"
+        />
       </div>
 
       {/* MODAL: CREATE NEW YEAR PLAN */}
