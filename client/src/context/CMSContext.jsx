@@ -124,7 +124,7 @@ export const CMSProvider = ({ children }) => {
             if (inpRes.status === 'fulfilled' && Array.isArray(inpRes.value?.inputs)) {
               next.approvedInputs = inpRes.value.inputs;
             }
-            if (dlRes.status === 'fulfilled' && dlRes.value?.downloads?.length) {
+            if (dlRes.status === 'fulfilled' && Array.isArray(dlRes.value?.downloads)) {
               next.downloads = dlRes.value.downloads;
             }
             return next;
@@ -471,20 +471,50 @@ export const CMSProvider = ({ children }) => {
 
   // Downloads
   const addDownload = async (dl) => {
+    const tempId = `dl-${Date.now()}`;
+    const payload = {
+      title: dl.title,
+      subtitle: dl.subtitle || '',
+      category: dl.category || 'Application Form',
+      filesize: dl.filesize || '',
+      fileUrl: dl.fileUrl
+    };
     const newDl = {
-      ...dl,
-      id: `dl-${Date.now()}`,
-      fileFormat: 'PDF',
-      fileSize: dl.fileSize || '540 KB'
+      ...payload,
+      id: tempId
     };
     setData((prev) => ({
       ...prev,
       downloads: [newDl, ...(prev.downloads || [])]
     }));
     try {
-      await api.addDownload(newDl);
+      const res = await api.addDownload(payload);
+      if (res?.download?.id) {
+        setData((prev) => ({
+          ...prev,
+          downloads: (prev.downloads || []).map((d) => (d.id === tempId ? res.download : d))
+        }));
+      }
     } catch (e) {}
-    showNotification(`Download form "${newDl.title}" published.`);
+    showNotification(`Document "${newDl.title}" published.`);
+  };
+
+  const updateDownload = async (id, updates) => {
+    const payload = {
+      ...(updates.title !== undefined ? { title: updates.title } : {}),
+      ...(updates.subtitle !== undefined ? { subtitle: updates.subtitle } : {}),
+      ...(updates.category !== undefined ? { category: updates.category } : {}),
+      ...(updates.filesize !== undefined ? { filesize: updates.filesize } : {}),
+      ...(updates.fileUrl !== undefined ? { fileUrl: updates.fileUrl } : {})
+    };
+    setData((prev) => ({
+      ...prev,
+      downloads: (prev.downloads || []).map((d) => (d.id === id ? { ...d, ...payload } : d))
+    }));
+    try {
+      await api.updateDownload(id, payload);
+    } catch (e) {}
+    showNotification('Download document updated.');
   };
 
   const deleteDownload = async (id) => {
@@ -858,6 +888,7 @@ export const CMSProvider = ({ children }) => {
     deleteCircular,
     downloads: data.downloads || [],
     addDownload,
+    updateDownload,
     deleteDownload,
     staff: data.staff || [],
     governingBoard: data.governingBoard || [],

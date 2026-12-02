@@ -127,8 +127,9 @@ export const AppRoutes = ({
           element={<MediaPage mediaType="videos" onNavigate={onNavigate} />}
         />
 
-        {/* Downloads, Inquiry, Contact & Resources */}
+        {/* Downloads / Documents, Inquiry, Contact & Resources */}
         <Route path={PAGE_PATHS.downloads} element={<DownloadsPage />} />
+        <Route path="/downloads" element={<Navigate to="/documents" replace />} />
         <Route path={PAGE_PATHS.contact} element={<ContactPage />} />
         <Route
           path={PAGE_PATHS.inquiry}

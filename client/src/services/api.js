@@ -190,6 +190,14 @@ export const api = {
     });
     return await handleResponse(res);
   },
+  updateDownload: async (id, data) => {
+    const res = await fetch(`${API_BASE}/downloads/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return await handleResponse(res);
+  },
   deleteDownload: async (id) => {
     const res = await fetch(`${API_BASE}/downloads/${id}`, {
       method: 'DELETE'

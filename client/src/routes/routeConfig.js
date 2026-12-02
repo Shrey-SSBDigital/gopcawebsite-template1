@@ -17,7 +17,7 @@ export const PAGE_PATHS = {
   discontinued: '/registers/discontinued',
   terminated: '/registers/terminated',
   suspended: '/registers/suspended',
-  downloads: '/downloads',
+  downloads: '/documents',
   photos: '/media/photos',
   videos: '/media/videos',
   'payment-qr': '/resources/payment-qr',

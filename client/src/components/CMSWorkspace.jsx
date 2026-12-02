@@ -8,7 +8,6 @@ import {
   LayoutDashboard,
   Users,
   FlaskConical,
-  Bell,
   Mail,
   Settings,
   CheckCircle2,
@@ -17,6 +16,7 @@ import {
   FolderOpen,
   Calendar,
   HelpCircle,
+  Download,
   Menu,
   X
 } from 'lucide-react';
@@ -30,7 +30,7 @@ import { AlbumsTab } from './cms/AlbumsTab';
 import { InspectionPlanTab } from './cms/InspectionPlanTab';
 import { FAQsTab } from './cms/FAQsTab';
 import { ApprovedInputsTab } from './cms/ApprovedInputsTab';
-import { CircularsTab, PublishCircularModal } from './cms/CircularsTab';
+import { DownloadsTab } from './cms/DownloadsTab';
 import { InquiriesTab } from './cms/InquiriesTab';
 import { SettingsTab } from './cms/SettingsTab';
 
@@ -52,7 +52,7 @@ export const CMSWorkspace = ({
     operators,
     icsList,
     approvedInputs,
-    circulars,
+    downloads,
     staff,
     governingBoard,
     banners,
@@ -66,7 +66,6 @@ export const CMSWorkspace = ({
   const [localTab, setLocalTab] = useState('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [addOpModalState, setAddOpModalState] = useState({ open: false, type: 'Individual Farmer' });
-  const [showAddCircModal, setShowAddCircModal] = useState(false);
 
   const rawTab = normalizeTabId(controlledTab ?? localTab);
 
@@ -98,7 +97,7 @@ export const CMSWorkspace = ({
       items: [
         { id: 'banners', label: 'Home Banners', count: banners.length, icon: ImageIcon },
         { id: 'albums', label: 'Photo Albums', count: albums.length, icon: FolderOpen },
-        { id: 'circulars', label: 'Circulars', count: circulars.length, icon: Bell },
+        { id: 'downloads', label: 'Downloads', count: downloads.length, icon: Download },
         { id: 'faqs', label: 'FAQs', count: faqs.length, icon: HelpCircle }
       ]
     },
@@ -299,10 +298,7 @@ export const CMSWorkspace = ({
         {/* Workspace Content */}
         <main className="flex-1 min-w-0">
           {activeTab === 'overview' && (
-            <OverviewTab
-              onAddOperator={openAddOperatorModal}
-              onPublishCircular={() => setShowAddCircModal(true)}
-            />
+            <OverviewTab onAddOperator={openAddOperatorModal} />
           )}
 
           {(activeTab === 'operator' || activeTab === 'ics') && (
@@ -319,9 +315,7 @@ export const CMSWorkspace = ({
           {activeTab === 'albums' && <AlbumsTab />}
           {activeTab === 'inputs' && <ApprovedInputsTab />}
           {activeTab === 'inspection-plan' && <InspectionPlanTab />}
-          {activeTab === 'circulars' && (
-            <CircularsTab onOpenPublishModal={() => setShowAddCircModal(true)} />
-          )}
+          {activeTab === 'downloads' && <DownloadsTab />}
           {activeTab === 'faqs' && <FAQsTab />}
           {activeTab === 'inquiries' && <InquiriesTab />}
           {activeTab === 'settings' && <SettingsTab />}
@@ -332,11 +326,6 @@ export const CMSWorkspace = ({
         isOpen={addOpModalState.open}
         initialType={addOpModalState.type}
         onClose={() => setAddOpModalState((prev) => ({ ...prev, open: false }))}
-      />
-
-      <PublishCircularModal
-        isOpen={showAddCircModal}
-        onClose={() => setShowAddCircModal(false)}
       />
     </div>
   );

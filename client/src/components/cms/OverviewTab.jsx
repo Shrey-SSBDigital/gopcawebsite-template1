@@ -2,7 +2,7 @@ import React from 'react';
 import { Plus } from 'lucide-react';
 import { useCMS } from '../../context/CMSContext';
 
-export const OverviewTab = ({ onAddOperator, onPublishCircular }) => {
+export const OverviewTab = ({ onAddOperator }) => {
   const { operators, icsList, staff, approvedInputs, inquiries } = useCMS();
 
   return (
@@ -65,7 +65,7 @@ export const OverviewTab = ({ onAddOperator, onPublishCircular }) => {
             Directorate Fast-Action Console
           </h3>
           <p className="text-xs text-[#35533F] mt-0.5">
-            Direct statutory control for adding certified operators, publishing official circulars, and updating inspection workflows.
+            Direct statutory control for adding certified operators, managing documents, and updating inspection workflows.
           </p>
         </div>
 
@@ -86,15 +86,6 @@ export const OverviewTab = ({ onAddOperator, onPublishCircular }) => {
           >
             <Plus className="w-3.5 h-3.5 text-[#D4A373]" />
             <span>Add ICS Group</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onPublishCircular}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#1B3826] bg-white border border-[#CDE0D3] rounded-xl hover:bg-[#FAF8F5] transition-colors"
-          >
-            <Plus className="w-3.5 h-3.5 text-[#8C6D37]" />
-            <span>Publish Circular</span>
           </button>
         </div>
       </div>
