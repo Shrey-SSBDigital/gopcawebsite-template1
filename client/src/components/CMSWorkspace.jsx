@@ -17,11 +17,15 @@ import {
   Calendar,
   HelpCircle,
   Download,
+  AlertTriangle,
+  Ban,
+  PauseCircle,
   Menu,
   X
 } from 'lucide-react';
 import { OverviewTab } from './cms/OverviewTab';
 import { OperatorsIcsTab } from './cms/OperatorsIcsTab';
+import { StatusOperatorsTab } from './cms/StatusOperatorsTab';
 import { AddOperatorIcsModal } from './cms/AddOperatorIcsModal';
 import { StaffTab } from './cms/StaffTab';
 import { GoverningBoardTab } from './cms/GoverningBoardTab';
@@ -51,6 +55,9 @@ export const CMSWorkspace = ({
     logoutAdmin,
     operators,
     icsList,
+    suspendedOps,
+    terminatedOps,
+    discontinuedOps,
     approvedInputs,
     downloads,
     staff,
@@ -81,6 +88,9 @@ export const CMSWorkspace = ({
       items: [
         { id: 'operator', label: 'Active Operator', count: operators.length, icon: Users },
         { id: 'ics', label: 'Active ICS Grower Group', count: icsList.length, icon: FileSpreadsheet },
+        { id: 'suspended', label: 'Suspended Operators', count: suspendedOps.length, icon: AlertTriangle },
+        { id: 'terminated', label: 'Terminated Operators', count: terminatedOps.length, icon: Ban },
+        { id: 'discontinued', label: 'Discontinued Operators', count: discontinuedOps.length, icon: PauseCircle },
         { id: 'inputs', label: 'Approved Inputs', count: approvedInputs.length, icon: FlaskConical },
         { id: 'inspection-plan', label: 'Inspection Plans', count: inspectionPlans.length, icon: Calendar }
       ]
@@ -307,6 +317,10 @@ export const CMSWorkspace = ({
               onOpenAddModal={openAddOperatorModal}
               onSwitchTab={handleSelectTab}
             />
+          )}
+
+          {(activeTab === 'suspended' || activeTab === 'terminated' || activeTab === 'discontinued') && (
+            <StatusOperatorsTab listType={activeTab} />
           )}
 
           {activeTab === 'staff' && <StaffTab />}

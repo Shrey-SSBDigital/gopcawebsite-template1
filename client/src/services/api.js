@@ -205,6 +205,34 @@ export const api = {
     return await handleResponse(res);
   },
 
+  // Suspended, Terminated & Discontinued Operator Lists
+  getStatusOperators: async (listType) => {
+    const res = await fetch(`${API_BASE}/${listType}-operators`);
+    return await handleResponse(res);
+  },
+  addStatusOperator: async (listType, data) => {
+    const res = await fetch(`${API_BASE}/${listType}-operators`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return await handleResponse(res);
+  },
+  updateStatusOperator: async (listType, id, data) => {
+    const res = await fetch(`${API_BASE}/${listType}-operators/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    return await handleResponse(res);
+  },
+  deleteStatusOperator: async (listType, id) => {
+    const res = await fetch(`${API_BASE}/${listType}-operators/${id}`, {
+      method: 'DELETE'
+    });
+    return await handleResponse(res);
+  },
+
   // Applications
   getApplications: async () => {
     const res = await fetch(`${API_BASE}/applications`);

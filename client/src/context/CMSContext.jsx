@@ -62,7 +62,24 @@ export const CMSProvider = ({ children }) => {
       try {
         const statsRes = await api.getStats();
         if (statsRes.success) {
-          const [opsRes, icsRes, staffRes, gbRes, banRes, albRes, planRes, faqRes, appsRes, inqRes, circRes, inpRes, dlRes] = await Promise.allSettled([
+          const [
+            opsRes,
+            icsRes,
+            staffRes,
+            gbRes,
+            banRes,
+            albRes,
+            planRes,
+            faqRes,
+            appsRes,
+            inqRes,
+            circRes,
+            inpRes,
+            dlRes,
+            suspRes,
+            termRes,
+            discRes
+          ] = await Promise.allSettled([
             api.getOperators(),
             api.getICS(),
             api.getStaff(),
@@ -75,7 +92,10 @@ export const CMSProvider = ({ children }) => {
             api.getInquiries(),
             api.getCirculars(),
             api.getInputs(),
-            api.getDownloads()
+            api.getDownloads(),
+            api.getStatusOperators('suspended'),
+            api.getStatusOperators('terminated'),
+            api.getStatusOperators('discontinued')
           ]);
 
           if (!isMounted) return;
@@ -126,6 +146,15 @@ export const CMSProvider = ({ children }) => {
             }
             if (dlRes.status === 'fulfilled' && Array.isArray(dlRes.value?.downloads)) {
               next.downloads = dlRes.value.downloads;
+            }
+            if (suspRes.status === 'fulfilled' && Array.isArray(suspRes.value?.records)) {
+              next.suspendedOps = suspRes.value.records;
+            }
+            if (termRes.status === 'fulfilled' && Array.isArray(termRes.value?.records)) {
+              next.terminatedOps = termRes.value.records;
+            }
+            if (discRes.status === 'fulfilled' && Array.isArray(discRes.value?.records)) {
+              next.discontinuedOps = discRes.value.records;
             }
             return next;
           });
@@ -528,6 +557,65 @@ export const CMSProvider = ({ children }) => {
     showNotification('Download form removed.');
   };
 
+  // Suspended, Terminated & Discontinued Operator Lists
+  const STATUS_KEY_MAP = {
+    suspended: 'suspendedOps',
+    terminated: 'terminatedOps',
+    discontinued: 'discontinuedOps'
+  };
+
+  const addStatusOperator = async (listType, item) => {
+    const key = STATUS_KEY_MAP[listType];
+    if (!key) return;
+    const tempId = `${listType}-${Date.now()}`;
+    const newItem = {
+      ...item,
+      id: tempId,
+      listType,
+      srNo: item.srNo || (data[key] || []).length + 1
+    };
+    setData((prev) => ({
+      ...prev,
+      [key]: [newItem, ...(prev[key] || [])]
+    }));
+    try {
+      const res = await api.addStatusOperator(listType, item);
+      if (res?.record?.id) {
+        setData((prev) => ({
+          ...prev,
+          [key]: (prev[key] || []).map((r) => (r.id === tempId ? res.record : r))
+        }));
+      }
+    } catch (e) {}
+    showNotification(`Added "${newItem.operatorName}" to ${listType} list.`);
+  };
+
+  const updateStatusOperator = async (listType, id, updates) => {
+    const key = STATUS_KEY_MAP[listType];
+    if (!key) return;
+    setData((prev) => ({
+      ...prev,
+      [key]: (prev[key] || []).map((r) => (String(r.id || r.srNo) === String(id) ? { ...r, ...updates } : r))
+    }));
+    try {
+      await api.updateStatusOperator(listType, id, updates);
+    } catch (e) {}
+    showNotification(`Updated ${listType} operator record.`);
+  };
+
+  const deleteStatusOperator = async (listType, id) => {
+    const key = STATUS_KEY_MAP[listType];
+    if (!key) return;
+    setData((prev) => ({
+      ...prev,
+      [key]: (prev[key] || []).filter((r) => String(r.id || r.srNo) !== String(id))
+    }));
+    try {
+      await api.deleteStatusOperator(listType, id);
+    } catch (e) {}
+    showNotification(`Removed record from ${listType} list.`);
+  };
+
   // Staff
   const addStaff = async (st) => {
     const newStaff = {
@@ -901,6 +989,9 @@ export const CMSProvider = ({ children }) => {
     discontinuedOps: data.discontinuedOps || [],
     terminatedOps: data.terminatedOps || [],
     suspendedOps: data.suspendedOps || [],
+    addStatusOperator,
+    updateStatusOperator,
+    deleteStatusOperator,
     faqs: data.faqs || [],
     addFAQ,
     updateFAQ,

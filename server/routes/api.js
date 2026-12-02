@@ -16,6 +16,7 @@ const bannerRoutes = require('./bannerRoutes');
 const albumRoutes = require('./albumRoutes');
 const inspectionPlanRoutes = require('./inspectionPlanRoutes');
 const faqRoutes = require('./faqRoutes');
+const createStatusOperatorRoutes = require('./statusOperatorRoutes');
 
 router.use('/', systemRoutes);
 router.use('/auth', authRoutes);
@@ -32,5 +33,8 @@ router.use('/banners', bannerRoutes);
 router.use('/albums', albumRoutes);
 router.use('/inspection-plans', inspectionPlanRoutes);
 router.use('/faqs', faqRoutes);
+router.use('/suspended-operators', createStatusOperatorRoutes('suspended'));
+router.use('/terminated-operators', createStatusOperatorRoutes('terminated'));
+router.use('/discontinued-operators', createStatusOperatorRoutes('discontinued'));
 
 module.exports = router;

@@ -12,6 +12,7 @@ const Banner = require('./models/Banner');
 const Album = require('./models/Album');
 const InspectionPlan = require('./models/InspectionPlan');
 const FAQ = require('./models/FAQ');
+const OperatorStatusRecord = require('./models/OperatorStatusRecord');
 
 dotenv.config({ path: path.join(__dirname, '.env') });
 
@@ -53,6 +54,30 @@ async function seedDatabase() {
         : []);
   const faqsList = data.faqs || [];
 
+  const mapStatusRecords = (list, listType) =>
+    (list || []).map((r, idx) => ({
+      listType,
+      srNo: Number(r.srNo) || idx + 1,
+      operatorName: String(r.operatorName || r.name || 'Unnamed Operator').trim(),
+      registrationNo: String(r.registrationNo || r.regNo || '').trim(),
+      district: String(r.district || '').trim(),
+      operatorType: String(r.operatorType || r.type || '').trim(),
+      scopeCertificateNo: String(r.scopeCertificateNo || r.scopeCertNo || '').trim(),
+      action: String(r.action || '').trim(),
+      actionFromDate: String(r.actionFromDate || r.actionDate || '').trim(),
+      actionToDate: String(r.actionToDate || r.validityEnd || '').trim(),
+      dateOfRegistration: String(
+        r.dateOfRegistration || (listType === 'discontinued' ? (r.scopeCertNo || r.date) : r.date) || ''
+      ).trim(),
+      address: String(r.address || (listType === 'discontinued' ? (r.date || r.reason) : '') || '').trim(),
+      cbRemarks: String(r.cbRemarks || r.remarks || r.reason || '').trim()
+    }));
+
+  const suspendedList = mapStatusRecords(data.suspendedOps, 'suspended');
+  const terminatedList = mapStatusRecords(data.terminatedOps, 'terminated');
+  const discontinuedList = mapStatusRecords(data.discontinuedOps, 'discontinued');
+  const allStatusRecords = [...suspendedList, ...terminatedList, ...discontinuedList];
+
   await Operator.deleteMany({});
   if (farmers.length > 0) await Operator.insertMany(farmers, { ordered: false });
 
@@ -80,7 +105,10 @@ async function seedDatabase() {
   await FAQ.deleteMany({});
   if (faqsList.length > 0) await FAQ.insertMany(faqsList, { ordered: false });
 
-  console.log(`Seeded MongoDB: ${farmers.length} Farmer Operators, ${icsList.length} ICS Grower Groups, ${staffList.length} Staff, ${boardList.length} Governing Board, ${inputsList.length} Approved Inputs, ${bannersList.length} Banners, ${albumsList.length} Albums, ${inspectionPlansList.length} Inspection Plans, ${faqsList.length} FAQs.`);
+  await OperatorStatusRecord.deleteMany({});
+  if (allStatusRecords.length > 0) await OperatorStatusRecord.insertMany(allStatusRecords, { ordered: false });
+
+  console.log(`Seeded MongoDB: ${farmers.length} Farmer Operators, ${icsList.length} ICS Grower Groups, ${staffList.length} Staff, ${boardList.length} Governing Board, ${inputsList.length} Approved Inputs, ${bannersList.length} Banners, ${albumsList.length} Albums, ${inspectionPlansList.length} Inspection Plans, ${faqsList.length} FAQs, ${suspendedList.length} Suspended, ${terminatedList.length} Terminated, ${discontinuedList.length} Discontinued.`);
 
   await mongoose.disconnect();
   process.exit(0);
