@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Download } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 
 const INDIVIDUAL_SECTIONS = [
   {
@@ -301,16 +301,6 @@ export const ProcedureView = ({ onNavigate }) => {
                     <SectionCard key={idx} section={section} />
                   ))}
                 </div>
-
-                <div className="pt-4 flex flex-wrap items-center gap-4">
-                  <button
-                    onClick={() => onNavigate('downloads')}
-                    className="inline-flex items-center gap-2 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#1B3826] bg-[#FAF8F5] border border-[#D5CEBF] rounded-xl hover:bg-[#EFE9DC] transition-colors"
-                  >
-                    <Download className="w-4 h-4 text-[#8C6D37]" />
-                    <span>Download Form CR-01</span>
-                  </button>
-                </div>
               </div>
             </div>
           )}
@@ -336,15 +326,6 @@ export const ProcedureView = ({ onNavigate }) => {
                   {GROUP_SECTIONS.map((section, idx) => (
                     <SectionCard key={idx} section={section} />
                   ))}
-                </div>
-
-                <div className="pt-4 flex flex-wrap items-center gap-4">
-                  <button
-                    onClick={() => onNavigate('ics-circular')}
-                    className="inline-flex items-center gap-2 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#1B3826] bg-[#FAF8F5] border border-[#D5CEBF] rounded-xl hover:bg-[#EFE9DC] transition-colors"
-                  >
-                    <span>View ICS Circular 2024</span>
-                  </button>
                 </div>
               </div>
             </div>

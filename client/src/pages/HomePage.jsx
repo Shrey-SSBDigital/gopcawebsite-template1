@@ -14,9 +14,9 @@ export const HomePage = ({ onNavigate, onSelectOperator }) => {
     <>
       <Hero onNavigate={onNavigate} />
       <StatsBanner />
+      <OperatorRegistryPreview onSelectOperator={onSelectOperator} />
       <AboutSection />
       <CertificationStreams />
-      <OperatorRegistryPreview onSelectOperator={onSelectOperator} />
       <TariffCalculator />
       <DownloadsSection />
       <CircularsSection />
