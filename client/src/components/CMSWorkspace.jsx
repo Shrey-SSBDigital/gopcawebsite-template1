@@ -262,7 +262,8 @@ export const CMSWorkspace = ({
       <div className="flex-1 w-full px-3 sm:px-4 py-4 sm:py-6 flex flex-col lg:flex-row gap-4 lg:gap-5">
         {/* Desktop Grouped Sidebar */}
         <aside className="hidden lg:block w-72 shrink-0">
-          <nav className="sticky top-[82px] bg-white rounded-3xl border border-[#D5CEBF] p-3.5 shadow-xs space-y-4">
+          <div className="sticky top-[82px] bg-white rounded-3xl border border-[#D5CEBF] shadow-xs overflow-hidden">
+            <nav className="max-h-[calc(100vh-100px)] overflow-y-auto overscroll-contain p-3.5 space-y-4">
             {navGroups.map((section) => (
               <div key={section.group}>
                 <div className="px-2.5 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8C6D37]">
@@ -302,7 +303,8 @@ export const CMSWorkspace = ({
                 </div>
               </div>
             ))}
-          </nav>
+            </nav>
+          </div>
         </aside>
 
         {/* Workspace Content */}
