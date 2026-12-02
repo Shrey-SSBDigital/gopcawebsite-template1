@@ -616,6 +616,26 @@ export const CMSProvider = ({ children }) => {
     showNotification(`Removed record from ${listType} list.`);
   };
 
+  const bulkImportStatusOperators = async (listType, records, mode = 'replace') => {
+    const key = STATUS_KEY_MAP[listType];
+    if (!key) return;
+    try {
+      const res = await api.bulkImportStatusOperators(listType, records, mode);
+      const saved = Array.isArray(res?.records) ? res.records : records;
+      setData((prev) => ({
+        ...prev,
+        [key]: saved
+      }));
+      showNotification(`Imported ${saved.length} records into ${listType} list.`);
+    } catch (e) {
+      setData((prev) => ({
+        ...prev,
+        [key]: records
+      }));
+      showNotification(`Imported ${records.length} records into ${listType} list (local).`);
+    }
+  };
+
   // Staff
   const addStaff = async (st) => {
     const newStaff = {
@@ -992,6 +1012,7 @@ export const CMSProvider = ({ children }) => {
     addStatusOperator,
     updateStatusOperator,
     deleteStatusOperator,
+    bulkImportStatusOperators,
     faqs: data.faqs || [],
     addFAQ,
     updateFAQ,

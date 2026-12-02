@@ -137,6 +137,55 @@ exports.createStatusHandlers = (listType) => {
       } catch (err) {
         res.status(500).json({ success: false, error: err.message });
       }
+    },
+
+    bulkImport: async (req, res) => {
+      try {
+        const { records: incoming = [], mode = 'replace' } = req.body || {};
+        if (!Array.isArray(incoming)) {
+          return res.status(400).json({ success: false, message: 'Invalid records payload' });
+        }
+
+        const normalized = incoming
+          .map((item, idx) => ({
+            ...normalizePayload(listType, item),
+            srNo: Number(item.srNo) || idx + 1
+          }))
+          .filter((item) => item.operatorName);
+
+        if (isMongoConnected()) {
+          if (mode === 'replace') {
+            await OperatorStatusRecord.deleteMany({ listType });
+            if (normalized.length > 0) {
+              await OperatorStatusRecord.insertMany(normalized, { ordered: false });
+            }
+          } else if (normalized.length > 0) {
+            const ops = normalized.map((doc) => ({
+              updateOne: {
+                filter: { listType, registrationNo: doc.registrationNo || doc.operatorName },
+                update: { $set: doc },
+                upsert: true
+              }
+            }));
+            await OperatorStatusRecord.bulkWrite(ops);
+          }
+
+          const docs = await OperatorStatusRecord.find({ listType }).sort({ srNo: 1, createdAt: -1 }).lean();
+          const savedRecords = docs.map(serializeRecord);
+          return res.json({ success: true, count: normalized.length, total: savedRecords.length, records: savedRecords });
+        }
+
+        const store = getStore();
+        const withIds = normalized.map((doc, idx) => ({
+          id: `${listType}-${Date.now()}-${idx}`,
+          ...doc
+        }));
+        store[storeKey] = withIds;
+        saveStore();
+        res.json({ success: true, count: withIds.length, total: withIds.length, records: withIds });
+      } catch (err) {
+        res.status(500).json({ success: false, error: err.message });
+      }
     }
   };
 };

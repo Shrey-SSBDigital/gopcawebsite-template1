@@ -1,7 +1,8 @@
 import React, { useState, useRef } from 'react';
-import { Plus, Trash2, Edit, Search, Upload, FileSpreadsheet } from 'lucide-react';
+import { Plus, Trash2, Edit, Search, Upload, Download, FileSpreadsheet } from 'lucide-react';
 import { useCMS } from '../../context/CMSContext';
 import { parseSpreadsheetFile, mapRowsToOperators } from '../../utils/excelParser';
+import { exportToExcelCSV } from '../../utils/excelExport';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 import { usePagination, TablePagination } from '../common/TablePagination';
 import { AddOperatorIcsModal } from './AddOperatorIcsModal';
@@ -99,6 +100,38 @@ export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
     }
   };
 
+  const handleDownloadExcel = () => {
+    const headers = [
+      'Sr. No',
+      'Registration No.',
+      'Name of the Operator',
+      'Scope Issuance Date',
+      'Date of Expiry',
+      'Address',
+      'Organic Status',
+      'Contact Person',
+      'Email',
+      'Contact No',
+      'Major Crops',
+      'Remarks'
+    ];
+    const rows = typedOps.map((op, idx) => [
+      idx + 1,
+      op.registrationNumber || '',
+      op.name || '',
+      formatDateDDMMYYYY(op.validFrom, ''),
+      formatDateDDMMYYYY(op.validUntil, ''),
+      op.address || '',
+      op.status || '',
+      op.contactPerson || op.name || '',
+      op.email || '',
+      op.contactNumber || '',
+      op.crops || (Array.isArray(op.cropTypes) ? op.cropTypes.join(', ') : ''),
+      op.remarks || ''
+    ]);
+    exportToExcelCSV(isICS ? 'GOPCA_Active_ICS_Grower_Groups.csv' : 'GOPCA_Active_Operators.csv', headers, rows);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -106,11 +139,6 @@ export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
           <h2 className="font-serif text-2xl font-bold text-[#18231C]">
             {isICS ? 'Active ICS Grower Group Registry' : 'Active Operator Registry (Individual)'}
           </h2>
-          <p className="text-xs text-[#6A786F]">
-            {isICS
-              ? `Manage ${typedOps.length} Active ICS Grower Groups synced with MongoDB and published to the live public website.`
-              : `Manage ${typedOps.length} Active Individual Operators synced with MongoDB and published to the live public website.`}
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -137,6 +165,15 @@ export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
           >
             {isICS ? <FileSpreadsheet className="w-4 h-4 text-[#8C6D37]" /> : <Upload className="w-4 h-4 text-[#8C6D37]" />}
             <span>{isUploadingExcel ? 'Uploading...' : (isICS ? 'Upload ICS Excel (.xlsx / .csv)' : 'Upload Farmers Excel (.xlsx / .csv)')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDownloadExcel}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-[#1B3826] bg-white border border-[#DFD8CC] rounded-xl hover:bg-[#FAF8F5] transition-colors shadow-xs"
+          >
+            <Download className="w-4 h-4 text-[#8C6D37]" />
+            <span>Download Excel</span>
           </button>
 
           <button

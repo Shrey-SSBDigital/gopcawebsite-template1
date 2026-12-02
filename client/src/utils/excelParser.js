@@ -368,3 +368,60 @@ export function mapRowsToOperators(rows, operatorType) {
   return mapped;
 }
 
+export function mapRowsToStatusOperators(rows, listType) {
+  if (!rows || rows.length < 2) return [];
+
+  let headerIdx = 0;
+  for (let i = 0; i < Math.min(rows.length, 5); i++) {
+    const joined = rows[i].join(' ').toLowerCase();
+    if (joined.includes('operator') || joined.includes('registration') || joined.includes('reg') || joined.includes('name')) {
+      headerIdx = i;
+      break;
+    }
+  }
+
+  const headers = rows[headerIdx].map((h) => String(h || '').toLowerCase().trim());
+  const findCol = (patterns, fallbackIdx) => {
+    const idx = headers.findIndex((h) => patterns.some((p) => h.includes(p)));
+    return idx !== -1 ? idx : fallbackIdx;
+  };
+
+  const colSr = findCol(['sr'], 0);
+  const colReg = findCol(['registration no', 'reg no', 'reg.'], 1);
+  const colName = findCol(['operator name', 'name'], 2);
+  const colDistrict = findCol(['district'], -1);
+  const colType = findCol(['operator type', 'type'], -1);
+  const colScope = findCol(['scope cert', 'scope'], -1);
+  const colAction = findCol(['action status', 'status', 'action'], -1);
+  const colActionFrom = findCol(['effective', 'action from', 'action date', 'from date'], -1);
+  const colActionTo = findCol(['action to', 'to date', 'validity end'], -1);
+  const colRegDate = findCol(['registration date', 'date of reg'], -1);
+  const colAddr = findCol(['address', 'reason'], -1);
+  const colRemarks = findCol(['remark', 'violation', 'residue'], -1);
+
+  const mapped = [];
+  for (let i = headerIdx + 1; i < rows.length; i++) {
+    const r = rows[i];
+    const operatorName = String(r[colName] || '').replace(/^"+|"+$/g, '').trim();
+    const registrationNo = String(r[colReg] || '').trim();
+    if (!operatorName && !registrationNo) continue;
+
+    mapped.push({
+      srNo: Number(r[colSr]) || mapped.length + 1,
+      operatorName: operatorName || 'Unnamed Operator',
+      registrationNo,
+      district: colDistrict !== -1 ? String(r[colDistrict] || '').trim() : '',
+      operatorType: colType !== -1 ? String(r[colType] || '').trim() : '',
+      scopeCertificateNo: colScope !== -1 ? String(r[colScope] || '').trim() : '',
+      action: colAction !== -1 ? String(r[colAction] || '').trim() : (listType === 'suspended' ? 'Suspended' : ''),
+      actionFromDate: colActionFrom !== -1 ? formatDateCell(r[colActionFrom]) : '',
+      actionToDate: colActionTo !== -1 ? formatDateCell(r[colActionTo]) : '',
+      dateOfRegistration: colRegDate !== -1 ? formatDateCell(r[colRegDate]) : '',
+      address: colAddr !== -1 ? String(r[colAddr] || '').trim() : '',
+      cbRemarks: colRemarks !== -1 ? String(r[colRemarks] || '').trim() : ''
+    });
+  }
+
+  return mapped;
+}
+

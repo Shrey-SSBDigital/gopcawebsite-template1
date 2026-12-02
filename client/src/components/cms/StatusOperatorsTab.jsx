@@ -1,28 +1,27 @@
-import React, { useState, useMemo } from 'react';
-import { Plus, Edit, Trash2, Search } from 'lucide-react';
+import React, { useState, useMemo, useRef } from 'react';
+import { Plus, Edit, Trash2, Search, Upload, Download } from 'lucide-react';
 import { useCMS } from '../../context/CMSContext';
 import { districtsList } from '../../data/staticData';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
+import { parseSpreadsheetFile, mapRowsToStatusOperators } from '../../utils/excelParser';
+import { exportToExcelCSV } from '../../utils/excelExport';
 import { usePagination, TablePagination } from '../common/TablePagination';
 
 const TAB_CONFIG = {
   suspended: {
     title: 'Suspended Operator List',
-    subtitle: 'Manage operators under temporary suspension synced with MongoDB and published to /registers/suspended.',
     addButton: 'Add Suspended Operator',
     itemLabel: 'suspended operators',
     badgeClass: 'bg-rose-100 text-rose-800'
   },
   terminated: {
     title: 'Terminated Operator List',
-    subtitle: 'Manage terminated operators synced with MongoDB and published to /registers/terminated.',
     addButton: 'Add Terminated Operator',
     itemLabel: 'terminated operators',
     badgeClass: 'bg-red-100 text-red-800'
   },
   discontinued: {
     title: 'Discontinued Operator List',
-    subtitle: 'Manage discontinued operators synced with MongoDB and published to /registers/discontinued.',
     addButton: 'Add Discontinued Operator',
     itemLabel: 'discontinued operators',
     badgeClass: 'bg-amber-100 text-amber-800'
@@ -51,7 +50,8 @@ export const StatusOperatorsTab = ({ listType }) => {
     discontinuedOps,
     addStatusOperator,
     updateStatusOperator,
-    deleteStatusOperator
+    deleteStatusOperator,
+    bulkImportStatusOperators
   } = useCMS();
 
   const records =
@@ -66,6 +66,9 @@ export const StatusOperatorsTab = ({ listType }) => {
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [formState, setFormState] = useState(INITIAL_FORM);
+  const [isUploadingExcel, setIsUploadingExcel] = useState(false);
+  const [excelStatus, setExcelStatus] = useState(null);
+  const fileInputRef = useRef(null);
 
   const filtered = useMemo(() => {
     const q = searchTerm.toLowerCase().trim();
@@ -143,27 +146,140 @@ export const StatusOperatorsTab = ({ listType }) => {
     resetForm();
   };
 
+  const handleExcelUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setIsUploadingExcel(true);
+    setExcelStatus(null);
+    try {
+      const sheets = await parseSpreadsheetFile(file);
+      if (!sheets || sheets.length === 0) {
+        throw new Error('No readable sheets found in the uploaded file.');
+      }
+      const parsed = mapRowsToStatusOperators(sheets[0].rows, listType);
+      if (parsed.length === 0) {
+        throw new Error(`No valid ${listType} operator rows found in the uploaded file.`);
+      }
+      await bulkImportStatusOperators(listType, parsed, 'replace');
+      setExcelStatus({
+        type: 'success',
+        message: `Successfully uploaded ${parsed.length} ${config.itemLabel} from "${file.name}".`
+      });
+    } catch (err) {
+      setExcelStatus({
+        type: 'error',
+        message: err.message || 'Failed to parse uploaded Excel/CSV file.'
+      });
+    } finally {
+      setIsUploadingExcel(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleDownloadExcel = () => {
+    if (listType === 'suspended') {
+      const headers = ['Sr. No', 'Registration No.', 'Operator Name', 'District', 'Action Status', 'Effective From', 'Action To', 'CB Remarks'];
+      const rows = records.map((op, idx) => [
+        op.srNo || idx + 1,
+        op.registrationNo || op.regNo || '',
+        op.operatorName || op.name || '',
+        op.district || '',
+        op.action || 'Suspended',
+        op.actionFromDate || op.actionDate || '',
+        op.actionToDate || op.validityEnd || '',
+        op.cbRemarks || op.remarks || ''
+      ]);
+      exportToExcelCSV('GOPCA_Suspended_Operators.csv', headers, rows);
+    } else if (listType === 'terminated') {
+      const headers = ['Sr. No', 'Registration No.', 'Operator Name', 'Scope Certificate No.', 'Action Date', 'Violation Details / CB Remarks'];
+      const rows = records.map((op, idx) => [
+        op.srNo || idx + 1,
+        op.registrationNo || op.regNo || '',
+        op.operatorName || op.name || '',
+        op.scopeCertificateNo || op.scopeCertNo || '',
+        op.actionFromDate || op.actionDate || '',
+        op.cbRemarks || op.remarks || ''
+      ]);
+      exportToExcelCSV('GOPCA_Terminated_Operators.csv', headers, rows);
+    } else {
+      const headers = ['Sr. No', 'Registration No.', 'Operator Name', 'Operator Type', 'Registration Date', 'Address / Reason'];
+      const rows = records.map((op, idx) => [
+        op.srNo || idx + 1,
+        op.registrationNo || op.regNo || '',
+        op.operatorName || op.name || '',
+        op.operatorType || op.type || 'INDIVIDUAL PRODUCER',
+        op.dateOfRegistration || op.date || '',
+        op.address || op.reason || ''
+      ]);
+      exportToExcelCSV('GOPCA_Discontinued_Operators.csv', headers, rows);
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h2 className="font-serif text-2xl font-bold text-[#18231C]">
-            {config.title}
+            {config.title} - <span className="font-serif text-lg text-[#6A786F]">{config.subtitle} ({records.length} records)</span>
           </h2>
-          <p className="text-xs text-[#6A786F]">
-            {config.subtitle} ({records.length} records)
-          </p>
         </div>
 
-        <button
-          type="button"
-          onClick={openAddModal}
-          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-colors shrink-0"
-        >
-          <Plus className="w-3.5 h-3.5 text-[#D4A373]" />
-          <span>{config.addButton}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".xlsx,.csv"
+            className="hidden"
+            onChange={handleExcelUpload}
+          />
+          <button
+            type="button"
+            disabled={isUploadingExcel}
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-[#1B3826] bg-white border border-[#1B3826]/30 rounded-xl hover:bg-[#EBF2ED] transition-colors shadow-xs disabled:opacity-50"
+          >
+            <Upload className="w-4 h-4 text-[#8C6D37]" />
+            <span>{isUploadingExcel ? 'Uploading...' : 'Upload Excel (.xlsx / .csv)'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDownloadExcel}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold text-[#1B3826] bg-white border border-[#DFD8CC] rounded-xl hover:bg-[#FAF8F5] transition-colors shadow-xs"
+          >
+            <Download className="w-4 h-4 text-[#8C6D37]" />
+            <span>Download Excel</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={openAddModal}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-colors shadow-xs"
+          >
+            <Plus className="w-3.5 h-3.5 text-[#D4A373]" />
+            <span>{config.addButton}</span>
+          </button>
+        </div>
       </div>
+
+      {excelStatus && (
+        <div
+          className={`p-3.5 rounded-2xl border text-xs flex items-center justify-between gap-3 ${
+            excelStatus.type === 'success'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+              : 'bg-rose-50 border-rose-200 text-rose-900'
+          }`}
+        >
+          <span>{excelStatus.message}</span>
+          <button
+            type="button"
+            onClick={() => setExcelStatus(null)}
+            className="font-semibold underline shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <div className="relative w-full sm:w-80">
         <Search className="w-4 h-4 text-[#8C6D37] absolute left-3 top-1/2 -translate-y-1/2" />

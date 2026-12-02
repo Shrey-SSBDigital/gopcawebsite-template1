@@ -7,6 +7,7 @@ module.exports = (listType) => {
 
   router.get('/', handlers.getAll);
   router.post('/', handlers.create);
+  router.post('/bulk', handlers.bulkImport);
   router.put('/:id', handlers.update);
   router.delete('/:id', handlers.remove);
 

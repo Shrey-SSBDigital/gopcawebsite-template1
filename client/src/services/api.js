@@ -232,6 +232,14 @@ export const api = {
     });
     return await handleResponse(res);
   },
+  bulkImportStatusOperators: async (listType, records, mode = 'replace') => {
+    const res = await fetch(`${API_BASE}/${listType}-operators/bulk`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ records, mode })
+    });
+    return await handleResponse(res);
+  },
 
   // Applications
   getApplications: async () => {
