@@ -5,8 +5,8 @@ const DownloadSchema = new mongoose.Schema({
   subtitle: { type: String, default: '' },
   category: {
     type: String,
-    enum: ['Application Form', 'Guideline & Standard', 'Other'],
-    default: 'Application Form'
+    enum: ['', 'Application Form', 'Guideline & Standard', 'Other'],
+    default: ''
   },
   filesize: { type: String, default: '' },
   fileUrl: { type: String, required: true }

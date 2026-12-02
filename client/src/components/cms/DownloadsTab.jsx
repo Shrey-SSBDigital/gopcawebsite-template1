@@ -1,17 +1,18 @@
 import React, { useState, useRef, useMemo } from 'react';
 import { Plus, Trash2, Edit, Upload, Download, Search, FileCheck } from 'lucide-react';
 import { useCMS } from '../../context/CMSContext';
-import { readFileAsDataUrl, triggerDocumentDownload } from '../../utils/fileDownload';
+import { readFileAsDataUrl, formatFileSize, triggerDocumentDownload } from '../../utils/fileDownload';
 
 const DOCUMENT_CATEGORIES = ['Application Form', 'Guideline & Standard', 'Other'];
 
 const INITIAL_FORM = {
   title: '',
   subtitle: '',
-  category: 'Application Form',
+  category: '',
   filesize: '',
   fileUrl: '',
-  fileName: ''
+  fileName: '',
+  file: null
 };
 
 export const DownloadsTab = () => {
@@ -55,36 +56,36 @@ export const DownloadsTab = () => {
     setFormState({
       title: item.title || '',
       subtitle: item.subtitle || '',
-      category: DOCUMENT_CATEGORIES.includes(item.category) ? item.category : 'Application Form',
+      category: DOCUMENT_CATEGORIES.includes(item.category) ? item.category : '',
       filesize: item.filesize || '',
       fileUrl: item.fileUrl || '',
-      fileName: ''
+      fileName: item.fileUrl ? item.fileUrl.split('/').pop() : '',
+      file: null
     });
     if (fileInputRef.current) fileInputRef.current.value = '';
     setShowModal(true);
   };
 
-  const handleFileChange = async (e) => {
+  const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    try {
-      const fileMeta = await readFileAsDataUrl(file);
-      setFormState((prev) => ({
-        ...prev,
-        fileUrl: fileMeta.fileUrl,
-        fileName: fileMeta.fileName,
-        filesize: fileMeta.fileSize
-      }));
-    } catch (err) {
-      alert(err.message);
+    if (file.size > 20 * 1024 * 1024) {
+      alert('File size must be under 20 MB.');
       e.target.value = '';
+      return;
     }
+    setFormState((prev) => ({
+      ...prev,
+      file,
+      fileName: file.name,
+      filesize: formatFileSize(file.size)
+    }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!formState.title.trim()) return;
-    if (!formState.fileUrl.trim()) {
+    if (!formState.file && !formState.fileUrl.trim()) {
       alert('Please upload a document file.');
       return;
     }
@@ -94,7 +95,7 @@ export const DownloadsTab = () => {
       subtitle: formState.subtitle.trim(),
       category: formState.category,
       filesize: formState.filesize.trim(),
-      fileUrl: formState.fileUrl.trim()
+      ...(formState.file ? { file: formState.file } : { fileUrl: formState.fileUrl.trim() })
     };
 
     if (editingId) {
@@ -193,9 +194,13 @@ export const DownloadsTab = () => {
                       )}
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className="inline-block px-2.5 py-1 rounded-lg bg-[#EBF2ED] text-[#1B3826] text-[11px] font-medium">
-                        {item.category || 'Application Form'}
-                      </span>
+                      {item.category ? (
+                        <span className="inline-block px-2.5 py-1 rounded-lg bg-[#EBF2ED] text-[#1B3826] text-[11px] font-medium">
+                          {item.category}
+                        </span>
+                      ) : (
+                        <span className="text-[#8A978E]">—</span>
+                      )}
                     </td>
                     <td className="py-3.5 px-4 font-mono text-[11px] text-[#526055]">
                       {item.filesize || '—'}
@@ -294,12 +299,13 @@ export const DownloadsTab = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-medium mb-1">Category *</label>
+                  <label className="block font-medium mb-1">Category (Optional)</label>
                   <select
                     value={formState.category}
                     onChange={(e) => setFormState({ ...formState, category: e.target.value })}
                     className="w-full px-3 py-2 bg-white border border-[#DFD8CC] rounded-xl text-xs"
                   >
+                    <option value="">-- Optional / None --</option>
                     {DOCUMENT_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
                         {cat}
@@ -337,7 +343,7 @@ export const DownloadsTab = () => {
                     className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#1B3826] bg-white border border-[#D5CEBF] rounded-xl hover:bg-[#EFECE4] transition-colors"
                   >
                     <Upload className="w-3.5 h-3.5 text-[#8C6D37]" />
-                    <span>{formState.fileUrl ? 'Change File' : 'Upload File'}</span>
+                    <span>{formState.file || formState.fileUrl ? 'Change File' : 'Upload File'}</span>
                   </button>
                   {formState.fileName && (
                     <span className="text-[11px] text-[#38463D] font-medium truncate max-w-[230px]">

@@ -183,18 +183,20 @@ export const api = {
     return await handleResponse(res);
   },
   addDownload: async (data) => {
+    const isFormData = data instanceof FormData;
     const res = await fetch(`${API_BASE}/downloads`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
+      ...(isFormData ? {} : { headers: { 'Content-Type': 'application/json' } }),
+      body: isFormData ? data : JSON.stringify(data)
     });
     return await handleResponse(res);
   },
   updateDownload: async (id, data) => {
+    const isFormData = data instanceof FormData;
     const res = await fetch(`${API_BASE}/downloads/${id}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
+      ...(isFormData ? {} : { headers: { 'Content-Type': 'application/json' } }),
+      body: isFormData ? data : JSON.stringify(data)
     });
     return await handleResponse(res);
   },

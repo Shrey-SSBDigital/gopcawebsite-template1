@@ -54,9 +54,10 @@ export const triggerDocumentDownload = (item) => {
     const ext = getExtensionFromDataUrl(url);
     a.download = item.fileName || `${safeTitle}.${ext}`;
   } else {
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.download = item.fileName || safeTitle;
+    const urlPath = url.split('?')[0];
+    const extMatch = urlPath.match(/\.([a-zA-Z0-9]+)$/);
+    const ext = extMatch ? `.${extMatch[1]}` : '';
+    a.download = item.fileName || `${safeTitle}${ext}`;
   }
 
   a.click();

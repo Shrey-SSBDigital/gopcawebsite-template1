@@ -100,7 +100,7 @@ export const DownloadsSection = () => {
                     #{idx + 1}
                   </span>
                   <span className="inline-block px-2.5 py-0.5 rounded-lg bg-[#EBF2ED] text-[#1B3826] text-[11px] font-medium">
-                    {item.category || 'Application Form'}
+                    {item.category || 'Document'}
                   </span>
                 </div>
 
@@ -175,9 +175,13 @@ export const DownloadsSection = () => {
                         )}
                       </td>
                       <td className="py-4 px-4 sm:px-6">
-                        <span className="inline-block px-2.5 py-1 rounded-lg bg-[#EBF2ED] text-[#1B3826] text-[11px] font-medium whitespace-nowrap">
-                          {item.category || 'Application Form'}
-                        </span>
+                        {item.category ? (
+                          <span className="inline-block px-2.5 py-1 rounded-lg bg-[#EBF2ED] text-[#1B3826] text-[11px] font-medium whitespace-nowrap">
+                            {item.category}
+                          </span>
+                        ) : (
+                          <span className="text-[#8A978E]">—</span>
+                        )}
                       </td>
                       <td className="py-4 px-4 sm:px-6 font-mono text-xs text-[#526055] whitespace-nowrap">
                         {item.filesize || '—'}

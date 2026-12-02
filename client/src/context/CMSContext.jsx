@@ -501,35 +501,79 @@ export const CMSProvider = ({ children }) => {
   // Downloads
   const addDownload = async (dl) => {
     const tempId = `dl-${Date.now()}`;
-    const payload = {
+    const hasFile = dl.file instanceof File;
+    let requestBody;
+    if (hasFile) {
+      const fd = new FormData();
+      fd.append('title', dl.title || '');
+      fd.append('subtitle', dl.subtitle || '');
+      fd.append('category', dl.category || '');
+      fd.append('filesize', dl.filesize || '');
+      fd.append('file', dl.file);
+      requestBody = fd;
+    } else {
+      requestBody = {
+        title: dl.title,
+        subtitle: dl.subtitle || '',
+        category: dl.category || '',
+        filesize: dl.filesize || '',
+        fileUrl: dl.fileUrl || ''
+      };
+    }
+
+    const optimistic = {
+      id: tempId,
       title: dl.title,
       subtitle: dl.subtitle || '',
-      category: dl.category || 'Application Form',
+      category: dl.category || '',
       filesize: dl.filesize || '',
-      fileUrl: dl.fileUrl
-    };
-    const newDl = {
-      ...payload,
-      id: tempId
+      fileUrl: dl.fileUrl || ''
     };
     setData((prev) => ({
       ...prev,
-      downloads: [newDl, ...(prev.downloads || [])]
+      downloads: [optimistic, ...(prev.downloads || [])]
     }));
+
     try {
-      const res = await api.addDownload(payload);
-      if (res?.download?.id) {
+      const res = await api.addDownload(requestBody);
+      if (res?.download) {
         setData((prev) => ({
           ...prev,
           downloads: (prev.downloads || []).map((d) => (d.id === tempId ? res.download : d))
         }));
       }
-    } catch (e) {}
-    showNotification(`Document "${newDl.title}" published.`);
+      showNotification(`Document "${dl.title}" published.`);
+    } catch (e) {
+      setData((prev) => ({
+        ...prev,
+        downloads: (prev.downloads || []).filter((d) => d.id !== tempId)
+      }));
+      alert(`Failed to save document: ${e.message || 'Server error'}`);
+    }
   };
 
   const updateDownload = async (id, updates) => {
-    const payload = {
+    const hasFile = updates.file instanceof File;
+    let requestBody;
+    if (hasFile) {
+      const fd = new FormData();
+      if (updates.title !== undefined) fd.append('title', updates.title);
+      if (updates.subtitle !== undefined) fd.append('subtitle', updates.subtitle);
+      if (updates.category !== undefined) fd.append('category', updates.category);
+      if (updates.filesize !== undefined) fd.append('filesize', updates.filesize);
+      fd.append('file', updates.file);
+      requestBody = fd;
+    } else {
+      requestBody = {
+        ...(updates.title !== undefined ? { title: updates.title } : {}),
+        ...(updates.subtitle !== undefined ? { subtitle: updates.subtitle } : {}),
+        ...(updates.category !== undefined ? { category: updates.category } : {}),
+        ...(updates.filesize !== undefined ? { filesize: updates.filesize } : {}),
+        ...(updates.fileUrl !== undefined ? { fileUrl: updates.fileUrl } : {})
+      };
+    }
+
+    const optimisticUpdates = {
       ...(updates.title !== undefined ? { title: updates.title } : {}),
       ...(updates.subtitle !== undefined ? { subtitle: updates.subtitle } : {}),
       ...(updates.category !== undefined ? { category: updates.category } : {}),
@@ -538,12 +582,21 @@ export const CMSProvider = ({ children }) => {
     };
     setData((prev) => ({
       ...prev,
-      downloads: (prev.downloads || []).map((d) => (d.id === id ? { ...d, ...payload } : d))
+      downloads: (prev.downloads || []).map((d) => (d.id === id ? { ...d, ...optimisticUpdates } : d))
     }));
+
     try {
-      await api.updateDownload(id, payload);
-    } catch (e) {}
-    showNotification('Download document updated.');
+      const res = await api.updateDownload(id, requestBody);
+      if (res?.download) {
+        setData((prev) => ({
+          ...prev,
+          downloads: (prev.downloads || []).map((d) => (d.id === id ? res.download : d))
+        }));
+      }
+      showNotification('Download document updated.');
+    } catch (e) {
+      alert(`Failed to update document: ${e.message || 'Server error'}`);
+    }
   };
 
   const deleteDownload = async (id) => {

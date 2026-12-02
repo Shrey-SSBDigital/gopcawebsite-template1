@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
@@ -35,12 +36,19 @@ app.use(async (req, res, next) => {
   next();
 });
 
+// Serve uploaded documents from server/uploads
+const uploadsDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+app.use('/uploads', express.static(uploadsDir));
+
 // Routes
 app.use('/api', apiRouter);
 
 // Fallback in case Vercel rewrite strips the /api prefix
 app.use((req, res, next) => {
-  if (req.path === '/' || req.path.startsWith('/api')) {
+  if (req.path === '/' || req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
     return next();
   }
   return apiRouter(req, res, next);
