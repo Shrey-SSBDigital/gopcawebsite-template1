@@ -7,15 +7,36 @@ import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 import { usePagination, TablePagination } from '../common/TablePagination';
 import { AddOperatorIcsModal } from './AddOperatorIcsModal';
 
+const getStatusBadgeClasses = (status) => {
+  const s = String(status || '');
+  if (/Suspended|Terminated/i.test(s)) {
+    return 'bg-rose-50 text-rose-800 border-rose-200';
+  }
+  if (/Certified Organic|\bORG\b/i.test(s)) {
+    return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+  }
+  if (/In-Conversion|C-1|C-2|C-3/i.test(s)) {
+    return 'bg-amber-50 text-amber-800 border-amber-200';
+  }
+  return 'bg-[#FAF8F5] text-[#526055] border-[#DFD8CC]';
+};
+
+const splitStatusBadges = (statusStr) => {
+  const raw = String(statusStr || '').trim();
+  if (!raw) return ['Certified Organic'];
+  return raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+};
+
 export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
   const {
     operators,
     deleteOperator,
-    changeOperatorStatus,
     bulkImportOperators,
     icsList,
     deleteICS,
-    changeICSStatus,
     bulkImportICS
   } = useCMS();
 
@@ -266,33 +287,17 @@ export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
                   <td className="py-3.5 px-3 text-[11px] text-[#526055] min-w-[220px]">
                     {op.address || `${op.village ? `VILLAGE-${op.village}, ` : ''}${op.taluka ? `TALUKA-${op.taluka}, ` : ''}DIST-${op.district}, STATE-GUJARAT`}
                   </td>
-                  <td className="py-3.5 px-3">
-                    <select
-                      value={op.status}
-                      onChange={(e) => (isICS ? changeICSStatus(op.id, e.target.value) : changeOperatorStatus(op.id, e.target.value))}
-                      className="px-2 py-1 bg-white border border-[#DFD8CC] rounded-lg text-xs text-[#18231C] max-w-[200px]"
-                    >
-                      {![
-                        'Certified Organic',
-                        'Certified Organic (ORG & C-2)',
-                        'In-Conversion (C-2)',
-                        'In-Conversion (C-1)',
-                        'In-Conversion (C-3)',
-                        'In-Conversion (C-2 & C-1)',
-                        'Suspended',
-                        'Terminated'
-                      ].includes(op.status) && op.status && (
-                        <option value={op.status}>{op.status}</option>
-                      )}
-                      <option value="Certified Organic">Certified Organic</option>
-                      <option value="Certified Organic (ORG & C-2)">Certified Organic (ORG &amp; C-2)</option>
-                      <option value="In-Conversion (C-2)">In-Conversion (C-2)</option>
-                      <option value="In-Conversion (C-1)">In-Conversion (C-1)</option>
-                      <option value="In-Conversion (C-3)">In-Conversion (C-3)</option>
-                      <option value="In-Conversion (C-2 & C-1)">In-Conversion (C-2 &amp; C-1)</option>
-                      <option value="Suspended">Suspended</option>
-                      <option value="Terminated">Terminated</option>
-                    </select>
+                  <td className="py-3.5 px-3 min-w-[160px]">
+                    <div className="flex flex-wrap gap-1">
+                      {splitStatusBadges(op.status).map((badge, bIdx) => (
+                        <span
+                          key={bIdx}
+                          className={`inline-block px-2 py-0.5 rounded-md border text-[11px] font-semibold whitespace-nowrap ${getStatusBadgeClasses(badge)}`}
+                        >
+                          {badge}
+                        </span>
+                      ))}
+                    </div>
                   </td>
                   <td className="py-3.5 px-3 text-xs text-[#18231C] min-w-[140px]">
                     {op.contactPerson || op.name}
