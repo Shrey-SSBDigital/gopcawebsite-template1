@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useCMS } from '../context/CMSContext';
 import { CMSWorkspace } from '../components/CMSWorkspace';
@@ -8,6 +8,11 @@ export const CMSPage = () => {
   const { currentUser, logoutAdmin } = useCMS();
   const navigate = useNavigate();
   const { tab } = useParams();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  if (isLoggingOut) {
+    return <div className="min-h-screen bg-[#FAF8F5]" />;
+  }
 
   if (!currentUser) {
     return (
@@ -27,8 +32,9 @@ export const CMSPage = () => {
       onSelectTab={(nextTab) => navigate(`/cms/${nextTab}`)}
       onReturnToPublicSite={() => navigate('/')}
       onLogout={() => {
+        setIsLoggingOut(true);
         logoutAdmin();
-        navigate('/');
+        navigate('/', { replace: true });
       }}
     />
   );

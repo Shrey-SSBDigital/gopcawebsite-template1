@@ -13,6 +13,7 @@ const Album = require('./models/Album');
 const InspectionPlan = require('./models/InspectionPlan');
 const FAQ = require('./models/FAQ');
 const OperatorStatusRecord = require('./models/OperatorStatusRecord');
+const User = require('./models/User');
 
 dotenv.config({ path: path.join(__dirname, '.env') });
 
@@ -107,6 +108,18 @@ async function seedDatabase() {
 
   await OperatorStatusRecord.deleteMany({});
   if (allStatusRecords.length > 0) await OperatorStatusRecord.insertMany(allStatusRecords, { ordered: false });
+
+  const existingAdmin = await User.findOne({ userId: 'admin' });
+  if (!existingAdmin) {
+    await User.create({
+      userId: 'admin',
+      email: 'dirgopca@gmail.com',
+      password: process.env.ADMIN_PASSWORD || 'Gopca@Admin1860',
+      name: 'Shri Anil Patel',
+      role: 'admin',
+      status: 'active'
+    });
+  }
 
   console.log(`Seeded MongoDB: ${farmers.length} Farmer Operators, ${icsList.length} ICS Grower Groups, ${staffList.length} Staff, ${boardList.length} Governing Board, ${inputsList.length} Approved Inputs, ${bannersList.length} Banners, ${albumsList.length} Albums, ${inspectionPlansList.length} Inspection Plans, ${faqsList.length} FAQs, ${suspendedList.length} Suspended, ${terminatedList.length} Terminated, ${discontinuedList.length} Discontinued.`);
 

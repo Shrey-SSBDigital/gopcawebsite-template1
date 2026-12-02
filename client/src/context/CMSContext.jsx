@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { initialData } from '../data/staticData';
-import { api } from '../services/api';
+import { api, getAuthToken, setAuthToken, clearAuthToken } from '../services/api';
 
 const CMSContext = createContext(null);
 
@@ -30,8 +30,9 @@ export const CMSProvider = ({ children }) => {
 
   const [currentUser, setCurrentUser] = useState(() => {
     try {
+      const token = getAuthToken();
       const saved = localStorage.getItem(OFFICER_KEY);
-      if (saved) return JSON.parse(saved);
+      if (token && saved) return JSON.parse(saved);
     } catch (e) {}
     return null;
   });
@@ -78,7 +79,8 @@ export const CMSProvider = ({ children }) => {
             dlRes,
             suspRes,
             termRes,
-            discRes
+            discRes,
+            officersRes
           ] = await Promise.allSettled([
             api.getOperators(),
             api.getICS(),
@@ -95,7 +97,8 @@ export const CMSProvider = ({ children }) => {
             api.getDownloads(),
             api.getStatusOperators('suspended'),
             api.getStatusOperators('terminated'),
-            api.getStatusOperators('discontinued')
+            api.getStatusOperators('discontinued'),
+            api.getOfficers()
           ]);
 
           if (!isMounted) return;
@@ -156,6 +159,9 @@ export const CMSProvider = ({ children }) => {
             if (discRes.status === 'fulfilled' && Array.isArray(discRes.value?.records)) {
               next.discontinuedOps = discRes.value.records;
             }
+            if (officersRes.status === 'fulfilled' && Array.isArray(officersRes.value?.officers)) {
+              next.officers = officersRes.value.officers;
+            }
             return next;
           });
         }
@@ -164,35 +170,65 @@ export const CMSProvider = ({ children }) => {
       }
     }
     syncWithBackend();
+    if (getAuthToken()) {
+      api
+        .verifySession()
+        .then((res) => {
+          if (!isMounted) return;
+          if (res?.success && res?.officer) {
+            setCurrentUser(res.officer);
+            setIsAdminMode(true);
+            localStorage.setItem(OFFICER_KEY, JSON.stringify(res.officer));
+          } else {
+            clearAuthToken();
+            localStorage.removeItem(OFFICER_KEY);
+            setCurrentUser(null);
+          }
+        })
+        .catch(() => {
+          if (!isMounted) return;
+          clearAuthToken();
+          localStorage.removeItem(OFFICER_KEY);
+          setCurrentUser(null);
+          setIsAdminMode(false);
+        });
+    }
     return () => {
       isMounted = false;
     };
   }, []);
 
   // Auth methods
-  const loginAdmin = async (officerId, pin) => {
+  const loginAdmin = async (userId, password) => {
     try {
-      const res = await api.login(officerId, pin);
-      if (res.success && res.officer) {
+      const res = await api.login(userId, password);
+      if (res.success && res.officer && res.token) {
+        setAuthToken(res.token);
         setCurrentUser(res.officer);
         setIsAdminMode(true);
         localStorage.setItem(OFFICER_KEY, JSON.stringify(res.officer));
+        Promise.allSettled([api.getApplications(), api.getInquiries()]).then(([appsRes, inqRes]) => {
+          setData((prev) => ({
+            ...prev,
+            ...(appsRes.status === 'fulfilled' && Array.isArray(appsRes.value?.applications)
+              ? { applications: appsRes.value.applications }
+              : {}),
+            ...(inqRes.status === 'fulfilled' && Array.isArray(inqRes.value?.inquiries)
+              ? { inquiries: inqRes.value.inquiries }
+              : {})
+          }));
+        });
         return { success: true };
       }
+      return { success: false, message: res?.message || 'Authentication failed.' };
     } catch (e) {
-      // Local check fallback
-      const found = (data.officers || []).find((o) => o.id === officerId || o.username === officerId);
-      if (found && (pin === '1860' || pin === found.pin)) {
-        setCurrentUser(found);
-        setIsAdminMode(true);
-        localStorage.setItem(OFFICER_KEY, JSON.stringify(found));
-        return { success: true };
-      }
-      return { success: false, message: e.message || 'Invalid 4-digit PIN' };
+      return { success: false, message: e.message || 'Invalid User ID or password.' };
     }
   };
 
   const logoutAdmin = () => {
+    api.logout().catch(() => {});
+    clearAuthToken();
     setCurrentUser(null);
     setIsAdminMode(false);
     localStorage.removeItem(OFFICER_KEY);

@@ -48,7 +48,7 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
             <UserCheck className="w-3.5 h-3.5 text-[#D4A373] shrink-0" />
             <span className="truncate">
               Active Officer: <strong>{currentUser.name}</strong>{' '}
-              <span className="text-[#C2D1C7] text-[10px]">({currentUser.role})</span>
+              <span className="text-[#C2D1C7] text-[10px]">({currentUser.userId || 'admin'})</span>
             </span>
             <span className="text-white/40 hidden md:inline">|</span>
             <span className="text-white/75 text-[11px] hidden md:inline">Public Live Preview</span>

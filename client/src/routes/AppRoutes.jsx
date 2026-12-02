@@ -10,6 +10,7 @@ import { RegistersPage } from '../pages/RegistersPage';
 import { MediaPage } from '../pages/MediaPage';
 import { DownloadsPage, ContactPage, ResourcesPage } from '../pages/ResourcesPage';
 import { CMSPage } from '../pages/CMSPage';
+import { SetPasswordPage } from '../pages/SetPasswordPage';
 
 export const AppRoutes = ({
   currentPage,
@@ -21,6 +22,8 @@ export const AppRoutes = ({
     <Routes>
       <Route path={PAGE_PATHS.cms} element={<Navigate to={`${PAGE_PATHS.cms}/overview`} replace />} />
       <Route path={`${PAGE_PATHS.cms}/:tab`} element={<CMSPage />} />
+      <Route path="/set-password" element={<SetPasswordPage />} />
+      <Route path="/reset-password" element={<SetPasswordPage />} />
 
       <Route
         element={

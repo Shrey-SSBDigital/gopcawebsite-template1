@@ -20,6 +20,7 @@ import {
   AlertTriangle,
   Ban,
   PauseCircle,
+  History,
   Menu,
   X
 } from 'lucide-react';
@@ -36,6 +37,8 @@ import { FAQsTab } from './cms/FAQsTab';
 import { ApprovedInputsTab } from './cms/ApprovedInputsTab';
 import { DownloadsTab } from './cms/DownloadsTab';
 import { InquiriesTab } from './cms/InquiriesTab';
+import { UsersTab } from './cms/UsersTab';
+import { AuditLogsTab } from './cms/AuditLogsTab';
 import { SettingsTab } from './cms/SettingsTab';
 
 const normalizeTabId = (tabId) => {
@@ -74,6 +77,7 @@ export const CMSWorkspace = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [addOpModalState, setAddOpModalState] = useState({ open: false, type: 'Individual Farmer' });
 
+  const isAdmin = currentUser?.role === 'admin';
   const rawTab = normalizeTabId(controlledTab ?? localTab);
 
   const navGroups = [
@@ -115,6 +119,12 @@ export const CMSWorkspace = ({
       group: 'Grievances & System',
       items: [
         { id: 'inquiries', label: 'Inquiries', count: inquiries.length, icon: Mail },
+        ...(isAdmin
+          ? [
+              { id: 'users', label: 'Users', icon: Users },
+              { id: 'audit-logs', label: 'Audit Logs', icon: History }
+            ]
+          : []),
         { id: 'settings', label: 'Backup & Reset', icon: Settings }
       ]
     }
@@ -334,6 +344,8 @@ export const CMSWorkspace = ({
           {activeTab === 'downloads' && <DownloadsTab />}
           {activeTab === 'faqs' && <FAQsTab />}
           {activeTab === 'inquiries' && <InquiriesTab />}
+          {isAdmin && activeTab === 'users' && <UsersTab />}
+          {isAdmin && activeTab === 'audit-logs' && <AuditLogsTab />}
           {activeTab === 'settings' && <SettingsTab />}
         </main>
       </div>
