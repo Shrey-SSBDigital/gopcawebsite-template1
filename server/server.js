@@ -36,12 +36,17 @@ app.use(async (req, res, next) => {
   next();
 });
 
-// Serve uploaded documents from server/uploads
+// Serve uploaded documents from server/uploads (plus /tmp/uploads on Vercel)
 const uploadsDir = path.join(__dirname, 'uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
+try {
+  if (!process.env.VERCEL && !fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+  }
+} catch (e) {}
 app.use('/uploads', express.static(uploadsDir));
+if (process.env.VERCEL) {
+  app.use('/uploads', express.static('/tmp/uploads'));
+}
 
 // Routes
 app.use('/api', apiRouter);
