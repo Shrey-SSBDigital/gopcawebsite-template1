@@ -447,10 +447,7 @@ export const InfoSubViews = ({ pageType, onNavigate, onOpenApply }) => {
                   </div>
                 </div>
               </div>
-
-              <div className="p-4 bg-[#FAF8F5] rounded-xl border border-[#DFD8CC] leading-relaxed text-xs">
-                <strong>Proactive Statutory Disclosure:</strong> Citizens can obtain copies of statutory public documents in accordance with the Right to Information Act, 2005. Standard Indian Postal Order (IPO) or Court Fee Stamp of ₹20/- drawn in favour of "Director, GOPCA, Ahmedabad" payable at Ahmedabad, or submitted online via Gujarat RTI Portal.
-              </div>
+              
             </div>
           </div>
         )}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useCMS } from '../context/CMSContext';
-import { MapPin, Phone, Mail, Clock, Send, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { MapPin, Phone, Mail, Clock, Send, CheckCircle2, ShieldCheck, ExternalLink, Map } from 'lucide-react';
 
 export const ContactSection = () => {
   const { addInquiry } = useCMS();
@@ -57,6 +57,21 @@ export const ContactSection = () => {
                 Opp. Gokul Row Houses, Shyamal Cross Road, Near Food Corporation of India (FCI), Satellite, Ahmedabad – 380015, Gujarat, India.
               </p>
             </div>
+            {/* Google Maps Link Card */}
+            <div className="p-4 bg-[#FAF8F5] rounded-2xl border border-[#DFD8CC] text-xs text-[#526055]">
+              <a
+                href="https://goo.gl/maps/M1dVXCXfawpHXLAa7"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#1B3826] hover:text-[#132A1C] hover:underline flex items-center justify-between gap-2"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <Map className="w-4 h-4 text-[#8C6D37] shrink-0" />
+                  <span>Open GOPCA Office in Google Maps</span>
+                </span>
+                <ExternalLink className="w-3.5 h-3.5 text-[#8C6D37] shrink-0" />
+              </a>
+            </div>
 
             <div className="space-y-4 pt-4 border-t border-[#EDE7DC] text-xs">
               <div className="flex items-start gap-3">
@@ -99,16 +114,6 @@ export const ContactSection = () => {
               </div>
             </div>
 
-            {/* Map Placeholder Card */}
-            <div className="p-4 bg-[#FAF8F5] rounded-2xl border border-[#DFD8CC] text-xs text-[#526055] space-y-1">
-              <div className="font-semibold text-[#1B3826] flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-[#8C6D37]" />
-                <span>Geographic Navigation Reference</span>
-              </div>
-              <p className="text-[11px] leading-relaxed">
-                Located near Shyamal Cross Road in Satellite area, accessible via 132 Feet Ring Road, Ahmedabad.
-              </p>
-            </div>
           </div>
 
           {/* Right: Public Inquiry Form */}
