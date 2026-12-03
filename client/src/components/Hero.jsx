@@ -14,7 +14,8 @@ import {
 import { useCMS } from '../context/CMSContext';
 
 export const Hero = ({ onNavigate }) => {
-  const { banners = [], images } = useCMS();
+  const { banners = [], images, siteConfig } = useCMS();
+  const heroCfg = siteConfig?.sections?.hero || {};
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const timerRef = useRef(null);
@@ -95,9 +96,9 @@ export const Hero = ({ onNavigate }) => {
 
         {/* Top Government Tagline */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-[0.2em] text-[#8C6D37] font-semibold mb-4 sm:mb-6">
-          <span>Government Certification Body of Gujarat State</span>
+          <span>{heroCfg.taglineLeft || 'Government Certification Body of Gujarat State'}</span>
           <span className="text-[#C5BEAF]" aria-hidden="true">/</span>
-          <span>Societies Registration Act, 1860</span>
+          <span>{heroCfg.taglineRight || 'Societies Registration Act, 1860'}</span>
         </div>
 
         {/* Hero Grid */}
@@ -106,22 +107,19 @@ export const Hero = ({ onNavigate }) => {
           {/* Left Text Column */}
           <div className="lg:col-span-6 space-y-5">
             <h1 className="font-serif text-3xl sm:text-5xl lg:text-[52px] font-normal tracking-tight text-[#17221A] leading-[1.12]">
-              Gujarat Organic Products
+              {heroCfg.titleLine1 || 'Gujarat Organic Products'}
               <br />
-              <span className="font-serif italic font-normal text-[#2A4D37]">Certification Agency</span>
+              <span className="font-serif italic font-normal text-[#2A4D37]">{heroCfg.titleLine2 || 'Certification Agency'}</span>
               <br />
-              <span className="font-serif text-2xl tracking-wide sm:text-3xl font-semibold text-[#17221A]">(GOPCA)</span>
+              <span className="font-serif text-2xl tracking-wide sm:text-3xl font-semibold text-[#17221A]">{heroCfg.titleLine3 || '(GOPCA)'}</span>
             </h1>
 
             <div className="text-sm sm:text-base text-[#47544B] leading-relaxed space-y-3 font-normal">
-              <p>
-                <span className='font-bold'>Gujarat Organic Products Certification Agency (GOPCA)</span> is a Government Certification Body of the Gujarat State that carries out impartial third party inspection & certification in organic production and handling. GOPCA works in accordance with the criteria laid down under the NPOP (National Program for Organic Production) 2005-Jun,2015. GOPCA is an autonomous body and is registered under Societies Registration Act, 1860.
-              </p>
-              <p className="text-xs sm:text-sm text-[#5D6B60]">
-                The Agency is non-profit certification program developed in response to the changing market requirements and regulatory nature of organic certification. The aim of GOPCA is to provide reliable and efficient inspection & certification services to the smallest of operators/farmers in a cost efficient way and thus promote certified organic farming in the state.</p>
- <p className="text-xs sm:text-sm text-[#5D6B60]">The Agency is committed to inspecting and certifying environmentally sound production systems and the preservation of natural resources, improvement of the soil quality and health through organic and sustainable farming practices.</p>
- <p className="text-xs sm:text-sm text-[#5D6B60]">According to GOPCA, organic certification will not be a declaration of the quality, food safety and absolute residue free guarantee for food and food products and will not provide guarantee for efficiency of agriculture inputs, but it will be a verification process of determining that the products, said to be organic, are in compliance with organic certification standards of NPOP.
-              </p>
+              {(heroCfg.paragraphs || []).map((para, idx) => (
+                <p key={idx} className={idx === 0 ? '' : 'text-xs sm:text-sm text-[#5D6B60]'}>
+                  {para}
+                </p>
+              ))}
             </div>
 
             {/* Action Buttons */}
@@ -130,7 +128,7 @@ export const Hero = ({ onNavigate }) => {
                 onClick={() => onNavigate('certification')}
                 className="inline-flex items-center gap-2 px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-all shadow-md hover:shadow-lg"
               >
-                <span>View Procedure</span>
+                <span>{heroCfg.primaryButtonText || 'View Procedure'}</span>
                 <ChevronRight className="w-4 h-4 text-[#D4A373]" />
               </button>
 
@@ -138,7 +136,7 @@ export const Hero = ({ onNavigate }) => {
                 onClick={() => onNavigate('active-individual')}
                 className="inline-flex items-center gap-2 px-5 py-3.5 text-xs font-medium text-[#445348] hover:text-[#18231C] underline-offset-4 hover:underline transition-all"
               >
-                <span>Operator Registry (346)</span>
+                <span>{heroCfg.secondaryButtonText || 'Operator Registry (346)'}</span>
               </button>
             </div>
 
@@ -146,15 +144,15 @@ export const Hero = ({ onNavigate }) => {
             <div className="pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-[#EDE7DC] text-xs text-[#526055]">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-[#1B3826] shrink-0" />
-                <span>NPOP / NAB / 0028 Accredited</span>
+                <span>{heroCfg.trustPoint1 || 'NPOP / NAB / 0028 Accredited'}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Award className="w-4 h-4 text-[#8C6D37] shrink-0" />
-                <span>TraceNet Scope Records</span>
+                <span>{heroCfg.trustPoint2 || 'TraceNet Scope Records'}</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                <span>Govt. Subsidized Tariff</span>
+                <span>{heroCfg.trustPoint3 || 'Govt. Subsidized Tariff'}</span>
               </div>
             </div>
           </div>

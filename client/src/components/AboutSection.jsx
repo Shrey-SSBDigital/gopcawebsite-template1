@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
 import { procedurePhases } from '../data/staticData';
+import { useCMS } from '../context/CMSContext';
 import { CheckCircle2, Clock, FileText, ArrowRight, ShieldCheck, ChevronRight } from 'lucide-react';
 
 export const AboutSection = () => {
+  const { siteConfig } = useCMS();
+  const aboutCfg = siteConfig?.sections?.aboutFlow || {};
+  const phases = aboutCfg.phases && aboutCfg.phases.length > 0 ? aboutCfg.phases : procedurePhases;
   const [activePhaseIndex, setActivePhaseIndex] = useState(0);
-  const activePhase = procedurePhases[activePhaseIndex] || procedurePhases[0] || {};
+  const activePhase = phases[activePhaseIndex] || phases[0] || {};
 
   const deliverablesList = Array.isArray(activePhase.deliverables)
     ? activePhase.deliverables
@@ -18,19 +22,19 @@ export const AboutSection = () => {
         {/* Section Header */}
         <div className="max-w-3xl mb-12 sm:mb-16">
           <div className="text-xs uppercase tracking-[0.2em] text-[#8C6D37] font-semibold mb-2">
-            Standard Operating Protocol
+            {aboutCfg.eyebrow || 'Standard Operating Protocol'}
           </div>
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-[#17221A] leading-tight mb-4">
-            Four-Phase Verification & Certification Flow
+            {aboutCfg.title || 'Four-Phase Verification & Certification Flow'}
           </h2>
           <p className="text-sm sm:text-base text-[#47544B] leading-relaxed">
-            GOPCA adheres strictly to the ISO/IEC 17065 framework and NPOP 8th Edition mandates, enforcing complete separation between field evaluation, laboratory residue analysis, and certification committee decision-making.
+            {aboutCfg.description || 'GOPCA adheres strictly to the ISO/IEC 17065 framework and NPOP 8th Edition mandates, enforcing complete separation between field evaluation, laboratory residue analysis, and certification committee decision-making.'}
           </p>
         </div>
 
         {/* 4-Phase Step Selector Tabs */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-8">
-          {procedurePhases.map((phase, idx) => {
+          {phases.map((phase, idx) => {
             const isSelected = activePhaseIndex === idx;
             const stepNum = phase.num || phase.step || String(idx + 1).padStart(2, '0');
             const stepTitle = phase.title || phase.phase || `Phase ${idx + 1}`;
@@ -73,7 +77,7 @@ export const AboutSection = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-7 space-y-4">
               <div className="flex items-center gap-2 text-xs font-mono text-[#8C6D37] font-semibold">
-                <span>Phase {activePhase.num || activePhase.step || String(activePhaseIndex + 1).padStart(2, '0')} of {procedurePhases.length}</span>
+                <span>Phase {activePhase.num || activePhase.step || String(activePhaseIndex + 1).padStart(2, '0')} of {phases.length}</span>
                 <span>·</span>
                 <span className="text-[#1B3826] font-sans font-medium">{activePhase.subtitle || 'Standard Operating Procedure'}</span>
               </div>

@@ -11,7 +11,8 @@ const CATEGORY_FILTERS = [
 ];
 
 export const DownloadsSection = () => {
-  const { downloads } = useCMS();
+  const { downloads, siteConfig } = useCMS();
+  const dlCfg = siteConfig?.sections?.downloads || {};
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchTerm, setSearchTerm] = useState('');
   const [downloadingId, setDownloadingId] = useState(null);
@@ -45,13 +46,13 @@ export const DownloadsSection = () => {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl">
             <div className="text-xs uppercase tracking-[0.2em] text-[#8C6D37] font-semibold mb-2">
-              Statutory Resources
+              {dlCfg.eyebrow || 'Statutory Resources'}
             </div>
             <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#17221A] leading-tight mb-2">
-              Documents &amp; Prescribed Forms
+              {dlCfg.title || 'Documents & Prescribed Forms'}
             </h2>
             <p className="text-xs sm:text-sm text-[#47544B] leading-relaxed">
-              Official application packages, internal control checklists, Farm Diary baselines, and NPOP guidelines issued by GOPCA.
+              {dlCfg.description || 'Official application packages, internal control checklists, Farm Diary baselines, and NPOP guidelines issued by GOPCA.'}
             </p>
           </div>
 

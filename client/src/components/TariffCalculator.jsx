@@ -3,7 +3,8 @@ import { useCMS } from '../context/CMSContext';
 import { Calculator, ArrowRight, Copy, Check, Info, FileSpreadsheet, Sparkles } from 'lucide-react';
 
 export const TariffCalculator = () => {
-  const { feeStructure } = useCMS();
+  const { feeStructure, siteConfig } = useCMS();
+  const tariffCfg = siteConfig?.sections?.tariff || {};
   const [selectedStream, setSelectedStream] = useState('crop-individual');
   const [areaHectares, setAreaHectares] = useState(3.5);
   const [farmerCount, setFarmerCount] = useState(85);
@@ -98,13 +99,13 @@ Accreditation: NPOP/NAB/0028 | Beej Pramanan Bhavan, Satellite, Ahmedabad.
         {/* Header */}
         <div className="max-w-3xl mb-12 sm:mb-16">
           <div className="text-xs uppercase tracking-[0.2em] text-[#8C6D37] font-semibold mb-2">
-            Statutory Transparency
+            {tariffCfg.eyebrow || 'Statutory Transparency'}
           </div>
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-[#17221A] leading-tight mb-4">
-            Interactive NPOP Tariff Calculator
+            {tariffCfg.title || 'Interactive NPOP Tariff Calculator'}
           </h2>
           <p className="text-sm sm:text-base text-[#47544B] leading-relaxed">
-            Standardized fee schedule approved by the Government of Gujarat Governing Board. Calculate exact inspection mandays, laboratory testing allocations, TA/DA, and applicable 18% GST with zero hidden costs.
+            {tariffCfg.description || 'Standardized fee schedule approved by the Government of Gujarat Governing Board. Calculate exact inspection mandays, laboratory testing allocations, TA/DA, and applicable 18% GST with zero hidden costs.'}
           </p>
         </div>
 

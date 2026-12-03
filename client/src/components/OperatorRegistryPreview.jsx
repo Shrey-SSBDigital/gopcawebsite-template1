@@ -6,7 +6,8 @@ import { usePagination, TablePagination } from './common/TablePagination';
 import { Search, Filter, ShieldCheck, MapPin, Eye, FileText } from 'lucide-react';
 
 export const OperatorRegistryPreview = ({ onSelectOperator }) => {
-  const { operators, icsList } = useCMS();
+  const { operators, icsList, siteConfig } = useCMS();
+  const regCfg = siteConfig?.sections?.registry || {};
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDistrict, setSelectedDistrict] = useState('All');
 
@@ -70,13 +71,13 @@ export const OperatorRegistryPreview = ({ onSelectOperator }) => {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl">
             <div className="text-xs uppercase tracking-[0.2em] text-[#8C6D37] font-semibold mb-2">
-              Public Transparency Register
+              {regCfg.eyebrow || 'Public Transparency Register'}
             </div>
             <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#17221A] leading-tight mb-2">
-              Gujarat Certified Operator Registry
+              {regCfg.title || 'Gujarat Certified Operator Registry'}
             </h2>
             <p className="text-xs sm:text-sm text-[#4A574E] leading-relaxed">
-              Official public record of accredited individual farmers, grower groups (ICS), and processors certified by GOPCA under NPOP criteria.
+              {regCfg.description || 'Official public record of accredited individual farmers, grower groups (ICS), and processors certified by GOPCA under NPOP criteria.'}
             </p>
           </div>
 

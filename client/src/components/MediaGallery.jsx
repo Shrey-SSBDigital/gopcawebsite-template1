@@ -14,7 +14,8 @@ import {
 } from 'lucide-react';
 
 export const MediaGallery = ({ mediaType = 'photos', onNavigate }) => {
-  const { albums = [], banners = [], videos = [] } = useCMS();
+  const { albums = [], banners = [], videos = [], siteConfig } = useCMS();
+  const pageCfg = siteConfig?.pages?.[mediaType === 'photos' ? 'photos' : 'videos'] || {};
   const [selectedAlbumId, setSelectedAlbumId] = useState('all');
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
 
@@ -97,12 +98,12 @@ export const MediaGallery = ({ mediaType = 'photos', onNavigate }) => {
         {/* Title */}
         <div className="max-w-3xl mb-8">
           <h1 className="font-serif text-3xl sm:text-5xl font-normal text-[#17221A] leading-tight mb-2">
-            {mediaType === 'photos' ? 'Field Inspection & Training Albums' : 'Educational Video Documentaries'}
+            {pageCfg.title || (mediaType === 'photos' ? 'Field Inspection & Training Albums' : 'Educational Video Documentaries')}
           </h1>
           <p className="text-base text-[#46544A] leading-relaxed">
-            {mediaType === 'photos'
+            {pageCfg.subtitle || (mediaType === 'photos'
               ? 'Official archival photographic documentation of APEDA training sessions, Anand Agricultural University orientations, and on-site grower group inspections in Gujarat.'
-              : 'Educational documentaries explaining the NPOP inspection methodology, internal control standards, and organic package of practices.'}
+              : 'Educational documentaries explaining the NPOP inspection methodology, internal control standards, and organic package of practices.')}
           </p>
         </div>
 

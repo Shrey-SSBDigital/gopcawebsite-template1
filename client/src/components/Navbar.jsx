@@ -17,7 +17,10 @@ import {
 } from 'lucide-react';
 
 export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
-  const { currentUser, isAdminMode, logoutAdmin } = useCMS();
+  const { currentUser, isAdminMode, logoutAdmin, siteConfig } = useCMS();
+  const branding = siteConfig?.branding || {};
+  const navCfg = siteConfig?.navigation || {};
+  const menus = (navCfg.menus || navMenuConfig).filter((m) => m.visible !== false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
   const dropdownRef = useRef(null);
@@ -73,31 +76,33 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
       )}
 
       {/* Top Gazette & Accreditation Announcement Bar */}
+      {navCfg.showTopBar !== false && (
       <div className="bg-[#FAF8F5] border-b border-[#EDE7DC] hidden md:block">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex items-center justify-between text-[11px] text-[#556358]">
           <div className="flex items-center gap-4">
             <span className="font-medium text-[#1B3826] flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-              APEDA Accreditation: <strong>NPOP/NAB/0028</strong>
+              {branding.accreditationLabel || 'APEDA Accreditation: NPOP/NAB/0028'}
             </span>
             <span className="text-[#C5BEAF]">·</span>
-            <span>TraceNet Integrated Inspection Body</span>
+            <span>{branding.topBarItem1 || 'TraceNet Integrated Inspection Body'}</span>
             <span className="text-[#C5BEAF]">·</span>
-            <span>Government of Gujarat</span>
+            <span>{branding.topBarItem2 || 'Government of Gujarat'}</span>
           </div>
           <div className="flex items-center gap-4 text-[11px]">
-            <a href="tel:07926740031" className="hover:text-[#1B3826] flex items-center gap-1">
+            <a href={`tel:${(branding.phone || '07926740031').replace(/[^0-9+]/g, '')}`} className="hover:text-[#1B3826] flex items-center gap-1">
               <Phone className="w-3 h-3 text-[#8C6D37]" />
-              079-26740031
+              {branding.phone || '079-26740031'}
             </a>
             <span className="text-[#C5BEAF]">·</span>
-            <a href="mailto:dirgopca@gmail.com" className="hover:text-[#1B3826] flex items-center gap-1">
+            <a href={`mailto:${branding.email || 'dirgopca@gmail.com'}`} className="hover:text-[#1B3826] flex items-center gap-1">
               <Mail className="w-3 h-3 text-[#8C6D37]" />
-              dirgopca@gmail.com
+              {branding.email || 'dirgopca@gmail.com'}
             </a>
           </div>
         </div>
       </div>
+      )}
 
       {/* Main Navigation Bar */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -107,26 +112,27 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
             onClick={() => handleNavClick('home')}
             className="flex items-center gap-2.5 sm:gap-3 cursor-pointer select-none group">
             <img
-              src="/images/gopca_logo.png"
-              alt="Gujarat Organic Products Certification Agency (GOPCA) Logo"
+              src={branding.logoUrl || '/images/gopca_logo.png'}
+              alt={`${branding.fullName || 'GOPCA'} Logo`}
               className="w-10 h-10 sm:w-12 sm:h-12 object-contain rounded-full shadow-xs group-hover:scale-105 transition-transform shrink-0 bg-white p-0.5 border border-[#DFD8CC]"
             />
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#17221A] leading-none">
-                  GOPCA
+                  {branding.shortName || 'GOPCA'}
                 </span>
               </div>
               <div className="text-[10px] sm:text-xs text-[#526055] font-semibold leading-tight mt-0.5 line-clamp-1 sm:line-clamp-none">
-                Gujarat Organic Products Certification Agency
+                {branding.fullName || 'Gujarat Organic Products Certification Agency'}
               </div>
             </div>
           </div>
 
           {/* Desktop Navigation Menus */}
           <nav className="hidden lg:flex items-center space-x-1 xl:space-x-2">
-            {navMenuConfig.map((menu) => {
-              const isDirect = menu.isDirect || !menu.items || menu.items.length === 0;
+            {menus.map((menu) => {
+              const visibleItems = (menu.items || []).filter((item) => item.visible !== false);
+              const isDirect = menu.isDirect || visibleItems.length === 0;
               if (isDirect) {
                 return (
                   <button
@@ -169,7 +175,7 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
                     <div className="px-3 py-1.5 text-[10px] uppercase tracking-wider text-[#8C6D37] font-semibold border-b border-[#EDE7DC] mb-1">
                       {menu.label} Directory
                     </div>
-                    {menu.items.map((item) => (
+                    {visibleItems.map((item) => (
                       <button
                         key={item.id}
                         type="button"
@@ -223,9 +229,11 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
       {/* Mobile Accordion Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-[#E6E1D6] bg-[#FAF8F5] px-4 pt-3 pb-6 shadow-xl max-h-[75vh] overflow-y-auto">
-          {navMenuConfig.map((menu) => (
+          {menus.map((menu) => {
+            const visibleItems = (menu.items || []).filter((item) => item.visible !== false);
+            return (
             <div key={menu.id} className="py-2.5 border-b border-[#EBE4D8] last:border-b-0">
-              {menu.isDirect || !menu.items || menu.items.length === 0 ? (
+              {menu.isDirect || visibleItems.length === 0 ? (
                 <button
                   onClick={() => handleNavClick(menu.id)}
                   className={`w-full text-left py-2 px-3 text-xs rounded-md transition-colors flex items-center justify-between ${
@@ -243,7 +251,7 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
                     {menu.label}
                   </div>
                   <div className="space-y-0.5 mt-1">
-                    {menu.items.map((item) => (
+                    {visibleItems.map((item) => (
                       <button
                         key={item.id}
                         onClick={() => handleNavClick(item.id)}
@@ -261,7 +269,8 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
                 </>
               )}
             </div>
-          ))}
+            );
+          })}
 
           <div className="pt-4 space-y-2">
             <button

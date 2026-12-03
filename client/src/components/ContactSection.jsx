@@ -3,7 +3,8 @@ import { useCMS } from '../context/CMSContext';
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle2, ShieldCheck, ExternalLink, Map } from 'lucide-react';
 
 export const ContactSection = () => {
-  const { addInquiry } = useCMS();
+  const { addInquiry, siteConfig } = useCMS();
+  const contactCfg = siteConfig?.sections?.contact || {};
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -33,13 +34,13 @@ export const ContactSection = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mb-12 sm:mb-16">
           <div className="text-xs uppercase tracking-[0.2em] text-[#8C6D37] font-semibold mb-2">
-            Citizen Contact & Grievance Redressal
+            {contactCfg.eyebrow || 'Citizen Contact & Grievance Redressal'}
           </div>
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-[#17221A] leading-tight mb-4">
-            Directorate Contact & Inquiries
+            {contactCfg.title || 'Directorate Contact & Inquiries'}
           </h2>
           <p className="text-sm sm:text-base text-[#47544B] leading-relaxed">
-            Reach out to our certification officers, technical evaluators, or public grievance redressal cell for guidance on certification dossiers, soil testing, or inspection schedules.
+            {contactCfg.description || 'Reach out to our certification officers, technical evaluators, or public grievance redressal cell for guidance on certification dossiers, soil testing, or inspection schedules.'}
           </p>
         </div>
 
@@ -48,26 +49,26 @@ export const ContactSection = () => {
           <div className="lg:col-span-5 bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-8 space-y-6 shadow-sm">
             <div>
               <div className="text-[10px] uppercase font-mono tracking-wider text-[#8C6D37] font-semibold mb-1">
-                State Headquarters
+                {contactCfg.officeTag || 'State Headquarters'}
               </div>
               <h3 className="font-serif text-2xl font-bold text-[#18231C]">
-                Beej Pramanan Bhavan
+                {contactCfg.officeName || 'Beej Pramanan Bhavan'}
               </h3>
               <p className="text-xs text-[#5C6B61] mt-1 leading-relaxed">
-                Opp. Gokul Row Houses, Shyamal Cross Road, Near Food Corporation of India (FCI), Satellite, Ahmedabad – 380015, Gujarat, India.
+                {contactCfg.officeAddress || 'Opp. Gokul Row Houses, Shyamal Cross Road, Near Food Corporation of India (FCI), Satellite, Ahmedabad – 380015, Gujarat, India.'}
               </p>
             </div>
             {/* Google Maps Link Card */}
             <div className="p-4 bg-[#FAF8F5] rounded-2xl border border-[#DFD8CC] text-xs text-[#526055]">
               <a
-                href="https://goo.gl/maps/M1dVXCXfawpHXLAa7"
+                href={contactCfg.mapUrl || 'https://goo.gl/maps/M1dVXCXfawpHXLAa7'}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-[#1B3826] hover:text-[#132A1C] hover:underline flex items-center justify-between gap-2"
               >
                 <span className="flex items-center gap-2 min-w-0">
                   <Map className="w-4 h-4 text-[#8C6D37] shrink-0" />
-                  <span>Open GOPCA Office in Google Maps</span>
+                  <span>{contactCfg.mapLinkText || 'Open GOPCA Office in Google Maps'}</span>
                 </span>
                 <ExternalLink className="w-3.5 h-3.5 text-[#8C6D37] shrink-0" />
               </a>
@@ -79,9 +80,9 @@ export const ContactSection = () => {
                   <Phone className="w-4 h-4 text-[#1B3826]" />
                 </div>
                 <div>
-                  <div className="text-[11px] text-[#78887D] font-medium">Statutory Telephone / Fax</div>
-                  <a href="tel:07926740031" className="font-semibold text-[#18231C] text-sm hover:underline">
-                    079-26740031
+                  <div className="text-[11px] text-[#78887D] font-medium">{contactCfg.phoneLabel || 'Statutory Telephone / Fax'}</div>
+                  <a href={`tel:${(contactCfg.phone || '07926740031').replace(/[^0-9+]/g, '')}`} className="font-semibold text-[#18231C] text-sm hover:underline">
+                    {contactCfg.phone || '079-26740031'}
                   </a>
                 </div>
               </div>
@@ -91,9 +92,9 @@ export const ContactSection = () => {
                   <Mail className="w-4 h-4 text-[#1B3826]" />
                 </div>
                 <div>
-                  <div className="text-[11px] text-[#78887D] font-medium">Official Directorate Email</div>
-                  <a href="mailto:dirgopca@gmail.com" className="font-semibold text-[#18231C] text-sm hover:underline">
-                    dirgopca@gmail.com
+                  <div className="text-[11px] text-[#78887D] font-medium">{contactCfg.emailLabel || 'Official Directorate Email'}</div>
+                  <a href={`mailto:${contactCfg.email || 'dirgopca@gmail.com'}`} className="font-semibold text-[#18231C] text-sm hover:underline">
+                    {contactCfg.email || 'dirgopca@gmail.com'}
                   </a>
                 </div>
               </div>

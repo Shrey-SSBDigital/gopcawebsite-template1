@@ -17,9 +17,11 @@ const albumRoutes = require('./albumRoutes');
 const inspectionPlanRoutes = require('./inspectionPlanRoutes');
 const faqRoutes = require('./faqRoutes');
 const createStatusOperatorRoutes = require('./statusOperatorRoutes');
+const siteConfigRoutes = require('./siteConfigRoutes');
 
 router.use('/', systemRoutes);
 router.use('/auth', authRoutes);
+router.use('/site-config', siteConfigRoutes);
 router.use('/operators', operatorRoutes);
 router.use('/ics', icsRoutes);
 router.use('/inputs', approvedInputRoutes);

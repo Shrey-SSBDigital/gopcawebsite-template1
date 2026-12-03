@@ -4,7 +4,8 @@ import { ContactSection } from './ContactSection';
 import { QrCode, HelpCircle, FileText, CheckCircle2, ChevronDown, ChevronUp, Download, ShieldCheck, Building2 } from 'lucide-react';
 
 export const InfoSubViews = ({ pageType, onNavigate, onOpenApply }) => {
-  const { faqs } = useCMS();
+  const { faqs, siteConfig } = useCMS();
+  const pageCfg = siteConfig?.pages?.[pageType] || {};
   const [openFaq, setOpenFaq] = useState('faq-01');
 
   if (pageType === 'inquiry') {
@@ -30,10 +31,10 @@ export const InfoSubViews = ({ pageType, onNavigate, onOpenApply }) => {
           <div className="space-y-8">
             <div className="max-w-3xl">
               <h1 className="font-serif text-3xl sm:text-5xl font-normal text-[#17221A] leading-tight mb-2">
-                Fee Payment Mode & Official QR Code
+                {pageCfg.title || 'Fee Payment Mode & Official QR Code'}
               </h1>
               <p className="text-base text-[#46544A] leading-relaxed">
-                Direct statutory fee deposit details for certification, dossier scrutiny, and inspection charges payable in favour of GOPCA.
+                {pageCfg.subtitle || 'Direct statutory fee deposit details for certification, dossier scrutiny, and inspection charges payable in favour of GOPCA.'}
               </p>
             </div>
 
@@ -41,39 +42,39 @@ export const InfoSubViews = ({ pageType, onNavigate, onOpenApply }) => {
               {/* Bank Accounts */}
               <div className="lg:col-span-7 bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-8 space-y-6 shadow-sm">
                 <h2 className="font-serif text-2xl font-bold text-[#18231C]">
-                  Official Banking Coordinates
+                  {pageCfg.bankHeading || 'Official Banking Coordinates'}
                 </h2>
 
                 <div className="p-5 bg-[#FAF8F5] rounded-2xl border border-[#DFD8CC] space-y-2 text-xs">
                   <div className="flex items-center gap-2 text-[#1B3826] font-semibold text-sm">
                     <Building2 className="w-4 h-4 text-[#8C6D37]" />
-                    <span>State Bank of India (SBI)</span>
+                    <span>{pageCfg.bankName || 'State Bank of India (SBI)'}</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 pt-2">
                     <div>
                       <span className="text-[#78887D] block">Account Name:</span>
-                      <strong className="text-[#18231C]">Gujarat Organic Products Certification Agency</strong>
+                      <strong className="text-[#18231C]">{pageCfg.accountName || 'Gujarat Organic Products Certification Agency'}</strong>
                     </div>
                     <div>
                       <span className="text-[#78887D] block">Account Number:</span>
-                      <strong className="font-mono text-[#18231C]">30987654321</strong>
+                      <strong className="font-mono text-[#18231C]">{pageCfg.accountNumber || '30987654321'}</strong>
                     </div>
                     <div>
                       <span className="text-[#78887D] block">IFSC Code:</span>
-                      <strong className="font-mono text-[#18231C]">SBIN0003055</strong>
+                      <strong className="font-mono text-[#18231C]">{pageCfg.ifscCode || 'SBIN0003055'}</strong>
                     </div>
                     <div>
                       <span className="text-[#78887D] block">Branch:</span>
-                      <span className="text-[#18231C]">Satellite Branch, Ahmedabad</span>
+                      <span className="text-[#18231C]">{pageCfg.branch || 'Satellite Branch, Ahmedabad'}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="space-y-2 text-xs text-[#526055] leading-relaxed">
                   <h4 className="font-semibold text-[#18231C] text-sm">Mandatory Payment Instructions:</h4>
-                  <p>1. Payments can be submitted via RTGS / NEFT / IMPS / UPI or Demand Draft.</p>
-                  <p>2. Demand Drafts must be drawn in favour of <strong>"M/s. GOPCA"</strong> payable at Ahmedabad.</p>
-                  <p>3. After remitting payment, email the UTR transaction slip with your Farm / Application tracking number to <strong>dirgopca@gmail.com</strong>.</p>
+                  {(pageCfg.instructions || []).map((inst, idx) => (
+                    <p key={idx}>{inst}</p>
+                  ))}
                 </div>
               </div>
 
@@ -83,17 +84,17 @@ export const InfoSubViews = ({ pageType, onNavigate, onOpenApply }) => {
                   <QrCode className="w-6 h-6 text-[#1B3826]" />
                 </div>
                 <h3 className="font-serif text-xl font-bold text-[#18231C]">
-                  UPI Instant Fee Payment
+                  {pageCfg.qrTitle || 'UPI Instant Fee Payment'}
                 </h3>
                 <p className="text-xs text-[#6A786F]">
-                  Scan using BHIM, Google Pay, PhonePe, or any authorized UPI mobile application.
+                  {pageCfg.qrSubtitle || 'Scan using BHIM, Google Pay, PhonePe, or any authorized UPI mobile application.'}
                 </p>
 
                 {/* Styled QR Visual */}
                 <div className="p-4 bg-[#FAF8F5] rounded-2xl border border-[#DFD8CC] inline-block shadow-inner">
                   <div className="w-56 h-56 bg-white border border-[#DCD5C5] rounded-xl flex items-center justify-center p-2 relative overflow-hidden">
                     <img
-                      src="/images/gopca_payment_qr.png"
+                      src={pageCfg.qrImageUrl || '/images/gopca_payment_qr.png'}
                       alt="GOPCA Official Bharat QR Code for Fees Payment"
                       className="w-full h-full object-contain"
                     />
@@ -101,7 +102,7 @@ export const InfoSubViews = ({ pageType, onNavigate, onOpenApply }) => {
                 </div>
 
                 <div className="text-xs font-mono font-semibold text-[#1B3826]">
-                  GOPCA Bharat QR / UPI Code
+                  {pageCfg.qrLabel || 'GOPCA Bharat QR / UPI Code'}
                 </div>
               </div>
             </div>
@@ -387,65 +388,33 @@ export const InfoSubViews = ({ pageType, onNavigate, onOpenApply }) => {
           <div className="space-y-8">
             <div className="max-w-3xl">
               <h1 className="font-serif text-3xl sm:text-5xl font-normal text-[#17221A] leading-tight mb-2">
-                Right to Information (RTI) Disclosures
+                {pageCfg.title || 'Right to Information (RTI) Disclosures'}
               </h1>
               <p className="text-base text-[#46544A] leading-relaxed">
-                Statutory disclosures under Section 4(1)(b) of the Right to Information Act, 2005.
+                {pageCfg.subtitle || 'Statutory disclosures under Section 4(1)(b) of the Right to Information Act, 2005.'}
               </p>
             </div>
 
             <div className="bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-10 shadow-sm space-y-6 text-xs text-[#38463D]">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="p-5 bg-[#FAF8F5] rounded-2xl border border-[#DFD8CC] space-y-2">
-                  <span className="text-[10px] uppercase font-mono tracking-wider text-[#8C6D37] font-semibold">
-                    Appellate Authority
-                  </span>
-                  <div className="font-serif text-xl font-bold text-[#18231C]">
-                    Shri Anil Patel
+                {(pageCfg.officers || []).map((officer, idx) => (
+                  <div key={idx} className="p-5 bg-[#FAF8F5] rounded-2xl border border-[#DFD8CC] space-y-2">
+                    <span className="text-[10px] uppercase font-mono tracking-wider text-[#8C6D37] font-semibold">
+                      {officer.role}
+                    </span>
+                    <div className="font-serif text-xl font-bold text-[#18231C]">
+                      {officer.name}
+                    </div>
+                    <div className="text-xs text-[#526055]">
+                      {officer.designation}
+                    </div>
+                    <div className="pt-2 text-xs text-[#445248] space-y-1">
+                      <div>{officer.contact}</div>
+                      <div>{officer.email}</div>
+                      <div className="text-[11px] text-[#718075]">{officer.office}</div>
+                    </div>
                   </div>
-                  <div className="text-xs text-[#526055]">
-                    DIRECTOR, GOPCA
-                  </div>
-                  <div className="pt-2 text-xs text-[#445248] space-y-1">
-                    <div>Contact: (079) 26740031 / 9898420421</div>
-                    <div>Email: dirgopca@gmail.com</div>
-                    <div className="text-[11px] text-[#718075]">Beej Pramanan Bhavan, Satellite, Ahmedabad</div>
-                  </div>
-                </div>
-
-                <div className="p-5 bg-[#FAF8F5] rounded-2xl border border-[#DFD8CC] space-y-2">
-                  <span className="text-[10px] uppercase font-mono tracking-wider text-[#8C6D37] font-semibold">
-                    Public Information Officer (PIO)
-                  </span>
-                  <div className="font-serif text-xl font-bold text-[#18231C]">
-                    Shri R. D. Prajapati
-                  </div>
-                  <div className="text-xs text-[#526055]">
-                    Quality Manager, GOPCA
-                  </div>
-                  <div className="pt-2 text-xs text-[#445248] space-y-1">
-                    <div>Contact: (079) 26740031 / 9909228399</div>
-                    <div>Email: gopca.quality@gmail.com</div>
-                    <div className="text-[11px] text-[#718075]">Quality Wing, GOPCA Directorate</div>
-                  </div>
-                </div>
-
-                <div className="p-5 bg-[#FAF8F5] rounded-2xl border border-[#DFD8CC] space-y-2">
-                  <span className="text-[10px] uppercase font-mono tracking-wider text-[#8C6D37] font-semibold">
-                    Assistant PIO (APIO)
-                  </span>
-                  <div className="font-serif text-xl font-bold text-[#18231C]">
-                    Ms. P. K. Bhabhor
-                  </div>
-                  <div className="text-xs text-[#526055]">
-                    Evaluator / Inspector, GOPCA
-                  </div>
-                  <div className="pt-2 text-xs text-[#445248] space-y-1">
-                    <div>Contact: (079) 26740031 / 9574744954</div>
-                    <div>Email: gopca.sauthcentral@gmail.com</div>
-                    <div className="text-[11px] text-[#718075]">Evaluation Cell, GOPCA Directorate</div>
-                  </div>
-                </div>
+                ))}
               </div>
               
             </div>
@@ -457,10 +426,10 @@ export const InfoSubViews = ({ pageType, onNavigate, onOpenApply }) => {
           <div className="space-y-8">
             <div className="max-w-3xl">
               <h1 className="font-serif text-3xl sm:text-5xl font-normal text-[#17221A] leading-tight mb-2">
-                Frequently Asked Questions
+                {pageCfg.title || 'Frequently Asked Questions'}
               </h1>
               <p className="text-base text-[#46544A] leading-relaxed">
-                Official statutory guidance on organic certification procedures, validity, inspection timelines, conversion norms, and fee payments.
+                {pageCfg.subtitle || 'Official statutory guidance on organic certification procedures, validity, inspection timelines, conversion norms, and fee payments.'}
               </p>
             </div>
 

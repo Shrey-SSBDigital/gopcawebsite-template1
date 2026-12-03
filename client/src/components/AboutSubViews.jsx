@@ -16,7 +16,8 @@ import {
 } from 'lucide-react';
 
 export const AboutSubViews = ({ view, onNavigate }) => {
-  const { staff, governingBoard } = useCMS();
+  const { staff, governingBoard, siteConfig } = useCMS();
+  const pageCfg = siteConfig?.pages?.[view] || {};
   const boardPagination = usePagination(governingBoard, 10, view);
   const staffPagination = usePagination(staff, 10, view);
 
@@ -40,43 +41,43 @@ export const AboutSubViews = ({ view, onNavigate }) => {
           <div className="space-y-10">
             <div className="max-w-3xl">
               <h1 className="font-serif text-3xl sm:text-5xl font-normal text-[#17221A] leading-tight mb-4">
-                About GOPCA
+                {pageCfg.title || 'About GOPCA'}
               </h1>
               <p className="text-base text-[#46544A] leading-relaxed">
-                Gujarat Organic Products Certification Agency (GOPCA) — Autonomous State Government Certification Body under the Department of Agriculture, Farmers Welfare & Co-operation, Government of Gujarat.
+                {pageCfg.subtitle || 'Gujarat Organic Products Certification Agency (GOPCA) — Autonomous State Government Certification Body under the Department of Agriculture, Farmers Welfare & Co-operation, Government of Gujarat.'}
               </p>
             </div>
 
             <div className="bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-10 shadow-sm space-y-6">
               <h2 className="font-serif text-2xl font-bold text-[#18231C]">
-                Establishment & Statutory Scope
+                {pageCfg.sectionTitle || 'Establishment & Statutory Scope'}
               </h2>
               <p className="text-sm text-[#4E5C52] leading-relaxed">
-                GOPCA is Gujarat state run an organic certification body, applied to accreditation as per National Programme for Organic Production (NPOP), Govt. of India and as per EN 45011/ISO 65, to carry out inspections and issue certificates for organic production systems. GOPCA offers certification for the domestic market. The inspection and certification is based on the National Standards for Organic Production.
+                {pageCfg.bodyParagraph}
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
                 <div className="p-6 bg-[#FAF8F5] rounded-2xl border border-[#DFD8CC] space-y-2">
                   <span className="text-xs uppercase font-mono tracking-widest text-[#8C6D37] font-bold block">
-                    Statutory Direction
+                    {pageCfg.visionEyebrow || 'Statutory Direction'}
                   </span>
                   <h3 className="font-serif text-2xl font-bold text-[#1B3826]">
-                    Our Vision
+                    {pageCfg.visionTitle || 'Our Vision'}
                   </h3>
                   <p className="text-sm text-[#526055] leading-relaxed">
-                    To be the Agency that best understands and satisfies the organic inspection & certification service and fulfills needs of organic operators - nationally.
+                    {pageCfg.visionText}
                   </p>
                 </div>
 
                 <div className="p-6 bg-[#FAF8F5] rounded-2xl border border-[#DFD8CC] space-y-2">
                   <span className="text-xs uppercase font-mono tracking-widest text-[#8C6D37] font-bold block">
-                    Commitment to Farmers
+                    {pageCfg.missionEyebrow || 'Commitment to Farmers'}
                   </span>
                   <h3 className="font-serif text-2xl font-bold text-[#1B3826]">
-                    Our Mission
+                    {pageCfg.missionTitle || 'Our Mission'}
                   </h3>
                   <p className="text-sm text-[#526055] leading-relaxed">
-                    It is the Mission GOPCA to provide farmers and operators with the organic certification related services that are fulfilled at the right price. Our friendly, knowledgeable and professional staff will render best of services to our farmers & operators which will be a true value addition to their products.
+                    {pageCfg.missionText}
                   </p>
                 </div>
               </div>
@@ -329,61 +330,28 @@ export const AboutSubViews = ({ view, onNavigate }) => {
           <div className="space-y-10">
             <div className="max-w-3xl">
               <h1 className="font-serif text-3xl sm:text-5xl font-normal text-[#17221A] leading-tight mb-4">
-                Statutory Certification Services
+                {pageCfg.title || 'Statutory Certification Services'}
               </h1>
               <p className="text-base text-[#46544A] leading-relaxed">
-                Comprehensive auditing, verification, and accreditation services offered across the organic agricultural supply chain in Gujarat.
+                {pageCfg.subtitle || 'Comprehensive auditing, verification, and accreditation services offered across the organic agricultural supply chain in Gujarat.'}
               </p>
             </div>
 
             <div className="bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-10 shadow-sm space-y-6">
               <div className="border-b border-[#EDE7DC] pb-4">
                 <span className="text-xs uppercase font-mono tracking-widest text-[#8C6D37] font-bold block mb-1">
-                  Active Operational Scope
+                  {pageCfg.sectionEyebrow || 'Active Operational Scope'}
                 </span>
                 <h2 className="font-serif text-2xl font-bold text-[#18231C]">
-                  Inspection & Certification
+                  {pageCfg.sectionTitle || 'Inspection & Certification'}
                 </h2>
                 <p className="text-sm text-[#4E5C52] mt-2">
-                  At present the following certification activity is undertaken:
+                  {pageCfg.sectionIntro || 'At present the following certification activity is undertaken:'}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-                {[
-                  {
-                    title: '1. Organic Agricultural Production',
-                    items: [
-                      'Crop production (Individual and Grower Group Certification / ICS)',
-                      'Wild Harvest collection and forest produce validation'
-                    ],
-                    desc: 'Comprehensive field audits, soil quality sampling, and crop tissue gas-chromatography testing for farms growing cotton, groundnut, kesar mango, cumin, wheat, and pulses.'
-                  },
-                  {
-                    title: '2. Organic Grower Groups (ICS)',
-                    items: [
-                      'Group certification for small & marginal farmers',
-                      'Internal Control System (ICS) manual audits & square-root sampling'
-                    ],
-                    desc: 'Cost-effective certification for organized farmer mandalis and cooperatives under a shared internal quality management system.'
-                  },
-                  {
-                    title: '3. Commercial Bio-Input Approvals',
-                    items: [
-                      'Validation against NPOP Appendix 1 & 2',
-                      'Verification of bio-fertilizers, bio-pesticides, and botanicals'
-                    ],
-                    desc: 'Rigorous laboratory analysis and formulation evaluation for commercial organic inputs marketed across Gujarat.'
-                  },
-                  {
-                    title: '4. TraceNet Scope Certificate Issuance',
-                    items: [
-                      'Direct synchronization with APEDA TraceNet portal',
-                      'Tamper-proof digital scope certificate with verifiable QR code'
-                    ],
-                    desc: 'Authoritative national scope documentation recognized for domestic and institutional certified organic trade.'
-                  }
-                ].map((s, idx) => (
+                {(pageCfg.cards || []).map((s, idx) => (
                   <div key={idx} className="bg-[#FAF8F5] rounded-2xl border border-[#D5CEBF] p-6 space-y-3">
                     <h3 className="font-serif text-xl font-bold text-[#18231C]">{s.title}</h3>
                     <ul className="space-y-1 text-xs text-[#2A372E]">
@@ -409,10 +377,10 @@ export const AboutSubViews = ({ view, onNavigate }) => {
           <div className="space-y-10">
             <div className="max-w-3xl">
               <h1 className="font-serif text-3xl sm:text-5xl font-normal text-[#17221A] leading-tight mb-4">
-                Quality & Impartiality Policy
+                {pageCfg.title || 'Quality & Impartiality Policy'}
               </h1>
               <p className="text-base text-[#46544A] leading-relaxed">
-                Statutory commitment to independent, objective, and conflict-free organic certification operations.
+                {pageCfg.subtitle || 'Statutory commitment to independent, objective, and conflict-free organic certification operations.'}
               </p>
             </div>
 
@@ -420,27 +388,22 @@ export const AboutSubViews = ({ view, onNavigate }) => {
               {/* Authentic Quality Policy Quote */}
               <div className="p-6 rounded-2xl bg-[#FAF8F5] border-l-4 border-[#1B3826] border-y border-r border-[#DFD8CC] space-y-2">
                 <span className="text-xs uppercase font-mono tracking-widest text-[#8C6D37] font-bold block">
-                  Official Quality Policy Declaration
+                  {pageCfg.quoteLabel || 'Official Quality Policy Declaration'}
                 </span>
                 <p className="font-serif text-xl sm:text-2xl text-[#18231C] italic leading-relaxed">
-                  "We are committed to being aggressive in our attitude towards quality and customer service, primarily since we want to be ranked as the 'best' in our business. Quality is not just another goal, it is our basic strategy for survival and future growth."
+                  {pageCfg.quoteText}
                 </p>
               </div>
 
               <h2 className="font-serif text-2xl font-bold text-[#18231C] pt-2">
-                ISO/IEC 17065 & NPOP Impartiality Charter
+                {pageCfg.heading || 'ISO/IEC 17065 & NPOP Impartiality Charter'}
               </h2>
               <p className="text-sm text-[#4E5C52] leading-relaxed">
-                GOPCA understands the vital importance of impartiality in executing third-party organic certification activities. Our structure enforces strict operational mechanisms to manage conflict of interest and safeguard complete objectivity.
+                {pageCfg.intro}
               </p>
 
               <div className="space-y-4 pt-2">
-                {[
-                  'Zero Commercial Conflict: GOPCA does not provide consultancy, commercial farming, or input distribution services to operators.',
-                  'Separation of Evaluation & Decision: Organic inspectors conducting field visits cannot serve on the Certification Committee deciding the certification grant.',
-                  'Annual Neutrality Declarations: All staff, evaluators, and board members execute mandatory annual neutrality and financial disclosure undertakings.',
-                  'Independent Impartiality Oversight: An independent governance structure including farmer representatives, consumer advocates, and agricultural scientists oversees agency neutrality.'
-                ].map((item, idx) => (
+                {(pageCfg.principles || []).map((item, idx) => (
                   <div key={idx} className="flex items-start gap-3 text-xs text-[#2A372E] leading-relaxed">
                     <CheckCircle2 className="w-4 h-4 text-[#1B3826] shrink-0 mt-0.5" />
                     <span>{item}</span>
@@ -456,10 +419,10 @@ export const AboutSubViews = ({ view, onNavigate }) => {
           <div className="space-y-10">
             <div className="max-w-3xl">
               <h1 className="font-serif text-3xl sm:text-5xl font-normal text-[#17221A] leading-tight mb-4">
-                APEDA Accreditation
+                {pageCfg.title || 'APEDA Accreditation'}
               </h1>
               <p className="text-base text-[#46544A] leading-relaxed">
-                Official accreditation granted by the National Accreditation Body (NAB) under APEDA, Government of India.
+                {pageCfg.subtitle || 'Official accreditation granted by the National Accreditation Body (NAB) under APEDA, Government of India.'}
               </p>
             </div>
 
@@ -470,28 +433,28 @@ export const AboutSubViews = ({ view, onNavigate }) => {
                     Accreditation Number
                   </div>
                   <div className="font-serif text-2xl sm:text-3xl font-bold text-[#18231C]">
-                    NPOP / NAB / 0028
+                    {pageCfg.accreditationNumber || 'NPOP / NAB / 0028'}
                   </div>
                 </div>
                 <div className="text-right">
                   <span className="px-3 py-1 rounded bg-[#EAF2ED] text-[#1B3826] font-semibold text-xs border border-[#CCE0D3]">
-                    Accreditation valid up to 19/06/2026
+                    {pageCfg.validUntil || 'Accreditation valid up to 19/06/2026'}
                   </span>
                 </div>
               </div>
 
               <p className="text-sm text-[#4E5C52] leading-relaxed">
-                Under Section 3 of the National Programme for Organic Production (NPOP), the National Accreditation Body (NAB) under the Agricultural and Processed Food Products Export Development Authority (APEDA), Ministry of Commerce and Industry, Government of India, has granted accreditation to Gujarat Organic Products Certification Agency (GOPCA) as an authorized Certification Body.
+                {pageCfg.description}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-2">
                 <div className="p-4 bg-[#FAF8F5] rounded-xl border border-[#DFD8CC]">
-                  <span className="text-[#78887D] block mb-1">Accredited Scopes:</span>
-                  <strong className="text-[#18231C]">Crops, Grower Groups (ICS), Processing & Input Approvals</strong>
+                  <span className="text-[#78887D] block mb-1">{pageCfg.scopesLabel || 'Accredited Scopes:'}</span>
+                  <strong className="text-[#18231C]">{pageCfg.scopesValue || 'Crops, Grower Groups (ICS), Processing & Input Approvals'}</strong>
                 </div>
                 <div className="p-4 bg-[#FAF8F5] rounded-xl border border-[#DFD8CC]">
-                  <span className="text-[#78887D] block mb-1">National Registry:</span>
-                  <strong className="text-[#18231C]">APEDA TraceNet System Integrated</strong>
+                  <span className="text-[#78887D] block mb-1">{pageCfg.registryLabel || 'National Registry:'}</span>
+                  <strong className="text-[#18231C]">{pageCfg.registryValue || 'APEDA TraceNet System Integrated'}</strong>
                 </div>
               </div>
             </div>

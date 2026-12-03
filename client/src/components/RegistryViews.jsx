@@ -14,8 +14,10 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
     inspectionPlans = [],
     discontinuedOps,
     terminatedOps,
-    suspendedOps
+    suspendedOps,
+    siteConfig
   } = useCMS();
+  const pageCfg = siteConfig?.pages?.[registerType] || {};
 
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDistrict, setSelectedDistrict] = useState('All');
@@ -134,10 +136,10 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
           <div>
             <h1 className="font-serif text-3xl sm:text-4xl font-normal text-[#17221A] leading-tight mb-2">
-              {getTitle()}
+              {pageCfg.title || getTitle()}
             </h1>
             <p className="text-xs sm:text-sm text-[#4A574E]">
-              Public record maintained by the Gujarat Organic Products Certification Agency under NPOP accreditation NPOP/NAB/0028.
+              {pageCfg.subtitle || 'Public record maintained by the Gujarat Organic Products Certification Agency under NPOP accreditation NPOP/NAB/0028.'}
             </p>
           </div>
 

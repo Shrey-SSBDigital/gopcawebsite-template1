@@ -21,6 +21,7 @@ import {
   Ban,
   PauseCircle,
   History,
+  Palette,
   Menu,
   X
 } from 'lucide-react';
@@ -39,6 +40,7 @@ import { DownloadsTab } from './cms/DownloadsTab';
 import { InquiriesTab } from './cms/InquiriesTab';
 import { UsersTab } from './cms/UsersTab';
 import { AuditLogsTab } from './cms/AuditLogsTab';
+import { SiteCustomizerTab } from './cms/SiteCustomizerTab';
 import { SettingsTab } from './cms/SettingsTab';
 
 const normalizeTabId = (tabId) => {
@@ -69,8 +71,7 @@ export const CMSWorkspace = ({
     albums,
     inspectionPlans,
     faqs,
-    inquiries,
-    notification
+    inquiries
   } = useCMS();
 
   const [localTab, setLocalTab] = useState('overview');
@@ -109,6 +110,7 @@ export const CMSWorkspace = ({
     {
       group: 'Website & Media',
       items: [
+        { id: 'customizer', label: 'Site Customizer', icon: Palette },
         { id: 'banners', label: 'Home Banners', count: banners.length, icon: ImageIcon },
         { id: 'albums', label: 'Photo Albums', count: albums.length, icon: FolderOpen },
         { id: 'downloads', label: 'Downloads', count: downloads.length, icon: Download },
@@ -150,14 +152,6 @@ export const CMSWorkspace = ({
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] text-[#1F2621] flex flex-col font-sans">
-      {/* Toast Notification */}
-      {notification && (
-        <div className="fixed top-4 right-4 z-50 bg-[#1B3826] text-white px-4 py-2.5 rounded-xl shadow-xl border border-[#2D563B] text-xs flex items-center gap-2 animate-in fade-in slide-in-from-top-2">
-          <CheckCircle2 className="w-4 h-4 text-[#D4A373] shrink-0" />
-          <span>{notification}</span>
-        </div>
-      )}
-
       {/* Top Workspace Header */}
       <header className="bg-[#142B1D] text-white border-b border-[#22442D] sticky top-0 z-40">
         <div className="w-full px-3 sm:px-4 py-3 flex items-center justify-between gap-2">
@@ -346,6 +340,7 @@ export const CMSWorkspace = ({
           {activeTab === 'inquiries' && <InquiriesTab />}
           {isAdmin && activeTab === 'users' && <UsersTab />}
           {isAdmin && activeTab === 'audit-logs' && <AuditLogsTab />}
+          {activeTab === 'customizer' && <SiteCustomizerTab />}
           {activeTab === 'settings' && <SettingsTab />}
         </main>
       </div>

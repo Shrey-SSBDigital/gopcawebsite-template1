@@ -1,4 +1,5 @@
 import React from 'react';
+import { useCMS } from '../context/CMSContext';
 import { BookOpen, CheckCircle2, ShieldCheck, ArrowRight, Download, ExternalLink } from 'lucide-react';
 
 const internalStandardSections = [
@@ -138,6 +139,9 @@ const internalStandardSections = [
 ];
 
 export const StandardsView = ({ standardType, onNavigate }) => {
+  const { siteConfig } = useCMS();
+  const pageKey = standardType === 'internal' ? 'internal-standard' : standardType === 'npop' ? 'npop-standard' : 'other-standards';
+  const pageCfg = siteConfig?.pages?.[pageKey] || {};
   return (
     <div className="py-12 sm:py-16 bg-[#FAF8F5]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -161,10 +165,10 @@ export const StandardsView = ({ standardType, onNavigate }) => {
           <div className="space-y-8">
             <div className="max-w-3xl">
               <h1 className="font-serif text-3xl sm:text-5xl font-normal text-[#17221A] leading-tight mb-2">
-                GOPCA Internal Standards
+                {pageCfg.title || 'GOPCA Internal Standards'}
               </h1>
               <p className="text-base text-[#46544A] leading-relaxed">
-                Field management, soil biology, buffer zone specifications, and allowed inputs published by GOPCA for Gujarat agro-climatic zones.
+                {pageCfg.subtitle || 'Field management, soil biology, buffer zone specifications, and allowed inputs published by GOPCA for Gujarat agro-climatic zones.'}
               </p>
             </div>
 
@@ -179,7 +183,7 @@ export const StandardsView = ({ standardType, onNavigate }) => {
               </div>
 
               <div className="space-y-6">
-                {internalStandardSections.map((section, sIdx) => (
+                {(pageCfg.sections || internalStandardSections).map((section, sIdx) => (
                   <div
                     key={sIdx}
                     className="p-5 sm:p-6 bg-[#FAF8F5] rounded-2xl border border-[#DFD8CC] space-y-3"
@@ -218,29 +222,29 @@ export const StandardsView = ({ standardType, onNavigate }) => {
           <div className="space-y-8">
             <div className="max-w-3xl">
               <h1 className="font-serif text-3xl sm:text-5xl font-normal text-[#17221A] leading-tight mb-2">
-                National Programme for Organic Production (NPOP) 8th Edition
+                {pageCfg.title || 'National Programme for Organic Production (NPOP) 8th Edition'}
               </h1>
               <p className="text-base text-[#46544A] leading-relaxed">
-                National benchmark organic standards established by the Ministry of Commerce & Industry, Government of India.
+                {pageCfg.subtitle || 'National benchmark organic standards established by the Ministry of Commerce & Industry, Government of India.'}
               </p>
             </div>
 
             <div className="bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-10 shadow-sm space-y-6">
               <h2 className="font-serif text-2xl font-bold text-[#18231C]">
-                Key Chapters & Statutory Directives
+                {pageCfg.heading || 'Key Chapters & Statutory Directives'}
               </h2>
               <p className="text-sm text-[#4E5C52] leading-relaxed">
-                The NPOP 8th Edition serves as the national legal framework for organic certification in India. It establishes strict rules governing accreditation, inspection methodology, grower group sampling, packaging integrity, and TraceNet electronic transaction accounting.
+                {pageCfg.intro || 'The NPOP 8th Edition serves as the national legal framework for organic certification in India. It establishes strict rules governing accreditation, inspection methodology, grower group sampling, packaging integrity, and TraceNet electronic transaction accounting.'}
               </p>
 
               <div className="space-y-3 pt-2 text-xs">
-                {[
+                {(pageCfg.directives || [
                   'Section 3: Accreditation Criteria for Certification Bodies (NAB recognition standards)',
                   'Section 4: National Standards for Organic Production (NSOP) - Crop & Livestock',
                   'Section 5: Internal Control System (ICS) for Smallholder Grower Groups',
                   'Section 6: Organic Food Processing, Packaging, and Labeling Norms',
                   'Appendix 1: Lists of Approved Substances, Minerals, and Soil Amendments'
-                ].map((text, idx) => (
+                ]).map((text, idx) => (
                   <div key={idx} className="flex items-start gap-3 p-3 bg-[#FAF8F5] rounded-xl border border-[#E3DBD0]">
                     <CheckCircle2 className="w-4 h-4 text-[#1B3826] shrink-0 mt-0.5" />
                     <span className="text-[#2A372E] font-medium">{text}</span>
@@ -256,37 +260,21 @@ export const StandardsView = ({ standardType, onNavigate }) => {
           <div className="space-y-8">
             <div className="max-w-3xl">
               <h1 className="font-serif text-3xl sm:text-5xl font-normal text-[#17221A] leading-tight mb-2">
-                International &amp; Regulatory Equivalencies
+                {pageCfg.title || 'International & Regulatory Equivalencies'}
               </h1>
               <p className="text-base text-[#46544A] leading-relaxed">
-                Overview of European Union (EU), United States (USDA NOP), and domestic FSSAI Jaivik Bharat regulations.
+                {pageCfg.subtitle || 'Overview of European Union (EU), United States (USDA NOP), and domestic FSSAI Jaivik Bharat regulations.'}
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="bg-white rounded-2xl border border-[#D5CEBF] p-6 shadow-sm space-y-3">
-                <div className="font-mono text-xs text-[#8C6D37] font-semibold">EUROPEAN UNION</div>
-                <h3 className="font-serif text-xl font-bold text-[#18231C]">EU Equivalence Reg.</h3>
-                <p className="text-xs text-[#526055] leading-relaxed">
-                  Recognition of Indian NPOP certification under EU Organic Regulations for unprocessed plant products exported to European Union member nations.
-                </p>
-              </div>
-
-              <div className="bg-white rounded-2xl border border-[#D5CEBF] p-6 shadow-sm space-y-3">
-                <div className="font-mono text-xs text-[#8C6D37] font-semibold">UNITED STATES</div>
-                <h3 className="font-serif text-xl font-bold text-[#18231C]">USDA NOP Alignment</h3>
-                <p className="text-xs text-[#526055] leading-relaxed">
-                  Conformance criteria with the United States Department of Agriculture National Organic Program, requiring USDA-accredited verifications for North American trade.
-                </p>
-              </div>
-
-              <div className="bg-white rounded-2xl border border-[#D5CEBF] p-6 shadow-sm space-y-3">
-                <div className="font-mono text-xs text-[#8C6D37] font-semibold">INDIA DOMESTIC</div>
-                <h3 className="font-serif text-xl font-bold text-[#18231C]">FSSAI Jaivik Bharat</h3>
-                <p className="text-xs text-[#526055] leading-relaxed">
-                  Mandatory domestic food safety regulation requiring the Jaivik Bharat organic logo and valid NPOP license number on all retail packaged organic food products sold in India.
-                </p>
-              </div>
+              {(pageCfg.cards || []).map((c, idx) => (
+                <div key={idx} className="bg-white rounded-2xl border border-[#D5CEBF] p-6 shadow-sm space-y-3">
+                  <div className="font-mono text-xs text-[#8C6D37] font-semibold">{c.badge}</div>
+                  <h3 className="font-serif text-xl font-bold text-[#18231C]">{c.title}</h3>
+                  <p className="text-xs text-[#526055] leading-relaxed">{c.description}</p>
+                </div>
+              ))}
             </div>
 
             <div className="bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-8 shadow-sm space-y-4">
@@ -294,20 +282,7 @@ export const StandardsView = ({ standardType, onNavigate }) => {
                 Other Standards Reference Links
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {[
-                  {
-                    num: '1.',
-                    title: 'NOP',
-                    subtitle: 'USDA National Organic Program — General Standard (PDF)',
-                    url: 'https://www.orgfoodfed.com/Downloads/1200%20NOP%20General.pdf'
-                  },
-                  {
-                    num: '2.',
-                    title: 'EUROPEAN STANDARD',
-                    subtitle: 'European Commission — Organic Farming Regulation',
-                    url: 'https://ec.europa.eu/agriculture/organic/_redirect.htm?lang=en'
-                  }
-                ].map((item) => (
+                {(pageCfg.links || []).map((item, idx) => (
                   <a
                     key={item.num}
                     href={item.url}

@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { useCMS } from '../context/CMSContext';
 
 export const PageLoader = ({ onLoaded, minDuration = 900 }) => {
+  const { siteConfig } = useCMS();
+  const branding = siteConfig?.branding || {};
   const [progress, setProgress] = useState(15);
   const [statusText, setStatusText] = useState('Initializing GOPCA Directorate Portal...');
   const [isFading, setIsFading] = useState(false);
@@ -68,8 +71,8 @@ export const PageLoader = ({ onLoaded, minDuration = 900 }) => {
           {/* Logo badge */}
           <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white p-2 shadow-xl border border-[#DFD8CC] flex items-center justify-center">
             <img
-              src="/images/gopca_logo.png"
-              alt="GOPCA Official Logo"
+              src={branding.logoUrl || '/images/gopca_logo.png'}
+              alt={branding.fullName || 'GOPCA Official Logo'}
               className="w-full h-full object-contain rounded-full animate-pulse"
               style={{ animationDuration: '2.5s' }}
             />
@@ -78,14 +81,12 @@ export const PageLoader = ({ onLoaded, minDuration = 900 }) => {
 
         {/* Agency Title */}
         <h1 className="font-serif text-2xl sm:text-3xl font-medium text-[#17221A] tracking-tight leading-snug">
-          Gujarat Organic Products
-          <br />
-          <span className="font-serif italic font-normal text-[#2A4D37]">Certification Agency</span>
+          {branding.fullName || 'Gujarat Organic Products Certification Agency'}
         </h1>
 
         {/* Statutory Tagline */}
         <div className="text-[11px] sm:text-xs font-semibold text-[#8C6D37] uppercase tracking-[0.2em] mt-2 font-sans">
-          GOPCA · Government of Gujarat
+          {branding.loaderSubtitle || 'GOPCA · Government of Gujarat'}
         </div>
 
         {/* Accreditation Pill */}
@@ -94,7 +95,7 @@ export const PageLoader = ({ onLoaded, minDuration = 900 }) => {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
           </span>
-          <span>APEDA NPOP / NAB / 0028</span>
+          <span>{branding.loaderBadge || 'APEDA NPOP / NAB / 0028'}</span>
         </div>
 
         {/* Luxury Progress Bar */}

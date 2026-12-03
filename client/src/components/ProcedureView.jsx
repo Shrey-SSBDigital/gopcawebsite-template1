@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useCMS } from '../context/CMSContext';
 import { CheckCircle2 } from 'lucide-react';
 
 const INDIVIDUAL_SECTIONS = [
@@ -231,6 +232,8 @@ const SectionCard = ({ section }) => (
 );
 
 export const ProcedureView = ({ onNavigate }) => {
+  const { siteConfig } = useCMS();
+  const pageCfg = siteConfig?.pages?.certification || {};
   const [activeTab, setActiveTab] = useState('individual');
 
   return (
@@ -250,18 +253,18 @@ export const ProcedureView = ({ onNavigate }) => {
         {/* Title */}
         <div className="max-w-3xl mb-10">
           <h1 className="font-serif text-3xl sm:text-5xl font-normal text-[#17221A] leading-tight mb-3">
-            Certification Procedure
+            {pageCfg.title || 'Certification Procedure'}
           </h1>
           <p className="text-base text-[#46544A] leading-relaxed">
-            Explains the individual farmer, grower group (ICS), and post-harvest handling organic certification processes under the National Programme for Organic Production (NPOP) and National Standards for Organic Production (NSOP).
+            {pageCfg.subtitle || 'Explains the individual farmer, grower group (ICS), and post-harvest handling organic certification processes under the National Programme for Organic Production (NPOP) and National Standards for Organic Production (NSOP).'}
           </p>
         </div>
 
         {/* Stream Scope Tabs */}
         <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 no-scrollbar border-b border-[#E3DBD0]">
           {[
-            { id: 'individual', label: 'Individual' },
-            { id: 'ics', label: 'Group Certification (ICS)' }
+            { id: 'individual', label: pageCfg.individualTabLabel || 'Individual' },
+            { id: 'ics', label: pageCfg.groupTabLabel || 'Group Certification (ICS)' }
           ].map((tab) => (
             <button
               key={tab.id}
@@ -297,7 +300,7 @@ export const ProcedureView = ({ onNavigate }) => {
                 </div>
 
                 <div className="space-y-4">
-                  {INDIVIDUAL_SECTIONS.map((section, idx) => (
+                  {(pageCfg.individualSections || INDIVIDUAL_SECTIONS).map((section, idx) => (
                     <SectionCard key={idx} section={section} />
                   ))}
                 </div>
@@ -323,7 +326,7 @@ export const ProcedureView = ({ onNavigate }) => {
                 </div>
 
                 <div className="space-y-4">
-                  {GROUP_SECTIONS.map((section, idx) => (
+                  {(pageCfg.groupSections || GROUP_SECTIONS).map((section, idx) => (
                     <SectionCard key={idx} section={section} />
                   ))}
                 </div>

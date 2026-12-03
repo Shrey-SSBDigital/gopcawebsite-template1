@@ -2,7 +2,8 @@ import React from 'react';
 import { useCMS } from '../context/CMSContext';
 
 export const StatsBanner = () => {
-  const { stats } = useCMS();
+  const { stats, siteConfig } = useCMS();
+  const displayStats = siteConfig?.sections?.stats?.items || stats;
 
   return (
     <section className="bg-[#1B3826] text-white py-10 border-y border-[#264A34] relative overflow-hidden">
@@ -11,7 +12,7 @@ export const StatsBanner = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-1 divide-y sm:divide-y-0 sm:divide-x divide-white/15">
-          {stats.map((item, idx) => (
+          {displayStats.map((item, idx) => (
             <div key={idx} className={`pt-4 sm:pt-0 ${idx !== 0 ? 'sm:pl-6 lg:pl-8' : ''}`}>
               <div className="text-[11px] uppercase tracking-wider text-[#D4A373] font-semibold mb-1">
                 {item.label}

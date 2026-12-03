@@ -5,8 +5,16 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --font-serif: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --gopca-bg: #FAF8F5;
+    --gopca-text: #1F2621;
+  }
+
   * {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
   }
 
   html,
@@ -15,23 +23,23 @@
   }
 
   body {
-    background-color: #FAF8F5;
-    color: #1F2621;
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: var(--gopca-bg);
+    color: var(--gopca-text);
+    font-family: var(--font-sans);
   }
 
   /* Headers */
   h1, h2, h3, h4, h5, h6, .font-serif {
-    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-family: var(--font-serif);
   }
 
   /* Content, navbar, button text, image caption */
   p, span, a, button, nav, figcaption, input, select, textarea, label, .font-sans {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
   }
 
   code, pre, .font-mono {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
   }
 }
 

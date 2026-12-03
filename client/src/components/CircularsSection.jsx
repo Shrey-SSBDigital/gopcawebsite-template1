@@ -4,7 +4,8 @@ import { formatDateDDMMYYYY } from '../utils/dateFormat';
 import { FileText, Bell, Calendar, ArrowRight, Download } from 'lucide-react';
 
 export const CircularsSection = () => {
-  const { circulars } = useCMS();
+  const { circulars, siteConfig } = useCMS();
+  const circCfg = siteConfig?.sections?.circulars || {};
 
   const handleDownloadNotice = (circ) => {
     const text = `================================================================================
@@ -39,13 +40,13 @@ Beej Pramanan Bhavan, Satellite, Ahmedabad - 380015.
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mb-12">
           <div className="text-xs uppercase tracking-[0.2em] text-[#8C6D37] font-semibold mb-2">
-            Official Directives
+            {circCfg.eyebrow || 'Official Directives'}
           </div>
           <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#17221A] leading-tight mb-2">
-            Gazette Circulars & Notifications
+            {circCfg.title || 'Gazette Circulars & Notifications'}
           </h2>
           <p className="text-xs sm:text-sm text-[#47544B] leading-relaxed">
-            Statutory notices issued under the National Programme for Organic Production (NPOP) and Government of Gujarat administrative guidelines.
+            {circCfg.description || 'Statutory notices issued under the National Programme for Organic Production (NPOP) and Government of Gujarat administrative guidelines.'}
           </p>
         </div>
 

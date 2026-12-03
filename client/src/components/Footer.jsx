@@ -1,7 +1,11 @@
 import React from 'react';
+import { useCMS } from '../context/CMSContext';
 import { ShieldCheck, MapPin, Phone, Mail, Clock, ExternalLink, Leaf } from 'lucide-react';
 
 export const Footer = ({ onNavigate, onOpenApply }) => {
+  const { siteConfig } = useCMS();
+  const branding = siteConfig?.branding || {};
+  const footerCfg = siteConfig?.footer || {};
   const handleNav = (id) => {
     onNavigate(id);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -15,41 +19,42 @@ export const Footer = ({ onNavigate, onOpenApply }) => {
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
               <img
-                src="/images/gopca_logo.png"
-                alt="GOPCA Logo"
+                src={branding.footerLogoUrl || branding.logoUrl || '/images/gopca_logo.png'}
+                alt={`${branding.shortName || 'GOPCA'} Logo`}
                 className="w-11 h-11 object-contain rounded-full bg-white p-0.5 border border-[#3C694C] shrink-0 shadow-sm"
               />
               <div>
                 <span className="font-serif text-xl sm:text-2xl font-semibold tracking-wide text-white block">
-                  GOPCA
+                  {branding.shortName || 'GOPCA'}
                 </span>
                 <span className="text-[11px] text-[#A6BAAD] block">
-                  Gujarat Organic Products Certification Agency
+                  {branding.fullName || 'Gujarat Organic Products Certification Agency'}
                 </span>
               </div>
             </div>
 
             <p className="text-[#A4B5A8] text-xs leading-relaxed max-w-sm">
-              Autonomous statutory certification body established by the Government of Gujarat under the Societies Registration Act, 1860. Accredited under the National Programme for Organic Production (NPOP/NAB/0028) by APEDA, Ministry of Commerce & Industry, Government of India.
+              {footerCfg.description}
             </p>
 
             <div className="pt-2 flex flex-wrap gap-2 text-[11px] font-mono">
-              <span className="px-2.5 py-1 bg-[#1A3825] rounded border border-[#2D563B] text-[#D4A373]">
-                NPOP / NAB / 0028
-              </span>
-              <span className="px-2.5 py-1 bg-[#1A3825] rounded border border-[#2D563B] text-[#C0D3C5]">
-                APEDA TraceNet Certified
-              </span>
-              <span className="px-2.5 py-1 bg-[#1A3825] rounded border border-[#2D563B] text-[#C0D3C5]">
-                Govt. of Gujarat
-              </span>
+              {(footerCfg.badges || ['NPOP / NAB / 0028', 'APEDA TraceNet Certified', 'Govt. of Gujarat']).map((badge, idx) => (
+                <span
+                  key={idx}
+                  className={`px-2.5 py-1 bg-[#1A3825] rounded border border-[#2D563B] ${
+                    idx === 0 ? 'text-[#D4A373]' : 'text-[#C0D3C5]'
+                  }`}
+                >
+                  {badge}
+                </span>
+              ))}
             </div>
           </div>
 
           {/* Col 3: Certification & Procedures */}
           <div className="space-y-3">
             <h4 className="text-[11px] uppercase tracking-widest text-[#D4A373] font-semibold">
-              Certification
+              {footerCfg.col1Title || 'Certification'}
             </h4>
             <ul className="space-y-2 text-[#C0D3C5]">
               <li>
@@ -88,7 +93,7 @@ export const Footer = ({ onNavigate, onOpenApply }) => {
           {/* Col 4: Statutory & Standards */}
           <div className="space-y-3">
             <h4 className="text-[11px] uppercase tracking-widest text-[#D4A373] font-semibold">
-              Standards & Legal
+              {footerCfg.col2Title || 'Standards & Legal'}
             </h4>
             <ul className="space-y-2 text-[#C0D3C5]">
               <li>
@@ -127,26 +132,28 @@ export const Footer = ({ onNavigate, onOpenApply }) => {
           {/* Col 5: Head Office Contact */}
           <div className="space-y-3">
             <h4 className="text-[11px] uppercase tracking-widest text-[#D4A373] font-semibold">
-              Headquarters
+              {footerCfg.col3Title || 'Headquarters'}
             </h4>
             <div className="space-y-2.5 text-[#C0D3C5] leading-relaxed">
               <div className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-[#D4A373] shrink-0 mt-0.5" />
-                <span>
-                  <strong>Beej Pramanan Bhavan</strong>, Opp. Gokul Row Houses, Shyamal Cross Road, Near FCI, Satellite, Ahmedabad – 380015, Gujarat.
-                </span>
+                <span>{footerCfg.address}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-[#D4A373] shrink-0" />
-                <a href="tel:07926740031" className="hover:text-white">079-26740031</a>
+                <a href={`tel:${(footerCfg.phone || '07926740031').replace(/[^0-9+]/g, '')}`} className="hover:text-white">
+                  {footerCfg.phone || '079-26740031'}
+                </a>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#D4A373] shrink-0" />
-                <a href="mailto:dirgopca@gmail.com" className="hover:text-white">dirgopca@gmail.com</a>
+                <a href={`mailto:${footerCfg.email || 'dirgopca@gmail.com'}`} className="hover:text-white">
+                  {footerCfg.email || 'dirgopca@gmail.com'}
+                </a>
               </div>
               <div className="flex items-start gap-2 text-[11px] text-[#9CB3A3] pt-1">
                 <Clock className="w-3.5 h-3.5 text-[#D4A373] shrink-0 mt-0.5" />
-                <span>Mon – Sat: 10:30 AM to 06:10 PM (Closed 2nd & 4th Sat, Sun)</span>
+                <span>{footerCfg.officeHours}</span>
               </div>
             </div>
           </div>
@@ -155,7 +162,7 @@ export const Footer = ({ onNavigate, onOpenApply }) => {
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-[11px] text-[#8C9E92]">
           <div>
-            © {new Date().getFullYear()} Gujarat Organic Products Certification Agency (GOPCA). All Statutory Rights Reserved.
+            {footerCfg.copyrightText || `© ${new Date().getFullYear()} Gujarat Organic Products Certification Agency (GOPCA). All Statutory Rights Reserved.`}
           </div>
           <div className="flex items-center gap-4 text-[#98AAA0]">
             <button onClick={() => handleNav('policy')} className="hover:text-white">Impartiality Charter</button>

@@ -551,6 +551,26 @@ export const api = {
     return await handleResponse(res);
   },
 
+  // Site Config (Full Website Customization)
+  getSiteConfig: async () => {
+    const res = await apiFetch(`${API_BASE}/site-config`);
+    return await handleResponse(res);
+  },
+  updateSiteConfig: async (config) => {
+    const res = await apiFetch(`${API_BASE}/site-config`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ config })
+    });
+    return await handleResponse(res);
+  },
+  resetSiteConfig: async () => {
+    const res = await apiFetch(`${API_BASE}/site-config/reset`, {
+      method: 'POST'
+    });
+    return await handleResponse(res);
+  },
+
   // Reset
   resetDatabase: async () => {
     const res = await apiFetch(`${API_BASE}/reset`, { method: 'POST' });

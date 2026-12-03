@@ -3,7 +3,8 @@ import { useCMS } from '../context/CMSContext';
 import { ArrowRight, Check, Clock, Sprout, Users, Factory, FlaskConical } from 'lucide-react';
 
 export const CertificationStreams = () => {
-  const { streams } = useCMS();
+  const { streams, siteConfig } = useCMS();
+  const streamsCfg = siteConfig?.sections?.streams || {};
 
   const getStreamIcon = (id) => {
     switch (id) {
@@ -25,13 +26,13 @@ export const CertificationStreams = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mb-12 sm:mb-16">
           <div className="text-xs uppercase tracking-[0.2em] text-[#8C6D37] font-semibold mb-2">
-            Statutory Scope Framework
+            {streamsCfg.eyebrow || 'Statutory Scope Framework'}
           </div>
           <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-medium text-[#17221A] leading-tight mb-4">
-            Official Certification Streams
+            {streamsCfg.title || 'Official Certification Streams'}
           </h2>
           <p className="text-sm sm:text-base text-[#47544B] leading-relaxed">
-            Accredited by APEDA under NPOP/NAB/0028, GOPCA audits and certifies across four comprehensive operational streams spanning agricultural fields, community collectives, milling factories, and approved bio-inputs.
+            {streamsCfg.description || 'Accredited by APEDA under NPOP/NAB/0028, GOPCA audits and certifies across four comprehensive operational streams spanning agricultural fields, community collectives, milling factories, and approved bio-inputs.'}
           </p>
         </div>
 
