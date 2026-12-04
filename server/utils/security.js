@@ -103,13 +103,64 @@ async function sendAuthEmail({ to, subject, text, html }) {
   return { delivered: false, mode: 'console' };
 }
 
-async function recordAudit({ actor, action, target, details = '' }) {
+function formatDiffValue(val) {
+  if (val === undefined || val === null || val === '') return '(empty)';
+  if (typeof val === 'string') {
+    if (val.startsWith('data:image/')) return '[uploaded image]';
+    return val.length > 45 ? `"${val.slice(0, 42)}..."` : `"${val}"`;
+  }
+  if (typeof val === 'boolean' || typeof val === 'number') return String(val);
+  if (Array.isArray(val)) return `[${val.length} items]`;
+  return '[updated]';
+}
+
+function collectObjectDiffs(prevObj, nextObj, prefix = '', diffs = []) {
+  const keys = new Set([
+    ...Object.keys(prevObj && typeof prevObj === 'object' ? prevObj : {}),
+    ...Object.keys(nextObj && typeof nextObj === 'object' ? nextObj : {})
+  ]);
+
+  for (const key of keys) {
+    const fullKey = prefix ? `${prefix}.${key}` : key;
+    const prevVal = prevObj ? prevObj[key] : undefined;
+    const nextVal = nextObj ? nextObj[key] : undefined;
+
+    if (JSON.stringify(prevVal) === JSON.stringify(nextVal)) continue;
+
+    const bothPlainObjects =
+      prevVal &&
+      nextVal &&
+      typeof prevVal === 'object' &&
+      typeof nextVal === 'object' &&
+      !Array.isArray(prevVal) &&
+      !Array.isArray(nextVal);
+
+    if (bothPlainObjects) {
+      collectObjectDiffs(prevVal, nextVal, fullKey, diffs);
+    } else {
+      diffs.push(`${fullKey}: ${formatDiffValue(prevVal)} -> ${formatDiffValue(nextVal)}`);
+    }
+  }
+  return diffs;
+}
+
+function summarizeChanges(prevObj, nextObj, maxItems = 5) {
+  const diffs = collectObjectDiffs(prevObj || {}, nextObj || {});
+  if (diffs.length === 0) return 'No field changes detected';
+  if (diffs.length <= maxItems) return diffs.join(' | ');
+  return `${diffs.slice(0, maxItems).join(' | ')} (+${diffs.length - maxItems} more changes)`;
+}
+
+async function recordAudit({ actor, action, target, details = '', method = '', path = '' }) {
   const entry = {
     actorId: actor?.id || actor?.userId || 'system',
     actorEmail: actor?.email || actor?.userId || 'system',
+    actorRole: actor?.role || '',
     action,
+    method,
+    path,
     targetId: target?.id || target?.userId || '',
-    targetEmail: target?.email || target?.userId || '',
+    targetEmail: target?.email || target?.userId || target?.name || target?.title || '',
     details,
     timestamp: new Date()
   };
@@ -137,5 +188,6 @@ module.exports = {
   generateActionToken,
   isPasswordBreached,
   sendAuthEmail,
-  recordAudit
+  recordAudit,
+  summarizeChanges
 };

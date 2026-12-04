@@ -1,12 +1,14 @@
 import React, { useState, useMemo } from 'react';
 import { useCMS } from '../context/CMSContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
 import { districtsList } from '../data/staticData';
 import { formatDateDDMMYYYY } from '../utils/dateFormat';
 import { usePagination, TablePagination } from './common/TablePagination';
 import { Search, Filter, ShieldCheck, MapPin, Eye, FileText } from 'lucide-react';
 
 export const OperatorRegistryPreview = ({ onSelectOperator }) => {
-  const { operators, icsList, siteConfig } = useCMS();
+  const { operators, icsList } = useCMS();
+  const { siteConfig } = useSiteConfig();
   const regCfg = siteConfig?.sections?.registry || {};
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDistrict, setSelectedDistrict] = useState('All');

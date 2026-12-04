@@ -1,5 +1,6 @@
 import React from 'react';
 import { useCMS } from '../context/CMSContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
 import { usePagination, TablePagination } from './common/TablePagination';
 import {
   ShieldCheck,
@@ -16,7 +17,8 @@ import {
 } from 'lucide-react';
 
 export const AboutSubViews = ({ view, onNavigate }) => {
-  const { staff, governingBoard, siteConfig } = useCMS();
+  const { staff, governingBoard } = useCMS();
+  const { siteConfig } = useSiteConfig();
   const pageCfg = siteConfig?.pages?.[view] || {};
   const boardPagination = usePagination(governingBoard, 10, view);
   const staffPagination = usePagination(staff, 10, view);

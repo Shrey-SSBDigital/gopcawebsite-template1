@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useCMS } from '../context/CMSContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
 import { districtsList } from '../data/staticData';
 import { formatDateDDMMYYYY } from '../utils/dateFormat';
 import { usePagination, TablePagination } from './common/TablePagination';
@@ -14,9 +15,9 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
     inspectionPlans = [],
     discontinuedOps,
     terminatedOps,
-    suspendedOps,
-    siteConfig
+    suspendedOps
   } = useCMS();
+  const { siteConfig } = useSiteConfig();
   const pageCfg = siteConfig?.pages?.[registerType] || {};
 
   const [searchTerm, setSearchTerm] = useState('');

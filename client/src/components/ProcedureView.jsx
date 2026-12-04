@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useCMS } from '../context/CMSContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
 import { CheckCircle2 } from 'lucide-react';
 
 const INDIVIDUAL_SECTIONS = [
@@ -232,7 +232,7 @@ const SectionCard = ({ section }) => (
 );
 
 export const ProcedureView = ({ onNavigate }) => {
-  const { siteConfig } = useCMS();
+  const { siteConfig } = useSiteConfig();
   const pageCfg = siteConfig?.pages?.certification || {};
   const [activeTab, setActiveTab] = useState('individual');
 

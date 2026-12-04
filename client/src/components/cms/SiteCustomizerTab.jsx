@@ -18,12 +18,12 @@ import {
   ChevronDown
 } from 'lucide-react';
 import { useCMS } from '../../context/CMSContext';
+import { useSiteConfig } from '../../context/SiteConfigContext';
 import {
   DEFAULT_SITE_CONFIG,
   FONT_OPTIONS,
   THEME_PRESETS,
   mergeSiteConfig,
-  resetSiteSection,
   buildGoogleFontsUrl
 } from '../../data/defaultSiteConfig';
 import { InnerPageContentEditor } from './InnerPageContentEditor';
@@ -102,7 +102,8 @@ const SaveResetButtons = ({ onSave, onReset, isSaving }) => (
 );
 
 export const SiteCustomizerTab = () => {
-  const { siteConfig, updateSiteConfig, stats } = useCMS();
+  const { siteConfig, saveSiteConfig, resetSection } = useSiteConfig();
+  const { stats } = useCMS();
   const [draft, setDraft] = useState(() => mergeSiteConfig(siteConfig));
   const [activeTab, setActiveTab] = useState('branding');
   const [activeSectionKey, setActiveSectionKey] = useState('hero');
@@ -150,7 +151,7 @@ export const SiteCustomizerTab = () => {
     setIsSaving(true);
     setStatusMessage(null);
     try {
-      await updateSiteConfig(configToSave);
+      await saveSiteConfig(configToSave);
       setStatusMessage({
         type: 'success',
         message: 'Website customization saved and applied live across the portal.'
@@ -168,10 +169,25 @@ export const SiteCustomizerTab = () => {
   // Reset ONLY the selected section to default and save immediately
   const handleConfirmReset = async () => {
     if (!resetModal) return;
-    const nextConfig = resetSiteSection(draft, resetModal.id, activeSectionKey, activePageKey);
+    const { id } = resetModal;
     setResetModal(null);
-    setDraft(nextConfig);
-    await handleSaveChanges(nextConfig);
+    setIsSaving(true);
+    setStatusMessage(null);
+    try {
+      const updated = await resetSection(draft, id, activeSectionKey, activePageKey);
+      setDraft(updated);
+      setStatusMessage({
+        type: 'success',
+        message: 'Section reset to default and saved.'
+      });
+    } catch (err) {
+      setStatusMessage({
+        type: 'error',
+        message: err?.message || 'Failed to reset section.'
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleLogoFileUpload = (field, e) => {

@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useCMS } from '../context/CMSContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
 import { Download, Search, FileCheck } from 'lucide-react';
 import { triggerDocumentDownload } from '../utils/fileDownload';
 
@@ -11,7 +12,8 @@ const CATEGORY_FILTERS = [
 ];
 
 export const DownloadsSection = () => {
-  const { downloads, siteConfig } = useCMS();
+  const { downloads } = useCMS();
+  const { siteConfig } = useSiteConfig();
   const dlCfg = siteConfig?.sections?.downloads || {};
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchTerm, setSearchTerm] = useState('');

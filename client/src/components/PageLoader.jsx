@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { useCMS } from '../context/CMSContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
 
 export const PageLoader = ({ onLoaded, minDuration = 900 }) => {
-  const { siteConfig } = useCMS();
+  const { siteConfig } = useSiteConfig();
   const branding = siteConfig?.branding || {};
   const [progress, setProgress] = useState(15);
   const [statusText, setStatusText] = useState('Initializing GOPCA Directorate Portal...');

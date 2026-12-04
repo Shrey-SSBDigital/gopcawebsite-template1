@@ -12,9 +12,11 @@ import {
   Play
 } from 'lucide-react';
 import { useCMS } from '../context/CMSContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
 
 export const Hero = ({ onNavigate }) => {
-  const { banners = [], images, siteConfig } = useCMS();
+  const { banners = [], images } = useCMS();
+  const { siteConfig } = useSiteConfig();
   const heroCfg = siteConfig?.sections?.hero || {};
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);

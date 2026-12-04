@@ -1,9 +1,9 @@
 import React from 'react';
-import { useCMS } from '../context/CMSContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
 import { ShieldCheck, MapPin, Phone, Mail, Clock, ExternalLink, Leaf } from 'lucide-react';
 
 export const Footer = ({ onNavigate, onOpenApply }) => {
-  const { siteConfig } = useCMS();
+  const { siteConfig } = useSiteConfig();
   const branding = siteConfig?.branding || {};
   const footerCfg = siteConfig?.footer || {};
   const handleNav = (id) => {

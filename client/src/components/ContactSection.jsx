@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { useCMS } from '../context/CMSContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle2, ShieldCheck, ExternalLink, Map } from 'lucide-react';
 
 export const ContactSection = () => {
-  const { addInquiry, siteConfig } = useCMS();
+  const { addInquiry } = useCMS();
+  const { siteConfig } = useSiteConfig();
   const contactCfg = siteConfig?.sections?.contact || {};
   const [formData, setFormData] = useState({
     name: '',

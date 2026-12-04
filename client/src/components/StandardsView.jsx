@@ -1,5 +1,5 @@
 import React from 'react';
-import { useCMS } from '../context/CMSContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
 import { BookOpen, CheckCircle2, ShieldCheck, ArrowRight, Download, ExternalLink } from 'lucide-react';
 
 const internalStandardSections = [
@@ -139,7 +139,7 @@ const internalStandardSections = [
 ];
 
 export const StandardsView = ({ standardType, onNavigate }) => {
-  const { siteConfig } = useCMS();
+  const { siteConfig } = useSiteConfig();
   const pageKey = standardType === 'internal' ? 'internal-standard' : standardType === 'npop' ? 'npop-standard' : 'other-standards';
   const pageCfg = siteConfig?.pages?.[pageKey] || {};
   return (

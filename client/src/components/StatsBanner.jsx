@@ -1,8 +1,10 @@
 import React from 'react';
 import { useCMS } from '../context/CMSContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
 
 export const StatsBanner = () => {
-  const { stats, siteConfig } = useCMS();
+  const { stats } = useCMS();
+  const { siteConfig } = useSiteConfig();
   const displayStats = siteConfig?.sections?.stats?.items || stats;
 
   return (

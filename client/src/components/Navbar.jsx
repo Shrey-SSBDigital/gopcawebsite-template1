@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useCMS } from '../context/CMSContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
 import { navMenuConfig } from '../data/staticData';
 import {
   ShieldCheck,
@@ -17,7 +18,8 @@ import {
 } from 'lucide-react';
 
 export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
-  const { currentUser, isAdminMode, logoutAdmin, siteConfig } = useCMS();
+  const { currentUser, isAdminMode, logoutAdmin } = useCMS();
+  const { siteConfig } = useSiteConfig();
   const branding = siteConfig?.branding || {};
   const navCfg = siteConfig?.navigation || {};
   const menus = (navCfg.menus || navMenuConfig).filter((m) => m.visible !== false);

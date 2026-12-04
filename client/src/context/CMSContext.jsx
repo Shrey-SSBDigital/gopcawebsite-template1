@@ -1,8 +1,6 @@
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import { initialData } from '../data/staticData';
-import { DEFAULT_SITE_CONFIG, mergeSiteConfig } from '../data/defaultSiteConfig';
-import { applySiteTheme } from '../utils/applySiteTheme';
 import { api, getAuthToken, setAuthToken, clearAuthToken } from '../services/api';
 
 const CMSContext = createContext(null);
@@ -82,8 +80,7 @@ export const CMSProvider = ({ children }) => {
             suspRes,
             termRes,
             discRes,
-            officersRes,
-            siteConfigRes
+            officersRes
           ] = await Promise.allSettled([
             api.getOperators(),
             api.getICS(),
@@ -101,8 +98,7 @@ export const CMSProvider = ({ children }) => {
             api.getStatusOperators('suspended'),
             api.getStatusOperators('terminated'),
             api.getStatusOperators('discontinued'),
-            api.getOfficers(),
-            api.getSiteConfig()
+            api.getOfficers()
           ]);
 
           if (!isMounted) return;
@@ -165,9 +161,6 @@ export const CMSProvider = ({ children }) => {
             }
             if (officersRes.status === 'fulfilled' && Array.isArray(officersRes.value?.officers)) {
               next.officers = officersRes.value.officers;
-            }
-            if (siteConfigRes.status === 'fulfilled' && siteConfigRes.value?.config) {
-              next.siteConfig = siteConfigRes.value.config;
             }
             return next;
           });
@@ -1059,44 +1052,12 @@ export const CMSProvider = ({ children }) => {
     showNotification('System reset to official GOPCA defaults.');
   };
 
-  const siteConfig = useMemo(() => mergeSiteConfig(data.siteConfig), [data.siteConfig]);
-
-  // Sync fonts, theme colors, title, favicon, and custom CSS to the browser DOM
-  useEffect(() => {
-    applySiteTheme(siteConfig);
-  }, [siteConfig]);
-
-  const updateSiteConfig = async (nextConfig) => {
-    const merged = mergeSiteConfig(nextConfig);
-    setData((prev) => ({
-      ...prev,
-      siteConfig: merged
-    }));
-    const res = await api.updateSiteConfig(merged);
-    showNotification('Website customization saved & published.');
-    return res;
-  };
-
-  const resetSiteConfig = async () => {
-    setData((prev) => ({
-      ...prev,
-      siteConfig: DEFAULT_SITE_CONFIG
-    }));
-    try {
-      await api.resetSiteConfig();
-    } catch (e) {}
-    showNotification('Website customization reset to default GOPCA theme.');
-  };
-
   const value = {
     currentUser,
     isAdminMode,
     setIsAdminMode,
     loginAdmin,
     logoutAdmin,
-    siteConfig,
-    updateSiteConfig,
-    resetSiteConfig,
     operators: data.operators || [],
     addOperator,
     updateOperator,

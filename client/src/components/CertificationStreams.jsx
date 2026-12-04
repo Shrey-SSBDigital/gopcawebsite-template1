@@ -1,9 +1,11 @@
 import React from 'react';
 import { useCMS } from '../context/CMSContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
 import { ArrowRight, Check, Clock, Sprout, Users, Factory, FlaskConical } from 'lucide-react';
 
 export const CertificationStreams = () => {
-  const { streams, siteConfig } = useCMS();
+  const { streams } = useCMS();
+  const { siteConfig } = useSiteConfig();
   const streamsCfg = siteConfig?.sections?.streams || {};
 
   const getStreamIcon = (id) => {

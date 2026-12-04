@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Toaster, toast } from 'sonner';
 import { useCMS } from './context/CMSContext';
+import { useSiteConfig } from './context/SiteConfigContext';
 import { AppRoutes } from './routes/AppRoutes';
 import { getPageForPath, getPathForPage, PAGE_PATHS } from './routes/routeConfig';
 import { OperatorModal } from './components/OperatorModal';
@@ -9,7 +10,8 @@ import { AdminLoginModal } from './components/AdminLoginModal';
 import { PageLoader } from './components/PageLoader';
 
 export function App() {
-  const { currentUser, siteConfig } = useCMS();
+  const { currentUser } = useCMS();
+  const { siteConfig } = useSiteConfig();
   const location = useLocation();
   const navigate = useNavigate();
 

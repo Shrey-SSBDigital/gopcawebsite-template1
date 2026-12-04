@@ -1,10 +1,12 @@
 import React from 'react';
 import { useCMS } from '../context/CMSContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
 import { formatDateDDMMYYYY } from '../utils/dateFormat';
 import { FileText, Bell, Calendar, ArrowRight, Download } from 'lucide-react';
 
 export const CircularsSection = () => {
-  const { circulars, siteConfig } = useCMS();
+  const { circulars } = useCMS();
+  const { siteConfig } = useSiteConfig();
   const circCfg = siteConfig?.sections?.circulars || {};
 
   const handleDownloadNotice = (circ) => {

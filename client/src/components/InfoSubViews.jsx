@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { useCMS } from '../context/CMSContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
 import { ContactSection } from './ContactSection';
 import { QrCode, HelpCircle, FileText, CheckCircle2, ChevronDown, ChevronUp, Download, ShieldCheck, Building2 } from 'lucide-react';
 
 export const InfoSubViews = ({ pageType, onNavigate, onOpenApply }) => {
-  const { faqs, siteConfig } = useCMS();
+  const { faqs } = useCMS();
+  const { siteConfig } = useSiteConfig();
   const pageCfg = siteConfig?.pages?.[pageType] || {};
   const [openFaq, setOpenFaq] = useState('faq-01');
 

@@ -222,9 +222,12 @@ exports.createUser = async (req, res) => {
     });
 
     const publicUser = toPublicUser(createdUser);
+    req._auditLogged = true;
     await recordAudit({
       actor: req.user,
       action: 'USER_CREATE',
+      method: req.method,
+      path: req.originalUrl,
       target: publicUser,
       details: `Invited user ${publicUser.email} with role ${publicUser.role}`
     });
@@ -377,9 +380,12 @@ exports.changeUserRole = async (req, res) => {
       target.role = nextRole;
       await target.save();
       const publicTarget = toPublicUser(target);
+      req._auditLogged = true;
       await recordAudit({
         actor: req.user,
         action: 'ROLE_CHANGE',
+        method: req.method,
+        path: req.originalUrl,
         target: publicTarget,
         details: `Role changed from ${prevRole} to ${nextRole}`
       });
@@ -423,9 +429,12 @@ exports.deleteUser = async (req, res) => {
 
     if (deletedUser) {
       const publicTarget = toPublicUser(deletedUser);
+      req._auditLogged = true;
       await recordAudit({
         actor: req.user,
         action: 'USER_DELETE',
+        method: req.method,
+        path: req.originalUrl,
         target: publicTarget,
         details: `Deleted user ${publicTarget.email} (${publicTarget.userId})`
       });

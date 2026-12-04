@@ -1,5 +1,5 @@
 import React from 'react';
-import { useCMS } from '../context/CMSContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
 import { Hero } from '../components/Hero';
 import { StatsBanner } from '../components/StatsBanner';
 import { AboutSection } from '../components/AboutSection';
@@ -23,7 +23,7 @@ const DEFAULT_ORDER = [
 ];
 
 export const HomePage = ({ onNavigate, onSelectOperator }) => {
-  const { siteConfig } = useCMS();
+  const { siteConfig } = useSiteConfig();
   const order = siteConfig?.homeSectionsOrder || DEFAULT_ORDER;
   const sections = siteConfig?.sections || {};
 

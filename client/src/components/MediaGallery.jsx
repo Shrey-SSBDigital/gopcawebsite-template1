@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useCMS } from '../context/CMSContext';
+import { useSiteConfig } from '../context/SiteConfigContext';
 import { formatDateDDMMYYYY } from '../utils/dateFormat';
 import {
   Image as ImageIcon,
@@ -14,7 +15,8 @@ import {
 } from 'lucide-react';
 
 export const MediaGallery = ({ mediaType = 'photos', onNavigate }) => {
-  const { albums = [], banners = [], videos = [], siteConfig } = useCMS();
+  const { albums = [], banners = [], videos = [] } = useCMS();
+  const { siteConfig } = useSiteConfig();
   const pageCfg = siteConfig?.pages?.[mediaType === 'photos' ? 'photos' : 'videos'] || {};
   const [selectedAlbumId, setSelectedAlbumId] = useState('all');
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
