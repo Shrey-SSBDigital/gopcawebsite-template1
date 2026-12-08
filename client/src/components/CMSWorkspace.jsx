@@ -92,18 +92,18 @@ export const CMSWorkspace = ({
       items: [
         { id: 'operator', label: 'Active Operator', count: counts.individualFarmers, icon: Users },
         { id: 'ics', label: 'Active ICS Grower Group', count: counts.growerGroups, icon: FileSpreadsheet },
-        { id: 'suspended', label: 'Suspended Operators', icon: AlertTriangle },
-        { id: 'terminated', label: 'Terminated Operators', icon: Ban },
-        { id: 'discontinued', label: 'Discontinued Operators', icon: PauseCircle },
+        { id: 'suspended', label: 'Suspended Operators', count: counts.suspendedCount, icon: AlertTriangle },
+        { id: 'terminated', label: 'Terminated Operators', count: counts.terminatedCount, icon: Ban },
+        { id: 'discontinued', label: 'Discontinued Operators', count: counts.discontinuedCount, icon: PauseCircle },
         { id: 'inputs', label: 'Approved Inputs', count: counts.approvedInputs, icon: FlaskConical },
-        { id: 'inspection-plan', label: 'Inspection Plans', icon: Calendar }
+        { id: 'inspection-plan', label: 'Inspection Plans', count: counts.inspectionPlansCount, icon: Calendar }
       ]
     },
     {
       group: 'Directory & Governance',
       items: [
         { id: 'staff', label: 'Personnel & Staff', count: counts.staffCount, icon: UserCheck },
-        { id: 'board', label: 'Governing Board', icon: ShieldCheck }
+        { id: 'board', label: 'Governing Board', count: counts.governingBoardCount, icon: ShieldCheck }
       ]
     },
     {
@@ -111,16 +111,16 @@ export const CMSWorkspace = ({
       items: [
         { id: 'customizer', label: 'Site Customizer', icon: Palette },
         { id: 'pages', label: 'Page Contents', icon: FileText },
-        { id: 'banners', label: 'Home Banners', icon: ImageIcon },
-        { id: 'albums', label: 'Photo Albums', icon: FolderOpen },
-        { id: 'downloads', label: 'Downloads', icon: Download },
-        { id: 'faqs', label: 'FAQs', icon: HelpCircle }
+        { id: 'banners', label: 'Home Banners', count: counts.bannersCount, icon: ImageIcon },
+        { id: 'albums', label: 'Photo Albums', count: counts.albumsCount, icon: FolderOpen },
+        { id: 'downloads', label: 'Downloads', count: counts.downloadsCount, icon: Download },
+        { id: 'faqs', label: 'FAQs', count: counts.faqsCount, icon: HelpCircle }
       ]
     },
     {
       group: 'Grievances & System',
       items: [
-        { id: 'inquiries', label: 'Inquiries', icon: Mail },
+        { id: 'inquiries', label: 'Inquiries', count: counts.inquiriesCount, icon: Mail },
         ...(isAdmin
           ? [
               { id: 'users', label: 'Users', icon: Users },

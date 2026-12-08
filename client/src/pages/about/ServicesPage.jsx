@@ -66,6 +66,13 @@ export const ServicesPage = ({ onNavigate }) => {
             ))}
           </div>
         </div>
+
+        {(data.sections || []).map((sec, idx) => (
+          <div key={idx} className="bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-10 shadow-sm space-y-3">
+            {sec.title && <h2 className="font-serif text-2xl font-bold text-[#18231C]">{sec.title}</h2>}
+            {sec.paragraph && <p className="text-sm text-[#4E5C52] leading-relaxed whitespace-pre-line">{sec.paragraph}</p>}
+          </div>
+        ))}
       </div>
     </PageShell>
   );

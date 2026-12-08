@@ -52,6 +52,12 @@
   scrollbar-width: none;
 }
 
+@keyframes gopcaPreload {
+  0% { transform: translateX(-100%); width: 35%; }
+  50% { transform: translateX(85%); width: 55%; }
+  100% { transform: translateX(300%); width: 35%; }
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

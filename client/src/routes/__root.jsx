@@ -2,10 +2,8 @@ import React, { createContext, useContext, useState } from 'react';
 import { createRootRoute, Outlet, useNavigate } from '@tanstack/react-router';
 import { Toaster, toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
-import { useSiteConfig } from '../context/SiteConfigContext';
 import { OperatorModal } from '../components/OperatorModal';
 import { AdminLoginModal } from '../components/AdminLoginModal';
-import { PageLoader } from '../components/PageLoader';
 
 const AppModalContext = createContext({
   handleOpenAdminCMS: () => {},
@@ -16,10 +14,8 @@ export const useAppModals = () => useContext(AppModalContext);
 
 function RootComponent() {
   const { currentUser } = useAuth();
-  const { siteConfig } = useSiteConfig();
   const navigate = useNavigate();
 
-  const [isPageLoading, setIsPageLoading] = useState(() => siteConfig?.branding?.loaderEnabled !== false);
   const [selectedOperator, setSelectedOperator] = useState(null);
   const [isAdminLoginModalOpen, setIsAdminLoginModalOpen] = useState(false);
 
@@ -33,8 +29,6 @@ function RootComponent() {
 
   return (
     <AppModalContext.Provider value={{ handleOpenAdminCMS, setSelectedOperator }}>
-      {isPageLoading && <PageLoader onLoaded={() => setIsPageLoading(false)} />}
-
       <Outlet />
 
       <OperatorModal

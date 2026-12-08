@@ -1,27 +1,29 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
-import { useSiteConfig } from '../../context/SiteConfigContext';
 import { PageShell } from '../../components/common/PageShell';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { usePagination, TablePagination } from '../../components/common/TablePagination';
 
 export const TerminatedOperatorsPage = ({ onNavigate }) => {
-  const { siteConfig } = useSiteConfig();
+  const [pageCfg, setPageCfg] = useState({});
   const [terminatedOps, setTerminatedOps] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setLoading(true);
-    api.getStatusOperators('terminated')
-      .then((res) => {
+    Promise.all([
+      api.getStatusOperators('terminated'),
+      api.getPageContent('terminated').catch(() => null)
+    ])
+      .then(([res, pageRes]) => {
         if (Array.isArray(res?.records)) setTerminatedOps(res.records);
+        if (pageRes?.page) setPageCfg(pageRes.page);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 
   const pagination = usePagination(terminatedOps, 15, 'terminated');
-  const pageCfg = siteConfig?.pages?.terminated || {};
 
   if (loading) {
     return <LoadingSpinner fullScreen message="Loading terminated operators..." />;

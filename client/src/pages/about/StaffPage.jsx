@@ -6,14 +6,19 @@ import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { usePagination, TablePagination } from '../../components/common/TablePagination';
 
 export const StaffPage = ({ onNavigate }) => {
+  const [pageCfg, setPageCfg] = useState({});
   const [staff, setStaff] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setLoading(true);
-    api.getStaff()
-      .then((res) => {
+    Promise.all([
+      api.getStaff(),
+      api.getPageContent('staff').catch(() => null)
+    ])
+      .then(([res, pageRes]) => {
         if (Array.isArray(res?.staff)) setStaff(res.staff);
+        if (pageRes?.page) setPageCfg(pageRes.page);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -30,10 +35,10 @@ export const StaffPage = ({ onNavigate }) => {
       <div className="space-y-8">
         <div className="max-w-3xl">
           <h1 className="font-serif text-3xl sm:text-5xl font-normal text-[#17221A] leading-tight mb-2">
-            Personnel &amp; Staff Directory
+            {pageCfg.title || 'Personnel & Staff Directory'}
           </h1>
           <p className="text-sm sm:text-base text-[#46544A] leading-relaxed">
-            Directory of executive leadership, quality managers, technical evaluators, and certified organic field inspectors stationed across Gujarat headquarters.
+            {pageCfg.subtitle || 'Directory of executive leadership, quality managers, technical evaluators, and certified organic field inspectors stationed across Gujarat headquarters.'}
           </p>
         </div>
 

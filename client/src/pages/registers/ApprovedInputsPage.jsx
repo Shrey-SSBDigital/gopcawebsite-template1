@@ -1,23 +1,26 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Search } from 'lucide-react';
 import { api } from '../../services/api';
-import { useSiteConfig } from '../../context/SiteConfigContext';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 import { PageShell } from '../../components/common/PageShell';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { usePagination, TablePagination } from '../../components/common/TablePagination';
 
 export const ApprovedInputsPage = ({ onNavigate }) => {
-  const { siteConfig } = useSiteConfig();
+  const [pageCfg, setPageCfg] = useState({});
   const [approvedInputs, setApprovedInputs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     setLoading(true);
-    api.getInputs()
-      .then((res) => {
+    Promise.all([
+      api.getInputs(),
+      api.getPageContent('approved-inputs').catch(() => null)
+    ])
+      .then(([res, pageRes]) => {
         if (Array.isArray(res?.inputs)) setApprovedInputs(res.inputs);
+        if (pageRes?.page) setPageCfg(pageRes.page);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -48,7 +51,6 @@ export const ApprovedInputsPage = ({ onNavigate }) => {
   }, [approvedInputs, searchTerm]);
 
   const pagination = usePagination(filteredInputs, 10, `approved-inputs|${searchTerm}`);
-  const pageCfg = siteConfig?.pages?.['approved-inputs'] || {};
 
   if (loading) {
     return <LoadingSpinner fullScreen message="Loading approved inputs..." />;

@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Search } from 'lucide-react';
 import { api } from '../../services/api';
-import { useSiteConfig } from '../../context/SiteConfigContext';
 import { districtsList } from '../../data/districts';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 import { PageShell } from '../../components/common/PageShell';
@@ -9,7 +8,7 @@ import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { usePagination, TablePagination } from '../../components/common/TablePagination';
 
 export const ActiveOperatorsPage = ({ onNavigate }) => {
-  const { siteConfig } = useSiteConfig();
+  const [pageCfg, setPageCfg] = useState({});
   const [operators, setOperators] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -17,9 +16,13 @@ export const ActiveOperatorsPage = ({ onNavigate }) => {
 
   useEffect(() => {
     setLoading(true);
-    api.getOperators()
-      .then((res) => {
+    Promise.all([
+      api.getOperators(),
+      api.getPageContent('active-individual').catch(() => null)
+    ])
+      .then(([res, pageRes]) => {
         if (Array.isArray(res?.operators)) setOperators(res.operators);
+        if (pageRes?.page) setPageCfg(pageRes.page);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -42,7 +45,6 @@ export const ActiveOperatorsPage = ({ onNavigate }) => {
   }, [operators, searchTerm, selectedDistrict]);
 
   const pagination = usePagination(filteredIndividual, 15, `active-individual|${searchTerm}|${selectedDistrict}`);
-  const pageCfg = siteConfig?.pages?.['active-individual'] || {};
 
   if (loading) {
     return <LoadingSpinner fullScreen message="Loading active operators..." />;

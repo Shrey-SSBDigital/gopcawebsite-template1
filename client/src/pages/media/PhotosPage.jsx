@@ -1,12 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { FolderOpen, X, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import { api } from '../../services/api';
-import { useSiteConfig } from '../../context/SiteConfigContext';
 import { PageShell } from '../../components/common/PageShell';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 
 export const PhotosPage = ({ onNavigate }) => {
-  const { siteConfig } = useSiteConfig();
+  const [pageCfg, setPageCfg] = useState({});
   const [albums, setAlbums] = useState([]);
   const [banners, setBanners] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -15,16 +14,18 @@ export const PhotosPage = ({ onNavigate }) => {
 
   useEffect(() => {
     setLoading(true);
-    api.getAlbums()
-      .then((res) => {
+    Promise.all([
+      api.getAlbums(),
+      api.getPageContent('photos').catch(() => null)
+    ])
+      .then(([res, pageRes]) => {
         if (Array.isArray(res?.albums)) setAlbums(res.albums);
         if (Array.isArray(res?.banners)) setBanners(res.banners);
+        if (pageRes?.page) setPageCfg(pageRes.page);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
-
-  const pageCfg = siteConfig?.pages?.photos || {};
 
   const bannerAlbum = banners.length > 0
     ? {

@@ -16,25 +16,42 @@
   </head>
   <body class="bg-[#FAF8F5] text-[#1F2621] antialiased selection:bg-[#1B3826] selection:text-[#FAF8F5]">
     <div id="root">
-      <div style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background-color:#FAF8F5;font-family:'Plus Jakarta Sans',sans-serif;z-index:9999;">
-        <div style="width:104px;height:104px;border-radius:50%;background:#ffffff;border:1px solid #DFD8CC;padding:8px;box-shadow:0 12px 30px rgba(0,0,0,0.06);display:flex;align-items:center;justify-content:center;margin-bottom:20px;">
-          <img src="/images/gopca_logo.png" alt="GOPCA Logo" style="width:100%;height:100%;object-fit:contain;border-radius:50%;" />
-        </div>
-        <div style="font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;font-weight:600;color:#17221A;letter-spacing:-0.02em;text-align:center;padding:0 16px;">
-          Gujarat Organic Products Certification Agency
-        </div>
-        <div style="font-size:11px;font-weight:600;color:#8C6D37;text-transform:uppercase;letter-spacing:0.2em;margin-top:6px;">
-          GOPCA · Government of Gujarat
-        </div>
-        <div style="width:180px;height:4px;background:#E5DFD4;border-radius:9999px;margin-top:24px;overflow:hidden;position:relative;">
-          <div style="width:60px;height:100%;background:#1B3826;border-radius:9999px;animation:gopcaPreload 1.2s infinite ease-in-out;"></div>
+      <div style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background-color:#FAF8F5;font-family:'Plus Jakarta Sans',sans-serif;z-index:50;">
+        <div style="position:relative;z-index:10;display:flex;flex-direction:column;align-items:center;padding:0 16px;text-align:center;max-width:28rem;width:100%;">
+          <div style="position:relative;margin-bottom:24px;">
+            <div style="position:absolute;inset:-10px;border-radius:9999px;border:2px dashed rgba(140,109,55,0.4);animation:gopcaSpin 12s linear infinite;"></div>
+            <div style="position:absolute;inset:-20px;border-radius:9999px;border:1px solid rgba(27,56,38,0.15);animation:gopcaSpin 20s linear infinite reverse;"></div>
+            <div style="position:relative;width:104px;height:104px;border-radius:50%;background:#ffffff;border:1px solid #DFD8CC;padding:8px;box-shadow:0 20px 25px -5px rgba(0,0,0,0.1);display:flex;align-items:center;justify-content:center;">
+              <img src="/images/gopca_logo.png" alt="GOPCA Official Logo" style="width:100%;height:100%;object-fit:contain;border-radius:50%;" />
+            </div>
+          </div>
+          <div style="font-family:'Cormorant Garamond',Georgia,serif;font-size:28px;font-weight:500;color:#17221A;letter-spacing:-0.02em;line-height:1.25;">
+            Gujarat Organic Products Certification Agency
+          </div>
+          <div style="font-size:11px;font-weight:600;color:#8C6D37;text-transform:uppercase;letter-spacing:0.2em;margin-top:8px;">
+            GOPCA · Government of Gujarat
+          </div>
+          <div style="width:256px;height:6px;background:#E5DFD4;border-radius:9999px;margin-top:28px;overflow:hidden;position:relative;box-shadow:inset 0 2px 4px rgba(0,0,0,0.06);">
+            <div style="height:100%;background:linear-gradient(to right,#1B3826,#2D5A3C,#8C6D37);border-radius:9999px;animation:gopcaPreload 1.2s infinite ease-in-out;"></div>
+          </div>
+          <div style="font-size:11px;color:#556358;margin-top:10px;">
+            Loading portal data...
+          </div>
+          <div style="font-size:10px;color:#7E8C82;margin-top:32px;line-height:1.6;">
+            Department of Agriculture, Farmers Welfare &amp; Co-operation<br />
+            Societies Registration Act, 1860 · Government of Gujarat
+          </div>
         </div>
       </div>
       <style>
+        @keyframes gopcaSpin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
         @keyframes gopcaPreload {
-          0% { transform: translateX(-100%); width: 40px; }
-          50% { transform: translateX(60px); width: 80px; }
-          100% { transform: translateX(200px); width: 40px; }
+          0% { transform: translateX(-100%); width: 35%; }
+          50% { transform: translateX(85%); width: 55%; }
+          100% { transform: translateX(300%); width: 35%; }
         }
       </style>
     </div>

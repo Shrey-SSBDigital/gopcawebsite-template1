@@ -74,8 +74,47 @@ export const HomePage = ({ onSelectOperator }) => {
         return <DownloadsSection key={key} initialDownloads={homeData?.downloads || []} />;
       case 'contact':
         return <ContactSection key={key} />;
-      default:
-        return null;
+      default: {
+        const custom = sections[key];
+        if (!custom || (!custom.isCustom && !key.startsWith('custom-'))) return null;
+        return (
+          <section key={key} className="py-16 sm:py-20 bg-[#FAF8F5] border-b border-[#E3DBD0]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+              <div className="max-w-3xl space-y-2">
+                {custom.eyebrow && (
+                  <div className="text-xs uppercase tracking-[0.2em] text-[#8C6D37] font-semibold">
+                    {custom.eyebrow}
+                  </div>
+                )}
+                {custom.title && (
+                  <h2 className="font-serif text-3xl sm:text-4xl font-medium text-[#17221A] leading-tight">
+                    {custom.title}
+                  </h2>
+                )}
+                {custom.paragraph && (
+                  <p className="text-sm sm:text-base text-[#47544B] leading-relaxed">
+                    {custom.paragraph}
+                  </p>
+                )}
+              </div>
+              {Array.isArray(custom.cards) && custom.cards.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {custom.cards.map((card, cIdx) => (
+                    <div key={cIdx} className="bg-white rounded-3xl border border-[#D5CEBF] p-6 shadow-sm space-y-2">
+                      {card.title && (
+                        <h3 className="font-serif text-xl font-bold text-[#18231C]">{card.title}</h3>
+                      )}
+                      {card.description && (
+                        <p className="text-xs sm:text-sm text-[#4E5C52] leading-relaxed">{card.description}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+        );
+      }
     }
   };
 

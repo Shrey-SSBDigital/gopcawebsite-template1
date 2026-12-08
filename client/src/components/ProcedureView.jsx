@@ -282,80 +282,80 @@ export const ProcedureView = () => {
         </div>
 
         {/* Stream Scope Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 no-scrollbar border-b border-[#E3DBD0]">
-          {[
-            { id: 'individual', label: pageCfg.individualTabLabel || 'Individual' },
-            { id: 'ics', label: pageCfg.groupTabLabel || 'Group Certification (ICS)' }
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2.5 text-xs font-semibold uppercase tracking-wider rounded-xl transition-all whitespace-nowrap ${
-                activeTab === tab.id
-                  ? 'bg-[#1B3826] text-white shadow-xs'
-                  : 'bg-white text-[#4A574E] border border-[#DFD8CC] hover:bg-[#F2EDE2]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        {(() => {
+          const tabs =
+            Array.isArray(pageCfg.tabs) && pageCfg.tabs.length > 0
+              ? pageCfg.tabs
+              : [
+                  {
+                    id: 'individual',
+                    label: pageCfg.individualTabLabel || 'Individual',
+                    scopeCode: 'Scope: NPOP-CR-01',
+                    heading: 'Individual Certification Procedure',
+                    badge: '24 to 36 Months Conversion',
+                    sections: pageCfg.individualSections || INDIVIDUAL_SECTIONS
+                  },
+                  {
+                    id: 'ics',
+                    label: pageCfg.groupTabLabel || 'Group Certification (ICS)',
+                    scopeCode: 'Scope: NPOP-ICS-02',
+                    heading: 'PROCEDURE FOR GROWER GROUP CERTIFICATION',
+                    badge: 'Internal Control System (ICS)',
+                    sections: pageCfg.groupSections || GROUP_SECTIONS
+                  }
+                ];
+          const currentTab = tabs.find((t) => t.id === activeTab) || tabs[0];
 
-        {/* Content Details */}
-        <div className="space-y-12">
-          {activeTab === 'individual' && (
-            <div className="space-y-8">
-              <div className="bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-10 shadow-sm space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDE7DC] pb-4">
-                  <div>
-                    <span className="text-[10px] font-mono uppercase text-[#8C6D37] font-bold">
-                      Scope: NPOP-CR-01
-                    </span>
-                    <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#18231C]">
-                      Individual Certification Procedure
-                    </h2>
-                  </div>
-                  <span className="px-3 py-1 rounded bg-[#EBF2ED] text-[#1B3826] font-semibold text-xs border border-[#CCE0D3]">
-                    24 to 36 Months Conversion
-                  </span>
-                </div>
-
-                <div className="space-y-4">
-                  {(pageCfg.individualSections || INDIVIDUAL_SECTIONS).map((section, idx) => (
-                    <SectionCard key={idx} section={section} />
-                  ))}
-                </div>
+          return (
+            <>
+              <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 no-scrollbar border-b border-[#E3DBD0]">
+                {tabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`px-4 py-2.5 text-xs font-semibold uppercase tracking-wider rounded-xl transition-all whitespace-nowrap ${
+                      currentTab?.id === tab.id
+                        ? 'bg-[#1B3826] text-white shadow-xs'
+                        : 'bg-white text-[#4A574E] border border-[#DFD8CC] hover:bg-[#F2EDE2]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
               </div>
-            </div>
-          )}
 
-          {activeTab === 'ics' && (
-            <div className="space-y-8">
-              <div className="bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-10 shadow-sm space-y-6">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDE7DC] pb-4">
-                  <div>
-                    <span className="text-[10px] font-mono uppercase text-[#8C6D37] font-bold">
-                      Scope: NPOP-ICS-02
-                    </span>
-                    <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#18231C]">
-                      PROCEDURE FOR GROWER GROUP CERTIFICATION
-                    </h2>
+              {currentTab && (
+                <div className="space-y-8">
+                  <div className="bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-10 shadow-sm space-y-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EDE7DC] pb-4">
+                      <div>
+                        {currentTab.scopeCode && (
+                          <span className="text-[10px] font-mono uppercase text-[#8C6D37] font-bold">
+                            {currentTab.scopeCode}
+                          </span>
+                        )}
+                        <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#18231C]">
+                          {currentTab.heading || currentTab.label}
+                        </h2>
+                      </div>
+                      {currentTab.badge && (
+                        <span className="px-3 py-1 rounded bg-[#EBF2ED] text-[#1B3826] font-semibold text-xs border border-[#CCE0D3]">
+                          {currentTab.badge}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="space-y-4">
+                      {(currentTab.sections || []).map((section, idx) => (
+                        <SectionCard key={idx} section={section} />
+                      ))}
+                    </div>
                   </div>
-                  <span className="px-3 py-1 rounded bg-[#EBF2ED] text-[#1B3826] font-semibold text-xs border border-[#CCE0D3]">
-                    Internal Control System (ICS)
-                  </span>
                 </div>
-
-                <div className="space-y-4">
-                  {(pageCfg.groupSections || GROUP_SECTIONS).map((section, idx) => (
-                    <SectionCard key={idx} section={section} />
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-        </div>
+              )}
+            </>
+          );
+        })()}
       </div>
     </div>
   );

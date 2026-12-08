@@ -1,27 +1,29 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
-import { useSiteConfig } from '../../context/SiteConfigContext';
 import { PageShell } from '../../components/common/PageShell';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { usePagination, TablePagination } from '../../components/common/TablePagination';
 
 export const SuspendedOperatorsPage = ({ onNavigate }) => {
-  const { siteConfig } = useSiteConfig();
+  const [pageCfg, setPageCfg] = useState({});
   const [suspendedOps, setSuspendedOps] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setLoading(true);
-    api.getStatusOperators('suspended')
-      .then((res) => {
+    Promise.all([
+      api.getStatusOperators('suspended'),
+      api.getPageContent('suspended').catch(() => null)
+    ])
+      .then(([res, pageRes]) => {
         if (Array.isArray(res?.records)) setSuspendedOps(res.records);
+        if (pageRes?.page) setPageCfg(pageRes.page);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 
   const pagination = usePagination(suspendedOps, 15, 'suspended');
-  const pageCfg = siteConfig?.pages?.suspended || {};
 
   if (loading) {
     return <LoadingSpinner fullScreen message="Loading suspended operators..." />;

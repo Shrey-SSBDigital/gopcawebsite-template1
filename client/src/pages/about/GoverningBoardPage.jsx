@@ -6,14 +6,19 @@ import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { usePagination, TablePagination } from '../../components/common/TablePagination';
 
 export const GoverningBoardPage = ({ onNavigate }) => {
+  const [pageCfg, setPageCfg] = useState({});
   const [governingBoard, setGoverningBoard] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setLoading(true);
-    api.getGoverningBoard()
-      .then((res) => {
+    Promise.all([
+      api.getGoverningBoard(),
+      api.getPageContent('governing-board').catch(() => null)
+    ])
+      .then(([res, pageRes]) => {
         if (Array.isArray(res?.governingBoard)) setGoverningBoard(res.governingBoard);
+        if (pageRes?.page) setPageCfg(pageRes.page);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -30,10 +35,10 @@ export const GoverningBoardPage = ({ onNavigate }) => {
       <div className="space-y-8">
         <div className="max-w-3xl">
           <h1 className="font-serif text-3xl sm:text-5xl font-normal text-[#17221A] leading-tight mb-2">
-            Governing Board of Gujarat
+            {pageCfg.title || 'Governing Board of Gujarat'}
           </h1>
           <p className="text-sm sm:text-base text-[#46544A] leading-relaxed">
-            The apex policymaking authority of GOPCA, composed of senior administrative leadership from the Government of Gujarat.
+            {pageCfg.subtitle || 'The apex policymaking authority of GOPCA, composed of senior administrative leadership from the Government of Gujarat.'}
           </p>
         </div>
 

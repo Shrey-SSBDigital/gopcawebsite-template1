@@ -1,28 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../../services/api';
-import { useSiteConfig } from '../../context/SiteConfigContext';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 import { PageShell } from '../../components/common/PageShell';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { usePagination, TablePagination } from '../../components/common/TablePagination';
 
 export const DiscontinuedOperatorsPage = ({ onNavigate }) => {
-  const { siteConfig } = useSiteConfig();
+  const [pageCfg, setPageCfg] = useState({});
   const [discontinuedOps, setDiscontinuedOps] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setLoading(true);
-    api.getStatusOperators('discontinued')
-      .then((res) => {
+    Promise.all([
+      api.getStatusOperators('discontinued'),
+      api.getPageContent('discontinued').catch(() => null)
+    ])
+      .then(([res, pageRes]) => {
         if (Array.isArray(res?.records)) setDiscontinuedOps(res.records);
+        if (pageRes?.page) setPageCfg(pageRes.page);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 
   const pagination = usePagination(discontinuedOps, 25, 'discontinued');
-  const pageCfg = siteConfig?.pages?.discontinued || {};
 
   if (loading) {
     return <LoadingSpinner fullScreen message="Loading discontinued operators..." />;

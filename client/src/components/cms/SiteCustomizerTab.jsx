@@ -4,7 +4,6 @@ import {
   Type,
   Image as ImageIcon,
   LayoutTemplate,
-  FileText,
   Navigation,
   Save,
   RotateCcw,
@@ -15,7 +14,8 @@ import {
   EyeOff,
   CheckCircle2,
   AlertCircle,
-  ChevronDown
+  Plus,
+  Trash2
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useSiteConfig } from '../../context/SiteConfigContext';
@@ -26,14 +26,12 @@ import {
   mergeSiteConfig,
   buildGoogleFontsUrl
 } from '../../data/defaultSiteConfig';
-import { InnerPageContentEditor } from './InnerPageContentEditor';
 
 const SUB_TABS = [
   { id: 'branding', label: 'Branding & Logos', icon: ImageIcon },
   { id: 'typography', label: 'Fonts & Colors', icon: Palette },
   { id: 'navfooter', label: 'Header & Footer', icon: Navigation },
-  { id: 'homesections', label: 'Home Sections', icon: LayoutTemplate },
-  { id: 'innerpages', label: 'Inner Pages', icon: FileText }
+  { id: 'homesections', label: 'Home Sections', icon: LayoutTemplate }
 ];
 
 const SECTION_LABELS = {
@@ -46,34 +44,6 @@ const SECTION_LABELS = {
   downloads: 'Documents & Prescribed Forms',
   circulars: 'Gazette Circulars & Notifications',
   contact: 'Directorate Contact & Inquiry Form'
-};
-
-const PAGE_LABELS = {
-  about: 'About Agency Profile',
-  'governing-board': 'Governing Board',
-  staff: 'Personnel & Staff',
-  services: 'Statutory Services',
-  policy: 'Quality & Impartiality Policy',
-  accreditation: 'APEDA Accreditation',
-  certification: 'Certification Procedure',
-  'internal-standard': 'GOPCA Internal Standards',
-  'npop-standard': 'NPOP 8th Edition Directives',
-  'other-standards': 'Other Standards (EU / USDA / FSSAI)',
-  photos: 'Photo Gallery & Albums',
-  videos: 'Video Documentaries',
-  'active-individual': "Active Operator's List (Individual)",
-  'active-ics': "Active Operator's List (ICS)",
-  'approved-inputs': 'Approved Inputs List',
-  'inspection-plan': 'Annual Inspection Plan',
-  suspended: 'Suspended Operators List',
-  terminated: 'Terminated Operators List',
-  discontinued: 'Discontinued Operators List',
-  inquiry: 'Inquiry & Grievance Portal',
-  'payment-qr': 'Fee Payment & QR Code',
-  'ics-circular': 'ICS Circular (NPOP 2024)',
-  'organic-farming': 'Organic Farming Details',
-  rti: 'RTI Disclosures',
-  faq: 'Statutory FAQ'
 };
 
 // Reusable Save & Reset button pair shown at the top-right of every section card
@@ -107,8 +77,6 @@ export const SiteCustomizerTab = () => {
   const [draft, setDraft] = useState(() => mergeSiteConfig(siteConfig));
   const [activeTab, setActiveTab] = useState('branding');
   const [activeSectionKey, setActiveSectionKey] = useState('hero');
-  const [activePageKey, setActivePageKey] = useState('about');
-  const [pageDropdownOpen, setPageDropdownOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
   const [resetModal, setResetModal] = useState(null); // { id, label } for confirmation modal
@@ -182,7 +150,7 @@ export const SiteCustomizerTab = () => {
     setIsSaving(true);
     setStatusMessage(null);
     try {
-      const updated = await resetSection(draft, id, activeSectionKey, activePageKey);
+      const updated = await resetSection(draft, id, activeSectionKey);
       setDraft(updated);
       setStatusMessage({
         type: 'success',
@@ -226,7 +194,8 @@ export const SiteCustomizerTab = () => {
   };
 
   const statsItems = draft.sections?.stats?.items || stats || [];
-  const activePageCfg = draft.pages?.[activePageKey] || { eyebrow: '', title: '', subtitle: '' };
+  const activeSection = draft.sections?.[activeSectionKey] || {};
+  const isCustomSection = Boolean(activeSection.isCustom || activeSectionKey.startsWith('custom-'));
 
   return (
     <div className="space-y-6">
@@ -819,11 +788,37 @@ export const SiteCustomizerTab = () => {
           <div className="lg:col-span-5 bg-white rounded-3xl border border-[#D5CEBF] p-5 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-serif text-lg font-bold text-[#18231C]">Section Order &amp; Visibility</h3>
-              <SaveResetButtons
-                isSaving={isSaving}
-                onSave={() => handleSaveChanges(draft)}
-                onReset={() => setResetModal({ id: 'homeOrder', label: 'Section Order & Visibility' })}
-              />
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const newKey = `custom-${Date.now()}`;
+                    updateFormData((d) => {
+                      if (!Array.isArray(d.homeSectionsOrder)) d.homeSectionsOrder = [];
+                      d.homeSectionsOrder.push(newKey);
+                      if (!d.sections) d.sections = {};
+                      d.sections[newKey] = {
+                        visible: true,
+                        isCustom: true,
+                        eyebrow: '',
+                        title: 'New Custom Section',
+                        paragraph: '',
+                        cards: []
+                      };
+                    });
+                    setActiveSectionKey(newKey);
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-semibold text-[#1B3826] bg-[#EBF2ED] rounded-lg hover:bg-[#DCE8E0]"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Add Section</span>
+                </button>
+                <SaveResetButtons
+                  isSaving={isSaving}
+                  onSave={() => handleSaveChanges(draft)}
+                  onReset={() => setResetModal({ id: 'homeOrder', label: 'Section Order & Visibility' })}
+                />
+              </div>
             </div>
             <p className="text-[11px] text-[#6A786F]">Click a section to edit its texts, toggle visibility, or reorder.</p>
 
@@ -844,7 +839,7 @@ export const SiteCustomizerTab = () => {
                   >
                     <div className="min-w-0">
                       <div className="text-xs font-semibold text-[#18231C] truncate">
-                        {idx + 1}. {SECTION_LABELS[key] || key}
+                        {idx + 1}. {sec.isCustom || key.startsWith('custom-') ? (sec.title || 'Custom Section') : (SECTION_LABELS[key] || key)}
                       </div>
                       <div className="text-[10px] text-[#6A786F]">
                         {isVisible ? 'Visible on Home Page' : 'Hidden'}
@@ -887,6 +882,22 @@ export const SiteCustomizerTab = () => {
                       >
                         {isVisible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
                       </button>
+                      {(sec.isCustom || key.startsWith('custom-')) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateFormData((d) => {
+                              d.homeSectionsOrder = (d.homeSectionsOrder || []).filter((k) => k !== key);
+                              if (d.sections) delete d.sections[key];
+                            });
+                            if (activeSectionKey === key) setActiveSectionKey('hero');
+                          }}
+                          className="p-1.5 rounded-lg border bg-rose-50 border-rose-200 text-rose-700"
+                          title="Delete Section"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
@@ -898,7 +909,7 @@ export const SiteCustomizerTab = () => {
           <div className="lg:col-span-7 bg-white rounded-3xl border border-[#D5CEBF] p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-serif text-xl font-bold text-[#18231C]">
-                Edit: {SECTION_LABELS[activeSectionKey]}
+                Edit: {isCustomSection ? (activeSection.title || 'Custom Section') : (SECTION_LABELS[activeSectionKey] || activeSectionKey)}
               </h3>
               <SaveResetButtons
                 isSaving={isSaving}
@@ -1177,140 +1188,85 @@ export const SiteCustomizerTab = () => {
                 )}
               </div>
             )}
-          </div>
-        </div>
-      )}
 
-      {/* 5. INNER PAGES */}
-      {activeTab === 'innerpages' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Mobile & Tablet/iPad Custom Dropdown */}
-          <div className="lg:hidden bg-white rounded-3xl border border-[#D5CEBF] p-4 space-y-2 relative">
-            <label className="text-xs font-bold text-[#18231C] block">Select Page to Customize</label>
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setPageDropdownOpen((prev) => !prev)}
-                className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs font-semibold text-[#18231C] text-left focus:outline-none focus:border-[#1B3826]"
-              >
-                <span className="truncate">{PAGE_LABELS[activePageKey]}</span>
-                <ChevronDown
-                  className={`w-4 h-4 text-[#8C6D37] shrink-0 transition-transform ${
-                    pageDropdownOpen ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
-
-              {pageDropdownOpen && (
-                <div className="absolute left-0 right-0 mt-1.5 max-h-64 overflow-y-auto rounded-2xl bg-white border border-[#D5CEBF] shadow-xl p-1.5 z-30 space-y-1">
-                  {Object.keys(PAGE_LABELS).map((pKey) => (
+            {isCustomSection && (
+              <div className="space-y-4">
+                <div>
+                  <label className="text-[11px] font-semibold text-[#526055] block mb-1">Eyebrow / Kicker</label>
+                  <input
+                    type="text"
+                    value={activeSection.eyebrow || ''}
+                    onChange={(e) => updateFormData((d) => { d.sections[activeSectionKey].eyebrow = e.target.value; })}
+                    className="w-full px-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-[#526055] block mb-1">Section Title</label>
+                  <input
+                    type="text"
+                    value={activeSection.title || ''}
+                    onChange={(e) => updateFormData((d) => { d.sections[activeSectionKey].title = e.target.value; })}
+                    className="w-full px-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="text-[11px] font-semibold text-[#526055] block mb-1">Paragraph</label>
+                  <textarea
+                    rows={4}
+                    value={activeSection.paragraph || ''}
+                    onChange={(e) => updateFormData((d) => { d.sections[activeSectionKey].paragraph = e.target.value; })}
+                    className="w-full px-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs resize-y"
+                  />
+                </div>
+                <div className="space-y-2 pt-2 border-t border-[#EDE7DC]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-[#18231C]">Cards ({(activeSection.cards || []).length})</span>
                     <button
-                      key={pKey}
                       type="button"
-                      onClick={() => {
-                        setActivePageKey(pKey);
-                        setPageDropdownOpen(false);
-                      }}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
-                        activePageKey === pKey
-                          ? 'bg-[#1B3826] text-white font-semibold'
-                          : 'text-[#4A574E] hover:bg-[#FAF8F5]'
-                      }`}
+                      onClick={() =>
+                        updateFormData((d) => {
+                          if (!Array.isArray(d.sections[activeSectionKey].cards)) {
+                            d.sections[activeSectionKey].cards = [];
+                          }
+                          d.sections[activeSectionKey].cards.push({ title: 'New Card', description: '' });
+                        })
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EBF2ED] text-[#1B3826] text-[11px] font-semibold"
                     >
-                      {PAGE_LABELS[pKey]}
+                      <Plus className="w-3 h-3" /> Add Card
                     </button>
+                  </div>
+                  {(activeSection.cards || []).map((card, cIdx) => (
+                    <div key={cIdx} className="p-3 bg-[#FAF8F5] rounded-2xl border border-[#DFD8CC] space-y-2">
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="text"
+                          value={card.title || ''}
+                          onChange={(e) => updateFormData((d) => { d.sections[activeSectionKey].cards[cIdx].title = e.target.value; })}
+                          placeholder="Card Title"
+                          className="flex-1 px-2.5 py-1.5 bg-white border border-[#DFD8CC] rounded-lg text-xs font-semibold"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => updateFormData((d) => { d.sections[activeSectionKey].cards.splice(cIdx, 1); })}
+                          className="p-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200"
+                          title="Delete Card"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <textarea
+                        rows={2}
+                        value={card.description || ''}
+                        onChange={(e) => updateFormData((d) => { d.sections[activeSectionKey].cards[cIdx].description = e.target.value; })}
+                        placeholder="Card description..."
+                        className="w-full px-2.5 py-1.5 bg-white border border-[#DFD8CC] rounded-lg text-xs resize-y"
+                      />
+                    </div>
                   ))}
                 </div>
-              )}
-            </div>
-          </div>
-
-          {/* Desktop / Laptop Full-Height Sidebar List */}
-          <div className="hidden lg:block lg:col-span-4 bg-white rounded-3xl border border-[#D5CEBF] p-5 space-y-2">
-            <h3 className="font-serif text-lg font-bold text-[#18231C] mb-2">Select Page</h3>
-            {Object.keys(PAGE_LABELS).map((pKey) => (
-              <button
-                key={pKey}
-                type="button"
-                onClick={() => setActivePageKey(pKey)}
-                className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium border transition-colors ${
-                  activePageKey === pKey
-                    ? 'bg-[#1B3826] text-white border-[#1B3826]'
-                    : 'bg-[#FAF8F5] text-[#4A574E] border-[#DFD8CC] hover:bg-[#EDE7DC]'
-                }`}
-              >
-                {PAGE_LABELS[pKey]}
-              </button>
-            ))}
-          </div>
-
-          <div className="lg:col-span-8 bg-white rounded-3xl border border-[#D5CEBF] p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-serif text-xl font-bold text-[#18231C]">
-                Page Header: {PAGE_LABELS[activePageKey]}
-              </h3>
-              <SaveResetButtons
-                isSaving={isSaving}
-                onSave={() => handleSaveChanges(draft)}
-                onReset={() => setResetModal({ id: 'innerPage', label: PAGE_LABELS[activePageKey] || activePageKey })}
-              />
-            </div>
-
-            <div>
-              <label className="text-[11px] font-semibold text-[#526055] block mb-1">Eyebrow Label</label>
-              <input
-                type="text"
-                value={activePageCfg.eyebrow || ''}
-                onChange={(e) =>
-                  updateFormData((d) => {
-                    if (!d.pages[activePageKey]) d.pages[activePageKey] = {};
-                    d.pages[activePageKey].eyebrow = e.target.value;
-                  })
-                }
-                className="w-full px-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs"
-              />
-            </div>
-
-            <div>
-              <label className="text-[11px] font-semibold text-[#526055] block mb-1">Page Title (H1)</label>
-              <input
-                type="text"
-                value={activePageCfg.title || ''}
-                onChange={(e) =>
-                  updateFormData((d) => {
-                    if (!d.pages[activePageKey]) d.pages[activePageKey] = {};
-                    d.pages[activePageKey].title = e.target.value;
-                  })
-                }
-                className="w-full px-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs"
-              />
-            </div>
-
-            <div>
-              <label className="text-[11px] font-semibold text-[#526055] block mb-1">Page Subtitle / Description</label>
-              <textarea
-                rows={4}
-                value={activePageCfg.subtitle || ''}
-                onChange={(e) =>
-                  updateFormData((d) => {
-                    if (!d.pages[activePageKey]) d.pages[activePageKey] = {};
-                    d.pages[activePageKey].subtitle = e.target.value;
-                  })
-                }
-                className="w-full px-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs leading-relaxed resize-y"
-              />
-            </div>
-
-            <InnerPageContentEditor
-              pageKey={activePageKey}
-              pageCfg={activePageCfg}
-              updatePage={(fn) =>
-                updateFormData((d) => {
-                  if (!d.pages[activePageKey]) d.pages[activePageKey] = {};
-                  fn(d.pages[activePageKey]);
-                })
-              }
-            />
+              </div>
+            )}
           </div>
         </div>
       )}

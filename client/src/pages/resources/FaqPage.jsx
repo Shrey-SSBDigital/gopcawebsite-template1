@@ -1,27 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { api } from '../../services/api';
-import { useSiteConfig } from '../../context/SiteConfigContext';
 import { PageShell } from '../../components/common/PageShell';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 
 export const FaqPage = ({ onNavigate }) => {
-  const { siteConfig } = useSiteConfig();
+  const [pageCfg, setPageCfg] = useState({});
   const [faqs, setFaqs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [openFaq, setOpenFaq] = useState('faq-01');
 
   useEffect(() => {
     setLoading(true);
-    api.getFAQs()
-      .then((res) => {
+    Promise.all([
+      api.getFAQs(),
+      api.getPageContent('faq').catch(() => null)
+    ])
+      .then(([res, pageRes]) => {
         if (Array.isArray(res?.faqs)) setFaqs(res.faqs);
+        if (pageRes?.page) setPageCfg(pageRes.page);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
-
-  const pageCfg = siteConfig?.pages?.faq || {};
 
   if (loading) {
     return <LoadingSpinner fullScreen message="Loading FAQs..." />;

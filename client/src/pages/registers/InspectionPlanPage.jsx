@@ -1,21 +1,24 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { api } from '../../services/api';
-import { useSiteConfig } from '../../context/SiteConfigContext';
 import { PageShell } from '../../components/common/PageShell';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { usePagination, TablePagination } from '../../components/common/TablePagination';
 
 export const InspectionPlanPage = ({ onNavigate }) => {
-  const { siteConfig } = useSiteConfig();
+  const [pageCfg, setPageCfg] = useState({});
   const [inspectionPlans, setInspectionPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedPlanYear, setSelectedPlanYear] = useState('');
 
   useEffect(() => {
     setLoading(true);
-    api.getInspectionPlans()
-      .then((res) => {
+    Promise.all([
+      api.getInspectionPlans(),
+      api.getPageContent('inspection-plan').catch(() => null)
+    ])
+      .then(([res, pageRes]) => {
         if (Array.isArray(res?.plans)) setInspectionPlans(res.plans);
+        if (pageRes?.page) setPageCfg(pageRes.page);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -32,7 +35,6 @@ export const InspectionPlanPage = ({ onNavigate }) => {
   }, [inspectionPlans, selectedPlanYear]);
 
   const pagination = usePagination(activeInspectionPlan?.rows || [], 12, `inspection-plan|${activeInspectionPlan?.year}`);
-  const pageCfg = siteConfig?.pages?.['inspection-plan'] || {};
 
   if (loading) {
     return <LoadingSpinner fullScreen message="Loading annual inspection plan..." />;

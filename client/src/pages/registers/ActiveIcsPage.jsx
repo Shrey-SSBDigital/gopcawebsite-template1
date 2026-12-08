@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Search } from 'lucide-react';
 import { api } from '../../services/api';
-import { useSiteConfig } from '../../context/SiteConfigContext';
 import { districtsList } from '../../data/districts';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 import { PageShell } from '../../components/common/PageShell';
@@ -9,7 +8,7 @@ import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { usePagination, TablePagination } from '../../components/common/TablePagination';
 
 export const ActiveIcsPage = ({ onNavigate }) => {
-  const { siteConfig } = useSiteConfig();
+  const [pageCfg, setPageCfg] = useState({});
   const [icsList, setIcsList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -17,9 +16,13 @@ export const ActiveIcsPage = ({ onNavigate }) => {
 
   useEffect(() => {
     setLoading(true);
-    api.getICS()
-      .then((res) => {
+    Promise.all([
+      api.getICS(),
+      api.getPageContent('active-ics').catch(() => null)
+    ])
+      .then(([res, pageRes]) => {
         if (Array.isArray(res?.ics)) setIcsList(res.ics);
+        if (pageRes?.page) setPageCfg(pageRes.page);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -41,7 +44,6 @@ export const ActiveIcsPage = ({ onNavigate }) => {
   }, [icsList, searchTerm, selectedDistrict]);
 
   const pagination = usePagination(filteredICS, 15, `active-ics|${searchTerm}|${selectedDistrict}`);
-  const pageCfg = siteConfig?.pages?.['active-ics'] || {};
 
   if (loading) {
     return <LoadingSpinner fullScreen message="Loading active ICS grower groups..." />;

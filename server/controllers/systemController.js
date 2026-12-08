@@ -70,11 +70,36 @@ exports.getHealth = (req, res) => {
 
 exports.getStats = async (req, res) => {
   try {
-    const [ops, icsDocs, staffCount, inputDocs] = await Promise.all([
+    const [
+      ops,
+      icsDocs,
+      staffCount,
+      inputDocs,
+      suspendedCount,
+      terminatedCount,
+      discontinuedCount,
+      inspectionPlansCount,
+      governingBoardCount,
+      bannersCount,
+      albumsCount,
+      downloadsCount,
+      faqsCount,
+      inquiriesCount
+    ] = await Promise.all([
       Operator.find({}, 'totalAreaHectares').lean(),
       ICS.find({}, 'totalAreaHectares').lean(),
       Staff.countDocuments(),
-      ApprovedInput.find({}, 'products').lean()
+      ApprovedInput.find({}, 'products').lean(),
+      OperatorStatusRecord.countDocuments({ listType: 'suspended' }),
+      OperatorStatusRecord.countDocuments({ listType: 'terminated' }),
+      OperatorStatusRecord.countDocuments({ listType: 'discontinued' }),
+      InspectionPlan.countDocuments(),
+      GoverningBoard.countDocuments(),
+      Banner.countDocuments(),
+      Album.countDocuments(),
+      Download.countDocuments(),
+      FAQ.countDocuments(),
+      Inquiry.countDocuments()
     ]);
 
     const opLand = ops.reduce((acc, curr) => acc + (Number(curr.totalAreaHectares) || 0), 0);
@@ -85,7 +110,17 @@ exports.getStats = async (req, res) => {
       totalOperators: ops.length + icsDocs.length,
       individualFarmers: ops.length,
       growerGroups: icsDocs.length,
+      suspendedCount,
+      terminatedCount,
+      discontinuedCount,
+      inspectionPlansCount,
+      governingBoardCount,
       staffCount,
+      bannersCount,
+      albumsCount,
+      downloadsCount,
+      faqsCount,
+      inquiriesCount,
       totalLandHectares: Math.round(opLand + icsLand),
       approvedInputs: approvedInputsCount,
       inputProducers: inputDocs.length
@@ -110,14 +145,32 @@ exports.getStats = async (req, res) => {
 
 exports.getHomeData = async (req, res) => {
   try {
-    const [banners, operators, ics, downloads, staffCount, inputDocs, homePageDoc] = await Promise.all([
+    const [
+      banners,
+      operators,
+      ics,
+      downloads,
+      staffCount,
+      inputDocs,
+      homePageDoc,
+      suspendedCount,
+      terminatedCount,
+      discontinuedCount,
+      inspectionPlansCount,
+      governingBoardCount
+    ] = await Promise.all([
       Banner.find({}).sort({ order: 1, createdAt: 1 }).lean(),
       Operator.find({}).lean(),
       ICS.find({}).lean(),
       Download.find({}).lean(),
       Staff.countDocuments(),
       ApprovedInput.find({}, 'products').lean(),
-      PageContent.findOne({ key: 'home-sections' }).lean()
+      PageContent.findOne({ key: 'home-sections' }).lean(),
+      OperatorStatusRecord.countDocuments({ listType: 'suspended' }),
+      OperatorStatusRecord.countDocuments({ listType: 'terminated' }),
+      OperatorStatusRecord.countDocuments({ listType: 'discontinued' }),
+      InspectionPlan.countDocuments(),
+      GoverningBoard.countDocuments()
     ]);
 
     const opLand = operators.reduce((acc, curr) => acc + (Number(curr.totalAreaHectares) || 0), 0);
@@ -157,6 +210,11 @@ exports.getHomeData = async (req, res) => {
         totalOperators: operators.length + ics.length,
         individualFarmers: operators.length,
         growerGroups: ics.length,
+        suspendedCount,
+        terminatedCount,
+        discontinuedCount,
+        inspectionPlansCount,
+        governingBoardCount,
         staffCount,
         totalLandHectares: Math.round(opLand + icsLand),
         approvedInputs: approvedInputsCount,
