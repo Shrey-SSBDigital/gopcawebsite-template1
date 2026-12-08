@@ -110,27 +110,25 @@ export const Hero = ({ initialBanners = null }) => {
     <section id="hero" className="relative pt-6 sm:pt-8 pb-12 overflow-hidden bg-[#FAF8F5]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* Top Government Tagline */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 sm:pb-6 mb-6 sm:mb-6 text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-[0.2em] text-[#8C6D37] font-semibold">
+        {/* Full-Width Centered Agency Heading */}
+        <div className="pb-5 sm:pb-4 mb-8 sm:mb-8 border-b border-[#E3DBD0]">
+        <h1 className="text-center font-serif font-bold text-3xl sm:text-4xl lg:text-4xl text-[#1B3826] leading-tight mb-4">
+  <span >{heroCfg.titleLine1 || 'Gujarat Organic Products'}{' '}</span>
+  <span >
+    {heroCfg.titleLine2 || 'Certification Agency'}{' '}
+    <span className="text-[#8C6D37]">{heroCfg.titleLine3}</span>
+  </span>
+</h1>
+         {/* Top Government Tagline */}
+        <div className="flex flex-wrap items-center justify-center text-center gap-2 sm:gap-3 mb-3 text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-[0.2em] text-[#8C6D37] font-semibold pb-2 sm:pb-2">
           <span>{heroCfg.taglineLeft || 'Government Certification Body of Gujarat State'}</span>
           <span className="text-[#C5BEAF]" aria-hidden="true">/</span>
           <span>{heroCfg.taglineRight || 'Societies Registration Act, 1860'}</span>
         </div>
-
-        {/* Full-Width Agency Heading */}
-        <div className="pb-5 sm:pb-6 mb-8 sm:mb-8 border-b border-[#E3DBD0]">
-          <h1 className="font-serif text-4xl sm:text-4xl lg:text-[40px] xl:text-[46px] font-medium tracking-tight text-[#17221A] leading-tight lg:whitespace-nowrap">
-            {[heroCfg.titleLine1 || 'Gujarat Organic Products', heroCfg.titleLine2 || 'Certification Agency']
-              .filter(Boolean)
-              .join(' ')}{' '}
-            <span className="font-serif font-semibold text-[#8C6D37]">
-              {heroCfg.titleLine3 || '(GOPCA)'}
-            </span>
-          </h1>
         </div>
 
         {/* Hero Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mb-8">
           
           {/* Left Text Column */}
           <div className="lg:col-span-6 space-y-5">

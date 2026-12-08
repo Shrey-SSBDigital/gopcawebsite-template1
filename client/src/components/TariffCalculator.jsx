@@ -1,91 +1,183 @@
 import React, { useState, useMemo } from 'react';
 import { useSiteConfig } from '../context/SiteConfigContext';
-import { Calculator, ArrowRight, Copy, Check, Info, FileSpreadsheet, Sparkles } from 'lucide-react';
+import { Copy, Check, Sprout, Users, FlaskConical, ShieldCheck } from 'lucide-react';
+
+const MODE_ICONS = {
+  individual: Sprout,
+  ics: Users,
+  input: FlaskConical
+};
+
+const DEFAULT_TARIFF_MODES = {
+  individual: {
+    id: 'individual',
+    label: '1. Individual Farmer (Final)',
+    subtitle: 'Rate ₹12/km · Min Reg. ₹1,500',
+    travelRatePerKm: 12,
+    minTravelFee: 1000,
+    areaRatePerHa: 375,
+    minRegistrationFee: 1500,
+    inspectionFee: 2000,
+    scopeCertFee: 1000,
+    subsidyPercent: 75,
+    defaultSubsidyEnabled: true
+  },
+  ics: {
+    id: 'ics',
+    label: '2. ICS (Local Group)',
+    subtitle: 'Rate ₹10/km · Min Reg. ₹1,500',
+    travelRatePerKm: 10,
+    minTravelFee: 1000,
+    areaRatePerHa: 375,
+    minRegistrationFee: 1500,
+    inspectionFee: 2000,
+    scopeCertFee: 1000,
+    subsidyPercent: 75,
+    defaultSubsidyEnabled: true
+  },
+  input: {
+    id: 'input',
+    label: '3. Commercial Input Unit',
+    subtitle: 'Rate ₹12/km · Fresh Standard',
+    travelRatePerKm: 12,
+    minTravelFee: 1000,
+    registrationFee: 5000,
+    inspectionFee: 16000,
+    scopeCertFee: 1000,
+    labelRatePerProduct: 1000,
+    travelDayRate: 2000,
+    subsidyPercent: 75,
+    defaultSubsidyEnabled: false
+  }
+};
 
 export const TariffCalculator = ({ feeStructure = {} }) => {
   const { siteConfig } = useSiteConfig();
   const tariffCfg = siteConfig?.sections?.tariff || {};
-  const [selectedStream, setSelectedStream] = useState('crop-individual');
-  const [areaHectares, setAreaHectares] = useState(3.5);
-  const [farmerCount, setFarmerCount] = useState(85);
-  const [sampleCount, setSampleCount] = useState(1);
-  const [travelZone, setTravelZone] = useState('central');
+
+  const tariffModes = useMemo(() => {
+    const source = feeStructure && typeof feeStructure === 'object' ? feeStructure : {};
+    const validDbKeys = ['individual', 'ics', 'input'].filter((k) => source[k]);
+    if (validDbKeys.length === 0) return DEFAULT_TARIFF_MODES;
+    return {
+      individual: { ...DEFAULT_TARIFF_MODES.individual, ...(source.individual || {}) },
+      ics: { ...DEFAULT_TARIFF_MODES.ics, ...(source.ics || {}) },
+      input: { ...DEFAULT_TARIFF_MODES.input, ...(source.input || {}) }
+    };
+  }, [feeStructure]);
+
+  const [selectedMode, setSelectedMode] = useState('individual');
+  const [landHectares, setLandHectares] = useState(1);
+  const [farmerCount, setFarmerCount] = useState(25);
+  const [distanceKm, setDistanceKm] = useState(100);
+  const [productCount, setProductCount] = useState(1);
+  const [travelDays, setTravelDays] = useState(1);
+  const [subsidyEnabled, setSubsidyEnabled] = useState(true);
   const [copied, setCopied] = useState(false);
 
-  const rateConfig = feeStructure[selectedStream] || {
-    baseApplicationFee: 1500,
-    inspectionFeePerDay: 3000,
-    reportScrutinyFee: 1500,
-    defaultDays: 1,
-    title: 'Individual Crop Production',
-    description: 'Estimate for single farm holders up to 10 hectares. 100% advance payable in favour of M/s. GOPCA payable at Ahmedabad.'
+  const modeConfig = tariffModes[selectedMode] || tariffModes.individual;
+
+  const handleSelectMode = (modeId) => {
+    setSelectedMode(modeId);
+    setSubsidyEnabled(tariffModes[modeId]?.defaultSubsidyEnabled ?? false);
   };
 
   const calculation = useMemo(() => {
-    let mandays = rateConfig.defaultDays || 1;
-    if (selectedStream === 'crop-ics') {
-      mandays = Math.max(2, Math.ceil(Math.ceil(Math.sqrt(farmerCount)) / 4));
-    } else if (selectedStream === 'crop-individual' && areaHectares > 10) {
-      mandays = 2;
-    }
+    const safeLand = Math.max(0, Number(landHectares) || 0);
+    const safeFarmers = Math.max(1, Math.round(Number(farmerCount) || 1));
+    const safeDistance = Math.max(0, Number(distanceKm) || 0);
+    const safeProducts = Math.max(0, Math.round(Number(productCount) || 0));
+    const safeDays = Math.max(0, Math.round(Number(travelDays) || 0));
 
-    const applicationFee = rateConfig.baseApplicationFee;
-    const inspectionFees = mandays * rateConfig.inspectionFeePerDay;
-    const scrutinyFee = rateConfig.reportScrutinyFee;
-    const labTestingFee = sampleCount * 4000;
-    const travelPerDiem = travelZone === 'central' ? 2500 : 4500;
+    const travelFee = Math.max(
+      modeConfig.minTravelFee,
+      Math.round(safeDistance * modeConfig.travelRatePerKm)
+    );
 
-    const subtotal = applicationFee + inspectionFees + scrutinyFee + labTestingFee + travelPerDiem;
-    const grandTotal = subtotal;
+    const isInputUnit = selectedMode === 'input';
+    const isIcs = selectedMode === 'ics';
+    const icsMandays = isIcs ? Math.max(1, Math.ceil(Math.sqrt(safeFarmers) / 6)) : 1;
 
-    const advanceRate = selectedStream === 'crop-ics' ? 0.75 : 1.0;
-    const advancePayable = Math.round(grandTotal * advanceRate);
-    const balancePayable = grandTotal - advancePayable;
+    const registrationFee = isInputUnit
+      ? modeConfig.registrationFee
+      : Math.max(modeConfig.minRegistrationFee, Math.round(safeLand * modeConfig.areaRatePerHa));
+
+    const inspectionFee = isIcs ? modeConfig.inspectionFee * icsMandays : modeConfig.inspectionFee;
+    const scopeCertFee = modeConfig.scopeCertFee;
+    const labelApprovalFee = isInputUnit ? safeProducts * modeConfig.labelRatePerProduct : 0;
+    const travelTimeDaysFee = isInputUnit ? safeDays * modeConfig.travelDayRate : 0;
+
+    const grossTotal =
+      registrationFee +
+      inspectionFee +
+      travelFee +
+      scopeCertFee +
+      labelApprovalFee +
+      travelTimeDaysFee;
+
+    const subsidyRate = subsidyEnabled ? ((modeConfig.subsidyPercent ?? 75) / 100) : 0;
+    const subsidyAmount = Math.round(grossTotal * subsidyRate);
+    const netPayable = grossTotal - subsidyAmount;
 
     return {
-      mandays,
-      applicationFee,
-      inspectionFees,
-      scrutinyFee,
-      labTestingFee,
-      travelPerDiem,
-      subtotal,
-      grandTotal,
-      advancePercentage: advanceRate * 100,
-      advancePayable,
-      balancePayable
+      safeLand,
+      safeFarmers,
+      icsMandays,
+      safeDistance,
+      safeProducts,
+      safeDays,
+      registrationFee,
+      inspectionFee,
+      travelFee,
+      scopeCertFee,
+      labelApprovalFee,
+      travelTimeDaysFee,
+      grossTotal,
+      subsidyPct: subsidyRate * 100,
+      subsidyAmount,
+      netPayable
     };
-  }, [selectedStream, areaHectares, farmerCount, sampleCount, travelZone, rateConfig]);
+  }, [selectedMode, landHectares, farmerCount, distanceKm, productCount, travelDays, subsidyEnabled, modeConfig]);
 
   const handleCopyMemo = () => {
-    const memo = `================================================================================
-GUJARAT ORGANIC PRODUCTS CERTIFICATION AGENCY (GOPCA)
-NPOP TARIFF ESTIMATE & COST MEMO
-================================================================================
-Certification Scope : ${rateConfig.title}
-Certified Area      : ${selectedStream === 'crop-ics' ? `${farmerCount} Farmers` : `${areaHectares} Hectares`}
-Audit Mandays       : ${calculation.mandays} On-site Day(s)
-Travel & TA/DA Zone : ${travelZone === 'central' ? 'Central Gujarat (₹2,500)' : 'Distant/Kutch/Saurashtra (₹4,500)'}
-Residue Lab Samples : ${sampleCount} Sample(s) (@ ₹4,000/sample)
+    const isInputUnit = selectedMode === 'input';
+    const lines = [
+      '================================================================================',
+      'GUJARAT ORGANIC PRODUCTS CERTIFICATION AGENCY (GOPCA)',
+      'OFFICIAL TARIFF ESTIMATE & QUOTATION MEMO',
+      '================================================================================',
+      `Certification Category : ${modeConfig.label}`,
+      isInputUnit
+        ? `Products / Labels      : ${calculation.safeProducts} Product(s) | Travel Time: ${calculation.safeDays} Day(s)`
+        : selectedMode === 'ics'
+        ? `Certified Land Area    : ${calculation.safeLand} Hectares | Farmers: ${calculation.safeFarmers} (${calculation.icsMandays} Manday(s))`
+        : `Certified Land Area    : ${calculation.safeLand} Hectares`,
+      `Travel Distance        : ${calculation.safeDistance} km (@ ₹${modeConfig.travelRatePerKm}/km, Min ₹${modeConfig.minTravelFee})`,
+      '',
+      'FEE BREAKDOWN:',
+      `- Registration Fees        : ₹${calculation.registrationFee.toLocaleString()}`,
+      `- Inspection Fees          : ₹${calculation.inspectionFee.toLocaleString()}`,
+      `- Travel Fees              : ₹${calculation.travelFee.toLocaleString()}`,
+      `- Scope Certification Fee  : ₹${calculation.scopeCertFee.toLocaleString()}`
+    ];
 
-FEE BREAKDOWN:
-- Base Application Fee      : ₹${calculation.applicationFee.toLocaleString()}
-- Field Inspection Mandays  : ₹${calculation.inspectionFees.toLocaleString()}
-- Report Scrutiny Fee       : ₹${calculation.scrutinyFee.toLocaleString()}
-- NABL Residue Testing Fee  : ₹${calculation.labTestingFee.toLocaleString()}
-- Inspector TA/DA Per Diem  : ₹${calculation.travelPerDiem.toLocaleString()}
---------------------------------------------------------------------------------
-Subtotal Fee Amount         : ₹${calculation.subtotal.toLocaleString()}
---------------------------------------------------------------------------------
-GRAND TOTAL PAYABLE         : ₹${calculation.grandTotal.toLocaleString()}
-================================================================================
-Advance Payable (${calculation.advancePercentage}%)    : ₹${calculation.advancePayable.toLocaleString()}
-Balance Payable on Approval : ₹${calculation.balancePayable.toLocaleString()}
-Payment Mode: Demand Draft / Cheque / Online in favour of "M/s. GOPCA" payable at Ahmedabad.
-Accreditation: NPOP/NAB/0028 | Beej Pramanan Bhavan, Satellite, Ahmedabad.
-================================================================================`;
+    if (isInputUnit) {
+      lines.push(`- Label Approval Fee (${calculation.safeProducts}x)  : ₹${calculation.labelApprovalFee.toLocaleString()}`);
+      lines.push(`- Travel Time Days (${calculation.safeDays}x)    : ₹${calculation.travelTimeDaysFee.toLocaleString()}`);
+    }
 
-    navigator.clipboard.writeText(memo);
+    lines.push(
+      '--------------------------------------------------------------------------------',
+      `Total Fees (Gross)         : ₹${calculation.grossTotal.toLocaleString()}`,
+      `Gujarat Govt. Subsidy (${calculation.subsidyPct}%) : - ₹${calculation.subsidyAmount.toLocaleString()}`,
+      '--------------------------------------------------------------------------------',
+      `NET ADVANCE PAYABLE        : ₹${calculation.netPayable.toLocaleString()}`,
+      '================================================================================',
+      'Payment Mode: Demand Draft / Cheque / Online in favour of "M/s. GOPCA" payable at Ahmedabad.',
+      '================================================================================'
+    );
+
+    navigator.clipboard.writeText(lines.join('\n'));
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
@@ -102,230 +194,359 @@ Accreditation: NPOP/NAB/0028 | Beej Pramanan Bhavan, Satellite, Ahmedabad.
             {tariffCfg.title || 'Interactive NPOP Tariff Calculator'}
           </h2>
           <p className="text-sm sm:text-base text-[#47544B] leading-relaxed">
-            {tariffCfg.description || 'Standardized fee schedule approved by the Government of Gujarat Governing Board. Calculate exact inspection mandays, laboratory testing allocations, and TA/DA with zero hidden costs.'}
+            {tariffCfg.description ||
+              'Select your certification category and enter your variable details (land area, travel distance, products, or travel days). All standard government tariff rates are applied automatically with no GST.'}
           </p>
         </div>
 
         {/* Main Calculator Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Controls Form */}
-          <div className="lg:col-span-7 bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-8 space-y-6 shadow-sm">
-            {/* Stream Selector */}
+          <div className="lg:col-span-7 bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-8 flex flex-col justify-between gap-6 h-full shadow-sm">
+            <div className="space-y-6">
+            {/* 3 Certification Category Options */}
             <div>
-              <label className="block text-xs uppercase tracking-wider text-[#738278] font-semibold mb-2">
-                Certification Scope / Stream
+              <label className="block text-xs uppercase tracking-wider text-[#738278] font-semibold mb-2.5">
+                Certification Category &amp; Tariff Mode
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {[
-                  { id: 'crop-individual', label: 'Individual Crop Production' },
-                  { id: 'crop-ics', label: 'Grower Group (ICS up to 500)' },
-                  { id: 'processing', label: 'Processing & Handling Facility' },
-                  { id: 'input-approval', label: 'Commercial Organic Input Approval' }
-                ].map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setSelectedStream(s.id)}
-                    className={`text-left p-3 rounded-xl border text-xs transition-all ${
-                      selectedStream === s.id
-                        ? 'bg-[#1B3826] text-white border-[#1B3826] font-medium'
-                        : 'bg-[#FAF8F5] text-[#2C3830] border-[#E0D9CD] hover:bg-[#F2ECE0]'
-                    }`}
-                  >
-                    {s.label}
-                  </button>
-                ))}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                {Object.values(tariffModes).map((mode) => {
+                  const Icon = MODE_ICONS[mode.id] || Sprout;
+                  const active = selectedMode === mode.id;
+                  return (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      onClick={() => handleSelectMode(mode.id)}
+                      className={`text-left p-3.5 rounded-2xl border transition-all ${
+                        active
+                          ? 'bg-[#1B3826] text-white border-[#1B3826] shadow-xs'
+                          : 'bg-[#FAF8F5] text-[#2C3830] border-[#E0D9CD] hover:bg-[#F2ECE0]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 mb-1">
+                        <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#D4A373]' : 'text-[#8C6D37]'}`} />
+                        <span className="text-xs font-semibold leading-snug">{mode.label}</span>
+                      </div>
+                      <div className={`text-[11px] pl-6 ${active ? 'text-[#CBE0D2]' : 'text-[#6E7D73]'}`}>
+                        {mode.subtitle}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
-              <p className="text-[11px] text-[#6E7D73] mt-2 italic">
-                {rateConfig.description}
-              </p>
             </div>
 
-            {/* Dynamic Controls based on Stream */}
-            {selectedStream === 'crop-individual' && (
+            {/* Gujarat State Govt. 75% Subsidy Toggle */}
+            <div
+              onClick={() => setSubsidyEnabled((prev) => !prev)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSubsidyEnabled((prev) => !prev);
+                }
+              }}
+              className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-4 ${
+                subsidyEnabled
+                  ? 'bg-[#EAF2ED] border-[#9EC5AC]'
+                  : 'bg-[#FAF8F5] border-[#DFD8CC]'
+              }`}
+            >
               <div>
-                <div className="flex justify-between items-center mb-1 text-xs">
-                  <label className="font-medium text-[#2E3C32]">Total Cultivated Area (Hectares)</label>
-                  <span className="font-mono font-bold text-[#1B3826] text-sm">{areaHectares} Ha</span>
+                <div className="text-xs font-bold text-[#18231C]">
+                  75% Gujarat State Government Subsidy
                 </div>
-                <input
-                  type="range"
-                  min="0.5"
-                  max="40"
-                  step="0.5"
-                  value={areaHectares}
-                  onChange={(e) => setAreaHectares(parseFloat(e.target.value))}
-                  className="w-full accent-[#1B3826]"
+                <div className="text-[11px] text-[#526055] mt-0.5">
+                  {subsidyEnabled
+                    ? `75% subsidy deducted (- ₹${calculation.subsidyAmount.toLocaleString()}); applicant pays 25%`
+                    : '100% Full applicant share (no subsidy applied)'}
+                </div>
+              </div>
+              <div
+                className={`w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 ${
+                  subsidyEnabled ? 'bg-[#1B3826]' : 'bg-[#C9C1B2]'
+                }`}
+              >
+                <div
+                  className={`w-5 h-5 rounded-full bg-white shadow transition-transform ${
+                    subsidyEnabled ? 'translate-x-5' : 'translate-x-0'
+                  }`}
                 />
-                <div className="flex justify-between text-[10px] text-[#78887D] font-mono mt-1">
-                  <span>0.5 Ha (Smallholder)</span>
-                  <span>10 Ha (Threshold: 1 Manday)</span>
-                  <span>40 Ha (Large Parcel)</span>
-                </div>
               </div>
-            )}
+            </div>
 
-            {selectedStream === 'crop-ics' && (
-              <div>
-                <div className="flex justify-between items-center mb-1 text-xs">
-                  <label className="font-medium text-[#2E3C32]">Total Registered Member Farmers (ICS)</label>
-                  <span className="font-mono font-bold text-[#1B3826] text-sm">{farmerCount} Farmers</span>
-                </div>
-                <input
-                  type="range"
-                  min="25"
-                  max="500"
-                  step="5"
-                  value={farmerCount}
-                  onChange={(e) => setFarmerCount(parseInt(e.target.value))}
-                  className="w-full accent-[#1B3826]"
-                />
-                <div className="flex justify-between text-[10px] text-[#78887D] font-mono mt-1">
-                  <span>25 Farmers</span>
-                  <span>Formula: ceil(sqrt(N)/4) mandays</span>
-                  <span>500 Farmers Max</span>
-                </div>
-              </div>
-            )}
-
-            {/* Residue Testing Samples */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-medium text-[#2E3C32] mb-1">
-                  Laboratory Soil/Crop Samples
-                </label>
-                <select
-                  value={sampleCount}
-                  onChange={(e) => setSampleCount(parseInt(e.target.value))}
-                  className="w-full px-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs text-[#1F2621] focus:outline-none focus:border-[#1B3826]"
-                >
-                  <option value={1}>1 Sample (Standard Mandate - ₹4,000)</option>
-                  <option value={2}>2 Samples (High-Risk/Surveillance - ₹8,000)</option>
-                  <option value={3}>3 Samples (Large Multi-Plot - ₹12,000)</option>
-                </select>
+            {/* Variable User Inputs ONLY */}
+            <div className="space-y-4 pt-2 border-t border-[#EDE7DC]">
+              <div className="text-xs uppercase tracking-wider text-[#738278] font-semibold">
+                Variable Inputs
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-[#2E3C32] mb-1">
-                  Inspector Travel / TA-DA Zone
-                </label>
-                <select
-                  value={travelZone}
-                  onChange={(e) => setTravelZone(e.target.value)}
-                  className="w-full px-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs text-[#1F2621] focus:outline-none focus:border-[#1B3826]"
-                >
-                  <option value="central">Central Gujarat / Ahmedabad Cluster (₹2,500)</option>
-                  <option value="distant">Distant District: Kutch / Saurashtra / Dangs (₹4,500)</option>
-                </select>
+              {selectedMode !== 'input' ? (
+                <div className={`grid grid-cols-1 ${selectedMode === 'ics' ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-4`}>
+                  <div>
+                    <label className="block text-xs font-medium text-[#2E3C32] mb-1.5">
+                      Land Area (Hectares)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.5"
+                      value={landHectares}
+                      onChange={(e) => setLandHectares(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs font-mono text-[#18231C] focus:outline-none focus:border-[#1B3826]"
+                    />
+                    <span className="text-[10px] text-[#78887D] font-mono block mt-1">
+                      Reg. Fee: Max(₹1,500, ₹375 × Ha)
+                    </span>
+                  </div>
+
+                  {selectedMode === 'ics' && (
+                    <div>
+                      <label className="block text-xs font-medium text-[#2E3C32] mb-1.5">
+                        No. of Farmers
+                      </label>
+                      <input
+                        type="number"
+                        min="1"
+                        step="1"
+                        value={farmerCount}
+                        onChange={(e) => setFarmerCount(e.target.value)}
+                        className="w-full px-3.5 py-2.5 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs font-mono text-[#18231C] focus:outline-none focus:border-[#1B3826]"
+                      />
+                      <span className="text-[10px] text-[#78887D] font-mono block mt-1">
+                        {calculation.icsMandays} Audit Manday(s) (@ ₹2,000/day)
+                      </span>
+                    </div>
+                  )}
+
+                  <div>
+                    <label className="block text-xs font-medium text-[#2E3C32] mb-1.5">
+                      Travel Distance (km)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="10"
+                      value={distanceKm}
+                      onChange={(e) => setDistanceKm(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs font-mono text-[#18231C] focus:outline-none focus:border-[#1B3826]"
+                    />
+                    <span className="text-[10px] text-[#78887D] font-mono block mt-1">
+                      Travel Rate: ₹{modeConfig.travelRatePerKm}/km (Min ₹{modeConfig.minTravelFee.toLocaleString()})
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-[#2E3C32] mb-1.5">
+                      No. of Products / Labels
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={productCount}
+                      onChange={(e) => setProductCount(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs font-mono text-[#18231C] focus:outline-none focus:border-[#1B3826]"
+                    />
+                    <span className="text-[10px] text-[#78887D] font-mono block mt-1">
+                      Label Fee: ₹1,000 / label
+                    </span>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-[#2E3C32] mb-1.5">
+                      Travel Distance (km)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="10"
+                      value={distanceKm}
+                      onChange={(e) => setDistanceKm(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs font-mono text-[#18231C] focus:outline-none focus:border-[#1B3826]"
+                    />
+                    <span className="text-[10px] text-[#78887D] font-mono block mt-1">
+                      Rate: ₹12/km (Min ₹1,000)
+                    </span>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-[#2E3C32] mb-1.5">
+                      Travel Time (Days)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={travelDays}
+                      onChange={(e) => setTravelDays(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs font-mono text-[#18231C] focus:outline-none focus:border-[#1B3826]"
+                    />
+                    <span className="text-[10px] text-[#78887D] font-mono block mt-1">
+                      Rate: ₹2,000 / day
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+            </div>
+
+            {/* Read-only Fixed Standard Rates Reference */}
+            <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#E3DCD0] space-y-2">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#8C6D37]">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Fixed Tariff Rates Applied ({modeConfig.label})</span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-1">
+                <div>
+                  <span className="text-[10px] text-[#6F7D73] block">Travel Rate</span>
+                  <span className="font-mono font-semibold text-[#18231C]">₹{modeConfig.travelRatePerKm}/km</span>
+                </div>
+                {selectedMode !== 'input' ? (
+                  <div>
+                    <span className="text-[10px] text-[#6F7D73] block">Area Rate</span>
+                    <span className="font-mono font-semibold text-[#18231C]">₹{modeConfig.areaRatePerHa}/Ha</span>
+                  </div>
+                ) : (
+                  <div>
+                    <span className="text-[10px] text-[#6F7D73] block">Reg. Fee (Fresh)</span>
+                    <span className="font-mono font-semibold text-[#18231C]">₹{modeConfig.registrationFee.toLocaleString()}</span>
+                  </div>
+                )}
+                <div>
+                  <span className="text-[10px] text-[#6F7D73] block">Inspection Fee</span>
+                  <span className="font-mono font-semibold text-[#18231C]">₹{modeConfig.inspectionFee.toLocaleString()}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] text-[#6F7D73] block">Scope Cert Fee</span>
+                  <span className="font-mono font-semibold text-[#18231C]">₹{modeConfig.scopeCertFee.toLocaleString()}</span>
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Quotation Memo Summary Card */}
-          <div className="lg:col-span-5 bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-8 shadow-sm">
-            <div className="flex items-center justify-between border-b border-[#EDE7DC] pb-4 mb-4">
+          {/* Tariff & Fee Breakdown Summary Card */}
+          <div className="lg:col-span-5 bg-[#142B1D] text-white rounded-3xl border border-[#264A34] p-6 sm:p-8 flex flex-col justify-between h-full shadow-sm">
+            <div>
+            <div className="flex items-center justify-between border-b border-white/15 pb-4 mb-5">
               <div>
-                <div className="text-[10px] uppercase font-mono tracking-wider text-[#8C6D37] font-semibold">
+                <div className="text-[10px] uppercase font-mono tracking-wider text-[#D4A373] font-semibold">
                   Estimate
                 </div>
-                <div className="font-serif text-lg font-bold text-[#18231C]">
-                  Official Cost Quotation
+                <div className="font-serif text-xl font-bold text-white">
+                  Tariff &amp; Fee Breakdown
                 </div>
               </div>
-              <span className="font-mono text-xs px-2.5 py-1 bg-[#EBF2ED] text-[#1B3826] font-bold rounded">
-                {calculation.mandays} Manday(s)
+              <span className="font-mono text-xs px-2.5 py-1 bg-white/10 text-[#D4A373] font-semibold rounded-lg border border-white/15">
+                ₹{modeConfig.travelRatePerKm}/km rate
               </span>
             </div>
 
-            <div className="space-y-2.5 text-xs">
-              <div className="flex justify-between text-[#4D5B51]">
-                <span>Base Application Dossier Fee</span>
-                <span className="font-mono tabular-nums">₹{calculation.applicationFee.toLocaleString()}</span>
+            <div className="space-y-3 text-xs">
+              <div className="flex justify-between text-[#DCE8E0]">
+                <span>Registration Fees</span>
+                <span className="font-mono tabular-nums font-semibold text-white">
+                  ₹{calculation.registrationFee.toLocaleString()}
+                </span>
               </div>
-              <div className="flex justify-between text-[#4D5B51]">
-                <span>Field Audit ({calculation.mandays} Mandays @ ₹{rateConfig.inspectionFeePerDay})</span>
-                <span className="font-mono tabular-nums">₹{calculation.inspectionFees.toLocaleString()}</span>
+              <div className="flex justify-between text-[#DCE8E0]">
+                <span>
+                  Inspection Fees
+                  {selectedMode === 'input'
+                    ? ` (${calculation.safeProducts} products)`
+                    : selectedMode === 'ics'
+                    ? ` (${calculation.icsMandays} manday(s) · ${calculation.safeFarmers} farmers)`
+                    : ''}
+                </span>
+                <span className="font-mono tabular-nums font-semibold text-white">
+                  ₹{calculation.inspectionFee.toLocaleString()}
+                </span>
               </div>
-              <div className="flex justify-between text-[#4D5B51]">
-                <span>Independent Scrutiny & Committee Fee</span>
-                <span className="font-mono tabular-nums">₹{calculation.scrutinyFee.toLocaleString()}</span>
+              <div className="flex justify-between text-[#DCE8E0]">
+                <span>
+                  Travel Fees ({calculation.safeDistance} km × ₹{modeConfig.travelRatePerKm}/km)
+                </span>
+                <span className="font-mono tabular-nums font-semibold text-white">
+                  ₹{calculation.travelFee.toLocaleString()}
+                </span>
               </div>
-              <div className="flex justify-between text-[#4D5B51]">
-                <span>NABL Accredited Residue Analysis ({sampleCount})</span>
-                <span className="font-mono tabular-nums">₹{calculation.labTestingFee.toLocaleString()}</span>
-              </div>
-              <div className="flex justify-between text-[#4D5B51]">
-                <span>Travel & Inspector TA/DA</span>
-                <span className="font-mono tabular-nums">₹{calculation.travelPerDiem.toLocaleString()}</span>
+              <div className="flex justify-between text-[#DCE8E0]">
+                <span>Scope Certification Fee</span>
+                <span className="font-mono tabular-nums font-semibold text-white">
+                  ₹{calculation.scopeCertFee.toLocaleString()}
+                </span>
               </div>
 
-              <div className="pt-2 border-t border-[#EDE7DC] flex justify-between font-semibold text-[#18231C]">
-                <span>Subtotal Fee</span>
-                <span className="font-mono tabular-nums">₹{calculation.subtotal.toLocaleString()}</span>
+              {selectedMode === 'input' && (
+                <>
+                  <div className="flex justify-between text-[#DCE8E0]">
+                    <span>Label Approval Fee ({calculation.safeProducts} labels)</span>
+                    <span className="font-mono tabular-nums font-semibold text-white">
+                      ₹{calculation.labelApprovalFee.toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-[#DCE8E0]">
+                    <span>Travel Time Days Fee ({calculation.safeDays} days)</span>
+                    <span className="font-mono tabular-nums font-semibold text-white">
+                      ₹{calculation.travelTimeDaysFee.toLocaleString()}
+                    </span>
+                  </div>
+                </>
+              )}
+
+              <div className="pt-3 border-t border-white/15 flex justify-between font-semibold text-white text-sm">
+                <span>Total Fees (Gross)</span>
+                <span className="font-mono tabular-nums">₹{calculation.grossTotal.toLocaleString()}</span>
+              </div>
+              <div className="flex justify-between text-[#A8BEAF]">
+                <span>Gujarat Govt. Subsidy ({calculation.subsidyPct}%)</span>
+                <span className="font-mono tabular-nums">
+                  {calculation.subsidyAmount > 0 ? `- ₹${calculation.subsidyAmount.toLocaleString()}` : '₹0'}
+                </span>
               </div>
             </div>
+            </div>
 
-            {/* Grand Total Box */}
-            <div className="mt-5 p-4 bg-[#FAF8F5] rounded-2xl border border-[#E3DCD0] flex items-baseline justify-between">
-              <div>
-                <div className="text-[10px] uppercase tracking-wider text-[#738278] font-semibold">
-                  Grand Total Payable
+            {/* Net Advance Payable Box & Copy Button */}
+            <div className="mt-6">
+              <div className="p-4 bg-[#1B3826] rounded-2xl border border-[#346446] flex items-center justify-between gap-3">
+                <div>
+                  <div className="text-[11px] uppercase tracking-wider text-[#8BE0A4] font-bold">
+                    NET ADVANCE PAYABLE
+                  </div>
+                  <div className="text-[11px] font-mono text-[#BED1C4] mt-0.5">
+                    Gross ₹{calculation.grossTotal.toLocaleString()} − Subsidy ₹{calculation.subsidyAmount.toLocaleString()}
+                  </div>
                 </div>
-                <div className="text-[11px] text-[#525F56] mt-0.5">
-                  Includes travel, testing &amp; Scope Certificate
+                <div className="text-2xl sm:text-3xl font-bold text-white font-mono tabular-nums">
+                  ₹{calculation.netPayable.toLocaleString()}
                 </div>
               </div>
-              <div className="font-serif text-3xl font-medium text-[#18231C] font-mono tabular-nums">
-                ₹{calculation.grandTotal.toLocaleString()}
-              </div>
-            </div>
 
-            {/* Advance vs Balance Breakdown */}
-            <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 bg-[#EAF2ED] rounded-xl border border-[#CDE0D3]">
-                <span className="text-[11px] text-[#2D5A3C] font-semibold block">
-                  Advance ({calculation.advancePercentage}%):
-                </span>
-                <span className="font-mono text-base font-bold text-[#1B3826] tabular-nums">
-                  ₹{calculation.advancePayable.toLocaleString()}
-                </span>
-                <span className="text-[10px] text-[#477054] block mt-0.5">
-                  Prior to on-site inspection
-                </span>
+              {/* Copy Button */}
+              <div className="mt-5 pt-4 border-t border-white/15">
+                <button
+                  type="button"
+                  onClick={handleCopyMemo}
+                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#17221A] bg-[#D4A373] rounded-xl hover:bg-[#C69362] transition-colors shadow-xs"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="w-4 h-4" />
+                      <span>Quotation Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-4 h-4" />
+                      <span>Copy Quotation</span>
+                    </>
+                  )}
+                </button>
               </div>
-
-              <div className="p-3 bg-[#FAF8F5] rounded-xl border border-[#E0D9CD]">
-                <span className="text-[11px] text-[#717F75] font-semibold block">
-                  Balance on Approval:
-                </span>
-                <span className="font-mono text-base font-medium text-[#18231C] tabular-nums">
-                  ₹{calculation.balancePayable.toLocaleString()}
-                </span>
-                <span className="text-[10px] text-[#717F75] block mt-0.5">
-                  On issuance of Certificate
-                </span>
-              </div>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="mt-6 pt-4 border-t border-[#EDE7DC] flex flex-col sm:flex-row items-center gap-2.5">
-              <button
-                type="button"
-                onClick={handleCopyMemo}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-colors shadow-xs"
-              >
-                {copied ? (
-                  <>
-                    <Check className="w-4 h-4 text-[#1B3826]" />
-                    <span>Memo Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-4 h-4 text-[#8C6D37]" />
-                    <span>Copy Quotation</span>
-                  </>
-                )}
-              </button>
             </div>
           </div>
         </div>
