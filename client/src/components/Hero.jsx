@@ -111,10 +111,22 @@ export const Hero = ({ initialBanners = null }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Top Government Tagline */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-[0.2em] text-[#8C6D37] font-semibold mb-4 sm:mb-6">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 sm:pb-6 mb-6 sm:mb-6 text-[11px] sm:text-xs uppercase tracking-wider sm:tracking-[0.2em] text-[#8C6D37] font-semibold">
           <span>{heroCfg.taglineLeft || 'Government Certification Body of Gujarat State'}</span>
           <span className="text-[#C5BEAF]" aria-hidden="true">/</span>
           <span>{heroCfg.taglineRight || 'Societies Registration Act, 1860'}</span>
+        </div>
+
+        {/* Full-Width Agency Heading */}
+        <div className="pb-5 sm:pb-6 mb-8 sm:mb-8 border-b border-[#E3DBD0]">
+          <h1 className="font-serif text-4xl sm:text-4xl lg:text-[40px] xl:text-[46px] font-medium tracking-tight text-[#17221A] leading-tight lg:whitespace-nowrap">
+            {[heroCfg.titleLine1 || 'Gujarat Organic Products', heroCfg.titleLine2 || 'Certification Agency']
+              .filter(Boolean)
+              .join(' ')}{' '}
+            <span className="font-serif font-semibold text-[#8C6D37]">
+              {heroCfg.titleLine3 || '(GOPCA)'}
+            </span>
+          </h1>
         </div>
 
         {/* Hero Grid */}
@@ -122,14 +134,6 @@ export const Hero = ({ initialBanners = null }) => {
           
           {/* Left Text Column */}
           <div className="lg:col-span-6 space-y-5">
-            <h1 className="font-serif text-3xl sm:text-5xl lg:text-[52px] font-normal tracking-tight text-[#17221A] leading-[1.12]">
-              {heroCfg.titleLine1 || 'Gujarat Organic Products'}
-              <br />
-              <span className="font-serif italic font-normal text-[#2A4D37]">{heroCfg.titleLine2 || 'Certification Agency'}</span>
-              <br />
-              <span className="font-serif text-2xl tracking-wide sm:text-3xl font-semibold text-[#17221A]">{heroCfg.titleLine3 || '(GOPCA)'}</span>
-            </h1>
-
             <div className="text-sm sm:text-base text-[#47544B] leading-relaxed space-y-3 font-normal">
               {(heroCfg.paragraphs || []).map((para, idx) => (
                 <p key={idx} className={idx === 0 ? '' : 'text-xs sm:text-sm text-[#5D6B60]'}>

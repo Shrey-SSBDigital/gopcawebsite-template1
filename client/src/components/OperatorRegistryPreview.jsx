@@ -185,8 +185,10 @@ export const OperatorRegistryPreview = ({
                         <td className="py-3.5 px-3 font-mono text-[11px] text-[#38463D] whitespace-nowrap">
                           {formatDateDDMMYYYY(op.validUntil)}
                         </td>
-                        <td className="py-3.5 px-3 text-[11px] text-[#38463D] min-w-[220px]">
-                          {op.address || `${op.village ? `VILLAGE-${op.village}, ` : ''}${op.taluka ? `TALUKA-${op.taluka}, ` : ''}DIST-${op.district}, STATE-GUJARAT`}
+                        <td className="py-3.5 px-3 text-[11px] text-[#38463D] min-w-[220px] max-w-[280px]">
+                          <div className="line-clamp-3">
+                            {op.address || `${op.village ? `VILLAGE-${op.village}, ` : ''}${op.taluka ? `TALUKA-${op.taluka}, ` : ''}DIST-${op.district}, STATE-GUJARAT`}
+                          </div>
                         </td>
                         <td className="py-3.5 px-3 whitespace-nowrap">
                           <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border ${badge.bg}`}>
@@ -207,11 +209,18 @@ export const OperatorRegistryPreview = ({
                         <td className="py-3.5 px-3 font-mono text-[11px] text-[#38463D] whitespace-nowrap">
                           {op.contactNumber || '—'}
                         </td>
-                        <td className="py-3.5 px-3 text-[11px] text-[#3A483E] min-w-[220px]">
-                          {op.crops || (op.cropTypes && op.cropTypes.join(', ')) || '—'}
+                        <td className="py-3.5 px-3 text-[11px] text-[#3A483E] min-w-[240px] max-w-[340px]">
+                          <div
+                            className="line-clamp-3"
+                            title={op.crops || (op.cropTypes && op.cropTypes.join(', ')) || ''}
+                          >
+                            {op.crops || (op.cropTypes && op.cropTypes.join(', ')) || '—'}
+                          </div>
                         </td>
-                        <td className="py-3.5 px-3 text-[11px] text-[#6F7D73] min-w-[100px]">
-                          {op.remarks || '—'}
+                        <td className="py-3.5 px-3 text-[11px] text-[#6F7D73] min-w-[120px] max-w-[220px]">
+                          <div className="line-clamp-3" title={op.remarks || ''}>
+                            {op.remarks || '—'}
+                          </div>
                         </td>
                       </tr>
                     );

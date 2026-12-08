@@ -18,7 +18,7 @@ export const TariffCalculator = ({ feeStructure = {} }) => {
     reportScrutinyFee: 1500,
     defaultDays: 1,
     title: 'Individual Crop Production',
-    description: 'Statutory tariff for single farm holders up to 10 hectares. 100% advance payable in favour of M/s. GOPCA payable at Ahmedabad.'
+    description: 'Estimate for single farm holders up to 10 hectares. 100% advance payable in favour of M/s. GOPCA payable at Ahmedabad.'
   };
 
   const calculation = useMemo(() => {
@@ -36,8 +36,7 @@ export const TariffCalculator = ({ feeStructure = {} }) => {
     const travelPerDiem = travelZone === 'central' ? 2500 : 4500;
 
     const subtotal = applicationFee + inspectionFees + scrutinyFee + labTestingFee + travelPerDiem;
-    const gst18 = Math.round(subtotal * 0.18);
-    const grandTotal = subtotal + gst18;
+    const grandTotal = subtotal;
 
     const advanceRate = selectedStream === 'crop-ics' ? 0.75 : 1.0;
     const advancePayable = Math.round(grandTotal * advanceRate);
@@ -51,7 +50,6 @@ export const TariffCalculator = ({ feeStructure = {} }) => {
       labTestingFee,
       travelPerDiem,
       subtotal,
-      gst18,
       grandTotal,
       advancePercentage: advanceRate * 100,
       advancePayable,
@@ -62,7 +60,7 @@ export const TariffCalculator = ({ feeStructure = {} }) => {
   const handleCopyMemo = () => {
     const memo = `================================================================================
 GUJARAT ORGANIC PRODUCTS CERTIFICATION AGENCY (GOPCA)
-STATUTORY NPOP TARIFF ESTIMATE & COST MEMO
+NPOP TARIFF ESTIMATE & COST MEMO
 ================================================================================
 Certification Scope : ${rateConfig.title}
 Certified Area      : ${selectedStream === 'crop-ics' ? `${farmerCount} Farmers` : `${areaHectares} Hectares`}
@@ -78,7 +76,6 @@ FEE BREAKDOWN:
 - Inspector TA/DA Per Diem  : ₹${calculation.travelPerDiem.toLocaleString()}
 --------------------------------------------------------------------------------
 Subtotal Fee Amount         : ₹${calculation.subtotal.toLocaleString()}
-Statutory GST @ 18%         : ₹${calculation.gst18.toLocaleString()}
 --------------------------------------------------------------------------------
 GRAND TOTAL PAYABLE         : ₹${calculation.grandTotal.toLocaleString()}
 ================================================================================
@@ -105,7 +102,7 @@ Accreditation: NPOP/NAB/0028 | Beej Pramanan Bhavan, Satellite, Ahmedabad.
             {tariffCfg.title || 'Interactive NPOP Tariff Calculator'}
           </h2>
           <p className="text-sm sm:text-base text-[#47544B] leading-relaxed">
-            {tariffCfg.description || 'Standardized fee schedule approved by the Government of Gujarat Governing Board. Calculate exact inspection mandays, laboratory testing allocations, TA/DA, and applicable 18% GST with zero hidden costs.'}
+            {tariffCfg.description || 'Standardized fee schedule approved by the Government of Gujarat Governing Board. Calculate exact inspection mandays, laboratory testing allocations, and TA/DA with zero hidden costs.'}
           </p>
         </div>
 
@@ -229,7 +226,7 @@ Accreditation: NPOP/NAB/0028 | Beej Pramanan Bhavan, Satellite, Ahmedabad.
             <div className="flex items-center justify-between border-b border-[#EDE7DC] pb-4 mb-4">
               <div>
                 <div className="text-[10px] uppercase font-mono tracking-wider text-[#8C6D37] font-semibold">
-                  Statutory Estimate
+                  Estimate
                 </div>
                 <div className="font-serif text-lg font-bold text-[#18231C]">
                   Official Cost Quotation
@@ -266,10 +263,6 @@ Accreditation: NPOP/NAB/0028 | Beej Pramanan Bhavan, Satellite, Ahmedabad.
                 <span>Subtotal Fee</span>
                 <span className="font-mono tabular-nums">₹{calculation.subtotal.toLocaleString()}</span>
               </div>
-              <div className="flex justify-between text-[#6A786F]">
-                <span>Statutory GST @ 18%</span>
-                <span className="font-mono tabular-nums">₹{calculation.gst18.toLocaleString()}</span>
-              </div>
             </div>
 
             {/* Grand Total Box */}
@@ -279,7 +272,7 @@ Accreditation: NPOP/NAB/0028 | Beej Pramanan Bhavan, Satellite, Ahmedabad.
                   Grand Total Payable
                 </div>
                 <div className="text-[11px] text-[#525F56] mt-0.5">
-                  Includes GST, travel, testing & Scope Certificate
+                  Includes travel, testing &amp; Scope Certificate
                 </div>
               </div>
               <div className="font-serif text-3xl font-medium text-[#18231C] font-mono tabular-nums">
