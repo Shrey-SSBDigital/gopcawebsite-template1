@@ -1,28 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { initialData } from '../data/staticData';
-import { api } from '../services/api';
+import React from 'react';
 import { useSiteConfig } from '../context/SiteConfigContext';
 
-export const StatsBanner = ({ initialStats = null }) => {
+export const StatsBanner = ({ stats = [] }) => {
   const { siteConfig } = useSiteConfig();
-  const [stats, setStats] = useState(
-    Array.isArray(initialStats) && initialStats.length > 0 ? initialStats : initialData.stats || []
-  );
-
-  useEffect(() => {
-    if (Array.isArray(initialStats)) {
-      if (initialStats.length > 0) setStats(initialStats);
-      return;
-    }
-    api.getStats()
-      .then((res) => {
-        if (Array.isArray(res?.stats) && res.stats.length > 0) {
-          setStats(res.stats);
-        }
-      })
-      .catch(() => {});
-  }, [initialStats]);
-
   const displayStats = siteConfig?.sections?.stats?.items || stats;
 
   return (

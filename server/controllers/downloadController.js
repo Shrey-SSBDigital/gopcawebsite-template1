@@ -1,7 +1,6 @@
 const fs = require('fs');
 const path = require('path');
 const Download = require('../models/Download');
-const { isMongoConnected, getStore, saveStore } = require('../db');
 
 const VALID_CATEGORIES = ['Application Form', 'Guideline & Standard', 'Other'];
 const UPLOADS_DIR = path.join(__dirname, '..', 'uploads');
@@ -44,14 +43,8 @@ const serializeDownload = (doc) => ({
 
 exports.getDownloads = async (req, res) => {
   try {
-    if (isMongoConnected()) {
-      const docs = await Download.find({}).sort({ createdAt: -1 }).lean();
-      const downloads = docs.map(serializeDownload);
-      return res.json({ success: true, count: downloads.length, downloads });
-    }
-
-    const store = getStore();
-    const downloads = (store.downloads || []).map(serializeDownload);
+    const docs = await Download.find({}).sort({ createdAt: -1 }).lean();
+    const downloads = docs.map(serializeDownload);
     res.json({ success: true, count: downloads.length, downloads });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
@@ -75,23 +68,8 @@ exports.createDownload = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Title and document file are required.' });
     }
 
-    if (isMongoConnected()) {
-      const created = await Download.create({ title, subtitle, category, filesize, fileUrl });
-      return res.status(201).json({ success: true, download: serializeDownload(created) });
-    }
-
-    const store = getStore();
-    const newDl = {
-      id: `dl-${Date.now()}`,
-      title,
-      subtitle,
-      category,
-      filesize,
-      fileUrl
-    };
-    store.downloads = [newDl, ...(store.downloads || [])];
-    saveStore();
-    res.status(201).json({ success: true, download: newDl });
+    const created = await Download.create({ title, subtitle, category, filesize, fileUrl });
+    res.status(201).json({ success: true, download: serializeDownload(created) });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -113,38 +91,20 @@ exports.updateDownload = async (req, res) => {
       updates.fileUrl = String(req.body.fileUrl || req.body.fileData || '').trim();
     }
 
-    if (isMongoConnected()) {
-      const existing = await Download.findById(req.params.id).lean();
-      if (!existing) {
-        if (req.file) removeUploadedFileIfLocal(`/uploads/${req.file.filename}`);
-        return res.status(404).json({ success: false, message: 'Document not found' });
-      }
-      const updated = await Download.findByIdAndUpdate(
-        req.params.id,
-        { $set: updates },
-        { new: true }
-      ).lean();
-      if (req.file && existing.fileUrl !== updated.fileUrl) {
-        removeUploadedFileIfLocal(existing.fileUrl);
-      }
-      return res.json({ success: true, download: serializeDownload(updated) });
-    }
-
-    const store = getStore();
-    const downloads = store.downloads || [];
-    const idx = downloads.findIndex((d) => String(d.id) === String(req.params.id));
-    if (idx === -1) {
+    const existing = await Download.findById(req.params.id).lean();
+    if (!existing) {
       if (req.file) removeUploadedFileIfLocal(`/uploads/${req.file.filename}`);
       return res.status(404).json({ success: false, message: 'Document not found' });
     }
-
-    const oldFileUrl = downloads[idx].fileUrl;
-    downloads[idx] = { ...downloads[idx], ...updates };
-    if (req.file && oldFileUrl !== downloads[idx].fileUrl) {
-      removeUploadedFileIfLocal(oldFileUrl);
+    const updated = await Download.findByIdAndUpdate(
+      req.params.id,
+      { $set: updates },
+      { new: true }
+    ).lean();
+    if (req.file && existing.fileUrl !== updated.fileUrl) {
+      removeUploadedFileIfLocal(existing.fileUrl);
     }
-    saveStore();
-    res.json({ success: true, download: serializeDownload(downloads[idx]) });
+    res.json({ success: true, download: serializeDownload(updated) });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -152,17 +112,8 @@ exports.updateDownload = async (req, res) => {
 
 exports.deleteDownload = async (req, res) => {
   try {
-    if (isMongoConnected()) {
-      const deleted = await Download.findByIdAndDelete(req.params.id).lean();
-      if (deleted?.fileUrl) removeUploadedFileIfLocal(deleted.fileUrl);
-      return res.json({ success: true, message: 'Document removed' });
-    }
-
-    const store = getStore();
-    const target = (store.downloads || []).find((d) => String(d.id) === String(req.params.id));
-    if (target?.fileUrl) removeUploadedFileIfLocal(target.fileUrl);
-    store.downloads = (store.downloads || []).filter((d) => String(d.id) !== String(req.params.id));
-    saveStore();
+    const deleted = await Download.findByIdAndDelete(req.params.id).lean();
+    if (deleted?.fileUrl) removeUploadedFileIfLocal(deleted.fileUrl);
     res.json({ success: true, message: 'Document removed' });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });

@@ -54,7 +54,7 @@ export const HomePage = ({ onSelectOperator }) => {
       case 'hero':
         return <Hero key={key} initialBanners={homeData?.banners || []} />;
       case 'stats':
-        return <StatsBanner key={key} initialStats={homeData?.stats || []} />;
+        return <StatsBanner key={key} stats={homeData?.stats || []} />;
       case 'registry':
         return (
           <OperatorRegistryPreview
@@ -65,11 +65,11 @@ export const HomePage = ({ onSelectOperator }) => {
           />
         );
       case 'aboutFlow':
-        return <AboutSection key={key} />;
+        return <AboutSection key={key} procedurePhases={homeData?.procedurePhases || []} />;
       case 'streams':
-        return <CertificationStreams key={key} />;
+        return <CertificationStreams key={key} streams={homeData?.streams || []} />;
       case 'tariff':
-        return <TariffCalculator key={key} />;
+        return <TariffCalculator key={key} feeStructure={homeData?.feeStructure || {}} />;
       case 'downloads':
         return <DownloadsSection key={key} initialDownloads={homeData?.downloads || []} />;
       case 'contact':

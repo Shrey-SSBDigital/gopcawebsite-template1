@@ -1,12 +1,8 @@
 const GoverningBoard = require('../models/GoverningBoard');
-const { isMongoConnected, getStore, saveStore } = require('../db');
 
 exports.getGoverningBoard = async (req, res) => {
   try {
-    const store = getStore();
-    const governingBoard = isMongoConnected()
-      ? await GoverningBoard.find({}).sort({ createdAt: 1 }).lean()
-      : (store.governingBoard || []);
+    const governingBoard = await GoverningBoard.find({}).sort({ createdAt: 1 }).lean();
     res.json({ success: true, count: governingBoard.length, governingBoard });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
@@ -28,15 +24,8 @@ exports.createGoverningBoardMember = async (req, res) => {
       photo: req.body.photo || ''
     };
 
-    if (isMongoConnected()) {
-      const created = await GoverningBoard.create(newMember);
-      return res.status(201).json({ success: true, member: created });
-    }
-
-    const store = getStore();
-    store.governingBoard = [...(store.governingBoard || []), newMember];
-    saveStore();
-    res.status(201).json({ success: true, member: newMember });
+    const created = await GoverningBoard.create(newMember);
+    res.status(201).json({ success: true, member: created });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -44,22 +33,13 @@ exports.createGoverningBoardMember = async (req, res) => {
 
 exports.updateGoverningBoardMember = async (req, res) => {
   try {
-    if (isMongoConnected()) {
-      const updated = await GoverningBoard.findOneAndUpdate(
-        { id: req.params.id },
-        { $set: req.body },
-        { new: true }
-      ).lean();
-      if (!updated) return res.status(404).json({ success: false, message: 'Governing Board member not found' });
-      return res.json({ success: true, member: updated });
-    }
-
-    const store = getStore();
-    const idx = (store.governingBoard || []).findIndex((m) => m.id === req.params.id);
-    if (idx === -1) return res.status(404).json({ success: false, message: 'Governing Board member not found' });
-    store.governingBoard[idx] = { ...store.governingBoard[idx], ...req.body };
-    saveStore();
-    res.json({ success: true, member: store.governingBoard[idx] });
+    const updated = await GoverningBoard.findOneAndUpdate(
+      { id: req.params.id },
+      { $set: req.body },
+      { new: true }
+    ).lean();
+    if (!updated) return res.status(404).json({ success: false, message: 'Governing Board member not found' });
+    res.json({ success: true, member: updated });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -67,14 +47,7 @@ exports.updateGoverningBoardMember = async (req, res) => {
 
 exports.deleteGoverningBoardMember = async (req, res) => {
   try {
-    if (isMongoConnected()) {
-      await GoverningBoard.findOneAndDelete({ id: req.params.id });
-      return res.json({ success: true, message: 'Governing Board member removed successfully' });
-    }
-
-    const store = getStore();
-    store.governingBoard = (store.governingBoard || []).filter((m) => m.id !== req.params.id);
-    saveStore();
+    await GoverningBoard.findOneAndDelete({ id: req.params.id });
     res.json({ success: true, message: 'Governing Board member removed successfully' });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });

@@ -1,12 +1,8 @@
 const Inquiry = require('../models/Inquiry');
-const { isMongoConnected, getStore, saveStore } = require('../db');
 
 exports.getInquiries = async (req, res) => {
   try {
-    const store = getStore();
-    const inquiries = isMongoConnected()
-      ? await Inquiry.find({}).sort({ createdAt: -1 }).lean()
-      : (store.inquiries || []);
+    const inquiries = await Inquiry.find({}).sort({ createdAt: -1 }).lean();
     res.json({ success: true, count: inquiries.length, inquiries });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
@@ -26,22 +22,11 @@ exports.createInquiry = async (req, res) => {
       createdAt: new Date().toISOString()
     };
 
-    if (isMongoConnected()) {
-      const created = await Inquiry.create(newInq);
-      return res.status(201).json({
-        success: true,
-        message: 'Inquiry registered with GOPCA citizen cell.',
-        inquiry: created
-      });
-    }
-
-    const store = getStore();
-    store.inquiries = [newInq, ...(store.inquiries || [])];
-    saveStore();
+    const created = await Inquiry.create(newInq);
     res.status(201).json({
       success: true,
       message: 'Inquiry registered with GOPCA citizen cell.',
-      inquiry: newInq
+      inquiry: created
     });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
@@ -50,24 +35,13 @@ exports.createInquiry = async (req, res) => {
 
 exports.updateInquiry = async (req, res) => {
   try {
-    if (isMongoConnected()) {
-      const updated = await Inquiry.findOneAndUpdate(
-        { id: String(req.params.id) },
-        { $set: req.body },
-        { new: true }
-      ).lean();
-      if (!updated) return res.status(404).json({ success: false, message: 'Inquiry not found' });
-      return res.json({ success: true, inquiry: updated });
-    }
-
-    const store = getStore();
-    const inquiries = store.inquiries || [];
-    const idx = inquiries.findIndex((i) => String(i.id) === String(req.params.id));
-    if (idx === -1) return res.status(404).json({ success: false, message: 'Inquiry not found' });
-
-    inquiries[idx] = { ...inquiries[idx], ...req.body };
-    saveStore();
-    res.json({ success: true, inquiry: inquiries[idx] });
+    const updated = await Inquiry.findOneAndUpdate(
+      { id: String(req.params.id) },
+      { $set: req.body },
+      { new: true }
+    ).lean();
+    if (!updated) return res.status(404).json({ success: false, message: 'Inquiry not found' });
+    res.json({ success: true, inquiry: updated });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -75,14 +49,7 @@ exports.updateInquiry = async (req, res) => {
 
 exports.deleteInquiry = async (req, res) => {
   try {
-    if (isMongoConnected()) {
-      await Inquiry.findOneAndDelete({ id: String(req.params.id) });
-      return res.json({ success: true, message: 'Inquiry deleted' });
-    }
-
-    const store = getStore();
-    store.inquiries = (store.inquiries || []).filter((i) => String(i.id) !== String(req.params.id));
-    saveStore();
+    await Inquiry.findOneAndDelete({ id: String(req.params.id) });
     res.json({ success: true, message: 'Inquiry deleted' });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });

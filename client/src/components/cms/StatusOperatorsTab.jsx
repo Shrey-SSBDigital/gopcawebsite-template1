@@ -2,7 +2,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Plus, Edit, Trash2, Search, Upload, Download } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '../../services/api';
-import { districtsList } from '../../data/staticData';
+import { districtsList } from '../../data/districts';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 import { parseSpreadsheetFile, mapRowsToStatusOperators } from '../../utils/excelParser';
 import { exportToExcelCSV } from '../../utils/excelExport';

@@ -2,7 +2,6 @@ const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 const { z } = require('zod');
 const AuditLog = require('../models/AuditLog');
-const { isMongoConnected, getStore, saveStore } = require('../db');
 
 const COMMON_BREACHED_PASSWORDS = new Set([
   '123456789012',
@@ -166,13 +165,7 @@ async function recordAudit({ actor, action, target, details = '', method = '', p
   };
 
   try {
-    if (isMongoConnected()) {
-      await AuditLog.create(entry);
-      return;
-    }
-    const store = getStore();
-    store.auditLogs = [entry, ...(store.auditLogs || [])].slice(0, 500);
-    saveStore();
+    await AuditLog.create(entry);
   } catch (err) {
     console.warn('Audit log write failed:', err.message);
   }

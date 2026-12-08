@@ -112,7 +112,6 @@ export const resetSiteConfig = () => apiClient.post('/site-config/reset');
 export const getPages = () => apiClient.get('/pages');
 export const getPageContent = (key) => apiClient.get(`/pages/${encodeURIComponent(key)}`);
 export const updatePageContent = (key, data) => apiClient.put(`/pages/${encodeURIComponent(key)}`, data);
-export const resetPageContent = (key) => apiClient.post(`/pages/${encodeURIComponent(key)}/reset`);
 
 // Reset Database
 export const resetDatabase = () => apiClient.post('/reset');
@@ -190,6 +189,5 @@ export const api = {
   getPages,
   getPageContent,
   updatePageContent,
-  resetPageContent,
   resetDatabase
 };

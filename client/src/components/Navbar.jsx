@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate } from '@tanstack/react-router';
 import { useAuth } from '../context/AuthContext';
 import { useSiteConfig } from '../context/SiteConfigContext';
-import { navMenuConfig } from '../data/staticData';
+import { navMenuConfig } from '../data/navigationMenu';
 import {
   ShieldCheck,
   ChevronDown,
@@ -27,6 +27,16 @@ export const Navbar = ({ onOpenAdminCMS }) => {
   const branding = siteConfig?.branding || {};
   const navCfg = siteConfig?.navigation || {};
   const menus = (navCfg.menus || navMenuConfig).filter((m) => m.visible !== false);
+
+  const getMenuPath = (item) => {
+    if (item?.to) return item.to;
+    for (const m of navMenuConfig) {
+      if (m.id === item?.id && m.to) return m.to;
+      const match = (m.items || []).find((sub) => sub.id === item?.id);
+      if (match?.to) return match.to;
+    }
+    return '/';
+  };
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
   const dropdownRef = useRef(null);
@@ -140,7 +150,7 @@ export const Navbar = ({ onOpenAdminCMS }) => {
               const visibleItems = (menu.items || []).filter((item) => item.visible !== false);
               const isDirect = menu.isDirect || visibleItems.length === 0;
               if (isDirect) {
-                const targetPath = menu.to || (menu.id === 'inquiry' ? '/inquiry' : `/${menu.id}`);
+                const targetPath = getMenuPath(menu);
                 const isCurrent = pathname === targetPath;
                 return (
                   <button
@@ -164,7 +174,7 @@ export const Navbar = ({ onOpenAdminCMS }) => {
                   onClick={() => setActiveDropdown(activeDropdown === menu.id ? null : menu.id)}
                   className={`inline-flex items-center gap-1 px-2 xl:px-3 py-2 text-xs xl:text-sm font-medium tracking-wide transition-colors rounded-md whitespace-nowrap ${
                     activeDropdown === menu.id ||
-                    menu.items.some((item) => item.to && pathname === item.to)
+                    menu.items.some((item) => pathname === getMenuPath(item))
                       ? 'text-[#1B3826] font-semibold bg-[#EBF2ED]'
                       : 'text-[#3E4D42] hover:text-[#18231C] hover:bg-[#F2EDE2]'
                   }`}
@@ -184,7 +194,7 @@ export const Navbar = ({ onOpenAdminCMS }) => {
                       {menu.label} Directory
                     </div>
                     {visibleItems.map((item) => {
-                      const itemPath = item.to || '/';
+                      const itemPath = getMenuPath(item);
                       const isCurrent = pathname === itemPath;
                       return (
                       <button
@@ -247,9 +257,9 @@ export const Navbar = ({ onOpenAdminCMS }) => {
             <div key={menu.id} className="py-2.5 border-b border-[#EBE4D8] last:border-b-0">
               {menu.isDirect || visibleItems.length === 0 ? (
                 <button
-                  onClick={() => handleNavClick(menu.to || (menu.id === 'inquiry' ? '/inquiry' : `/${menu.id}`))}
+                  onClick={() => handleNavClick(getMenuPath(menu))}
                   className={`w-full text-left py-2 px-3 text-xs rounded-md transition-colors flex items-center justify-between ${
-                    pathname === (menu.to || (menu.id === 'inquiry' ? '/inquiry' : `/${menu.id}`))
+                    pathname === getMenuPath(menu)
                       ? 'bg-[#EBF2ED] text-[#1B3826] font-semibold'
                       : 'text-[#29352D] hover:bg-[#F2EDE2]'
                   }`}
@@ -264,7 +274,7 @@ export const Navbar = ({ onOpenAdminCMS }) => {
                   </div>
                   <div className="space-y-0.5 mt-1">
                     {visibleItems.map((item) => {
-                      const itemPath = item.to || '/';
+                      const itemPath = getMenuPath(item);
                       const isCurrent = pathname === itemPath;
                       return (
                       <button

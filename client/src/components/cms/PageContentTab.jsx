@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'sonner';
-import { Save, RotateCcw, FileText } from 'lucide-react';
+import { Save, FileText } from 'lucide-react';
 import { api } from '../../services/api';
 import { LoadingSpinner } from '../common/LoadingSpinner';
 
@@ -77,6 +77,11 @@ export const PageContentTab = () => {
       return;
     }
 
+    const label = PAGE_LABELS[selectedKey] || selectedKey;
+    if (!confirm(`Save and publish changes to "${label}" in MongoDB?`)) {
+      return;
+    }
+
     setSaving(true);
     try {
       const res = await api.updatePageContent(selectedKey, {
@@ -88,29 +93,9 @@ export const PageContentTab = () => {
       if (res?.page) {
         setPages((prev) => prev.map((p) => (p.key === selectedKey ? res.page : p)));
       }
-      toast.success(`"${PAGE_LABELS[selectedKey] || selectedKey}" saved to database.`);
+      toast.success(`"${label}" saved to database.`);
     } catch (err) {
       toast.error(err?.message || 'Failed to save page content.');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleReset = async () => {
-    if (!confirm(`Reset "${PAGE_LABELS[selectedKey] || selectedKey}" back to default content in database?`)) return;
-    setSaving(true);
-    try {
-      const res = await api.resetPageContent(selectedKey);
-      if (res?.page) {
-        setPages((prev) => prev.map((p) => (p.key === selectedKey ? res.page : p)));
-        setEyebrow(res.page.eyebrow || '');
-        setTitle(res.page.title || '');
-        setSubtitle(res.page.subtitle || '');
-        setDataJson(JSON.stringify(res.page.data || {}, null, 2));
-      }
-      toast.success('Page reset to default content.');
-    } catch (err) {
-      toast.error(err?.message || 'Failed to reset page content.');
     } finally {
       setSaving(false);
     }
@@ -130,18 +115,6 @@ export const PageContentTab = () => {
           <p className="text-xs text-[#6A786F]">
             Edit the content of individual public pages directly in MongoDB. Each public page fetches its own record from /api/pages/:key.
           </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleReset}
-            disabled={saving}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#1B3826] bg-white border border-[#DFD8CC] rounded-xl hover:bg-[#FAF8F5] disabled:opacity-50"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset Page</span>
-          </button>
         </div>
       </div>
 

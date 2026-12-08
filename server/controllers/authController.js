@@ -1,8 +1,6 @@
-const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const AuditLog = require('../models/AuditLog');
-const { isMongoConnected, getStore, saveStore } = require('../db');
 const { getJwtSecret } = require('../middleware/authMiddleware');
 const {
   inviteUserSchema,
@@ -41,31 +39,11 @@ const getFrontendBaseUrl = (req) => {
 };
 
 const ensureDefaultUser = async () => {
-  if (isMongoConnected()) {
-    const count = await User.countDocuments();
-    if (count === 0) {
-      for (const u of getDefaultSeedUsers()) {
-        await User.create(u);
-      }
+  const count = await User.countDocuments();
+  if (count === 0) {
+    for (const u of getDefaultSeedUsers()) {
+      await User.create(u);
     }
-    return;
-  }
-
-  const store = getStore();
-  if (!Array.isArray(store.users) || store.users.length === 0) {
-    store.users = getDefaultSeedUsers().map((u, idx) => ({
-      id: `usr-${idx + 1}`,
-      userId: u.userId.toLowerCase(),
-      email: u.email.toLowerCase(),
-      password: bcrypt.hashSync(u.password, 10),
-      name: u.name,
-      role: u.role,
-      status: u.status,
-      actionTokenHash: null,
-      actionTokenExpiresAt: null,
-      actionTokenType: null
-    }));
-    saveStore();
   }
 };
 
@@ -81,9 +59,7 @@ const toPublicUser = (u) => ({
 exports.getOfficers = async (req, res) => {
   try {
     await ensureDefaultUser();
-    const users = isMongoConnected()
-      ? await User.find({}, '-password -actionTokenHash').sort({ createdAt: 1 }).lean()
-      : (getStore().users || []);
+    const users = await User.find({}, '-password -actionTokenHash').sort({ createdAt: 1 }).lean();
     res.json({ success: true, officers: users.map(toPublicUser) });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Unable to fetch users.' });
@@ -105,26 +81,13 @@ exports.login = async (req, res) => {
     const identifier = parsed.data.userId;
     const rawPassword = parsed.data.password;
 
-    let user = null;
-    let isMatch = false;
+    const user = await User.findOne({
+      $or: [{ userId: identifier }, { email: identifier }]
+    });
 
-    if (isMongoConnected()) {
-      user = await User.findOne({
-        $or: [{ userId: identifier }, { email: identifier }]
-      });
-      if (user && user.status === 'active' && user.password) {
-        isMatch = await user.comparePassword(rawPassword);
-      }
-    } else {
-      const users = getStore().users || [];
-      user = users.find(
-        (u) =>
-          String(u.userId || '').toLowerCase() === identifier ||
-          String(u.email || '').toLowerCase() === identifier
-      );
-      if (user && user.status !== 'invited' && user.password) {
-        isMatch = await bcrypt.compare(rawPassword, user.password);
-      }
+    let isMatch = false;
+    if (user && user.status === 'active' && user.password) {
+      isMatch = await user.comparePassword(rawPassword);
     }
 
     if (!user || !isMatch) {
@@ -174,45 +137,22 @@ exports.createUser = async (req, res) => {
     const { rawToken, tokenHash, expiresAt } = generateActionToken();
     const setupLink = `${getFrontendBaseUrl(req)}/set-password?token=${rawToken}`;
 
-    let createdUser = null;
-
-    if (isMongoConnected()) {
-      const existing = await User.findOne({ $or: [{ email }, { userId }] });
-      if (existing) {
-        return res.status(409).json({ success: false, message: 'Unable to create invite with provided details.' });
-      }
-      createdUser = await User.create({
-        userId,
-        email,
-        name,
-        role,
-        password: '',
-        status: 'invited',
-        actionTokenHash: tokenHash,
-        actionTokenExpiresAt: expiresAt,
-        actionTokenType: 'invite'
-      });
-    } else {
-      const store = getStore();
-      const users = store.users || [];
-      if (users.some((u) => u.email === email || u.userId === userId)) {
-        return res.status(409).json({ success: false, message: 'Unable to create invite with provided details.' });
-      }
-      createdUser = {
-        id: `usr-${Date.now()}`,
-        userId,
-        email,
-        name,
-        role,
-        password: '',
-        status: 'invited',
-        actionTokenHash: tokenHash,
-        actionTokenExpiresAt: expiresAt.toISOString(),
-        actionTokenType: 'invite'
-      };
-      store.users = [...users, createdUser];
-      saveStore();
+    const existing = await User.findOne({ $or: [{ email }, { userId }] });
+    if (existing) {
+      return res.status(409).json({ success: false, message: 'Unable to create invite with provided details.' });
     }
+
+    const createdUser = await User.create({
+      userId,
+      email,
+      name,
+      role,
+      password: '',
+      status: 'invited',
+      actionTokenHash: tokenHash,
+      actionTokenExpiresAt: expiresAt,
+      actionTokenType: 'invite'
+    });
 
     const emailResult = await sendAuthEmail({
       to: email,
@@ -254,28 +194,13 @@ exports.forgotPassword = async (req, res) => {
     const { rawToken, tokenHash, expiresAt } = generateActionToken();
     const resetLink = `${getFrontendBaseUrl(req)}/set-password?token=${rawToken}`;
 
-    let targetUser = null;
-
-    if (isMongoConnected()) {
-      targetUser = await User.findOne({ email });
-      if (targetUser) {
-        targetUser.actionTokenHash = tokenHash;
-        targetUser.actionTokenExpiresAt = expiresAt;
-        targetUser.actionTokenType = 'reset';
-        await targetUser.save();
-      }
-    } else {
-      const store = getStore();
-      targetUser = (store.users || []).find((u) => String(u.email || '').toLowerCase() === email);
-      if (targetUser) {
-        targetUser.actionTokenHash = tokenHash;
-        targetUser.actionTokenExpiresAt = expiresAt.toISOString();
-        targetUser.actionTokenType = 'reset';
-        saveStore();
-      }
-    }
-
+    const targetUser = await User.findOne({ email });
     if (targetUser) {
+      targetUser.actionTokenHash = tokenHash;
+      targetUser.actionTokenExpiresAt = expiresAt;
+      targetUser.actionTokenType = 'reset';
+      await targetUser.save();
+
       await sendAuthEmail({
         to: email,
         subject: 'GOPCA CMS — Password Reset Link',
@@ -316,40 +241,20 @@ exports.setPassword = async (req, res) => {
 
     const tokenHash = hashToken(token);
     const now = new Date();
-    let user = null;
-
-    if (isMongoConnected()) {
-      user = await User.findOne({
-        actionTokenHash: tokenHash,
-        actionTokenExpiresAt: { $gt: now }
-      });
-      if (!user) {
-        return res.status(400).json({ success: false, message: 'Invalid or expired password link.' });
-      }
-      user.password = password;
-      user.status = 'active';
-      user.actionTokenHash = null;
-      user.actionTokenExpiresAt = null;
-      user.actionTokenType = null;
-      await user.save();
-    } else {
-      const store = getStore();
-      user = (store.users || []).find(
-        (u) =>
-          u.actionTokenHash === tokenHash &&
-          u.actionTokenExpiresAt &&
-          new Date(u.actionTokenExpiresAt) > now
-      );
-      if (!user) {
-        return res.status(400).json({ success: false, message: 'Invalid or expired password link.' });
-      }
-      user.password = await bcrypt.hash(password, 10);
-      user.status = 'active';
-      user.actionTokenHash = null;
-      user.actionTokenExpiresAt = null;
-      user.actionTokenType = null;
-      saveStore();
+    const user = await User.findOne({
+      actionTokenHash: tokenHash,
+      actionTokenExpiresAt: { $gt: now }
+    });
+    if (!user) {
+      return res.status(400).json({ success: false, message: 'Invalid or expired password link.' });
     }
+
+    user.password = password;
+    user.status = 'active';
+    user.actionTokenHash = null;
+    user.actionTokenExpiresAt = null;
+    user.actionTokenType = null;
+    await user.save();
 
     const publicUser = toPublicUser(user);
     await recordAudit({
@@ -373,35 +278,19 @@ exports.changeUserRole = async (req, res) => {
     }
     const nextRole = parsed.data.role;
 
-    if (isMongoConnected()) {
-      const target = await User.findById(req.params.id);
-      if (!target) return res.status(404).json({ success: false, message: 'User not found.' });
-      const prevRole = target.role;
-      target.role = nextRole;
-      await target.save();
-      const publicTarget = toPublicUser(target);
-      req._auditLogged = true;
-      await recordAudit({
-        actor: req.user,
-        action: 'ROLE_CHANGE',
-        method: req.method,
-        path: req.originalUrl,
-        target: publicTarget,
-        details: `Role changed from ${prevRole} to ${nextRole}`
-      });
-      return res.json({ success: true, user: publicTarget });
-    }
-
-    const store = getStore();
-    const target = (store.users || []).find((u) => String(u.id) === String(req.params.id));
+    const target = await User.findById(req.params.id);
     if (!target) return res.status(404).json({ success: false, message: 'User not found.' });
-    const prevRole = target.role || 'editor';
+    const prevRole = target.role;
     target.role = nextRole;
-    saveStore();
+    await target.save();
+
     const publicTarget = toPublicUser(target);
+    req._auditLogged = true;
     await recordAudit({
       actor: req.user,
       action: 'ROLE_CHANGE',
+      method: req.method,
+      path: req.originalUrl,
       target: publicTarget,
       details: `Role changed from ${prevRole} to ${nextRole}`
     });
@@ -417,16 +306,7 @@ exports.deleteUser = async (req, res) => {
       return res.status(400).json({ success: false, message: 'You cannot delete the currently logged-in user.' });
     }
 
-    let deletedUser = null;
-    if (isMongoConnected()) {
-      deletedUser = await User.findByIdAndDelete(req.params.id).lean();
-    } else {
-      const store = getStore();
-      deletedUser = (store.users || []).find((u) => String(u.id) === String(req.params.id));
-      store.users = (store.users || []).filter((u) => String(u.id) !== String(req.params.id));
-      saveStore();
-    }
-
+    const deletedUser = await User.findByIdAndDelete(req.params.id).lean();
     if (deletedUser) {
       const publicTarget = toPublicUser(deletedUser);
       req._auditLogged = true;
@@ -448,9 +328,7 @@ exports.deleteUser = async (req, res) => {
 
 exports.getAuditLogs = async (req, res) => {
   try {
-    const logs = isMongoConnected()
-      ? await AuditLog.find({}).sort({ timestamp: -1 }).limit(100).lean()
-      : (getStore().auditLogs || []).slice(0, 100);
+    const logs = await AuditLog.find({}).sort({ timestamp: -1 }).limit(100).lean();
     res.json({ success: true, count: logs.length, logs });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Unable to load audit logs.' });

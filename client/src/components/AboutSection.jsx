@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { procedurePhases } from '../data/staticData';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { CheckCircle2, Clock, FileText, ArrowRight, ShieldCheck, ChevronRight } from 'lucide-react';
 
-export const AboutSection = () => {
+export const AboutSection = ({ procedurePhases = [] }) => {
   const { siteConfig } = useSiteConfig();
   const aboutCfg = siteConfig?.sections?.aboutFlow || {};
   const phases = aboutCfg.phases && aboutCfg.phases.length > 0 ? aboutCfg.phases : procedurePhases;

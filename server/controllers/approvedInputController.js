@@ -1,5 +1,4 @@
 const ApprovedInput = require('../models/ApprovedInput');
-const { isMongoConnected, getStore, saveStore } = require('../db');
 
 const normalizeProducts = (body) => {
   if (Array.isArray(body.products) && body.products.length > 0) {
@@ -26,10 +25,7 @@ const normalizeProducts = (body) => {
 exports.getInputs = async (req, res) => {
   try {
     const { q } = req.query;
-    const store = getStore();
-    let inputs = isMongoConnected()
-      ? await ApprovedInput.find({}).sort({ createdAt: 1 }).lean()
-      : (store.approvedInputs || []);
+    let inputs = await ApprovedInput.find({}).sort({ createdAt: 1 }).lean();
 
     if (q) {
       const term = q.toLowerCase();
@@ -53,11 +49,7 @@ exports.getInputs = async (req, res) => {
 
 exports.createInput = async (req, res) => {
   try {
-    const store = getStore();
-    const list = isMongoConnected()
-      ? await ApprovedInput.find({}, 'srNo').lean()
-      : (store.approvedInputs || []);
-
+    const list = await ApprovedInput.find({}, 'srNo').lean();
     const nextSr =
       req.body.srNo ||
       String(
@@ -86,14 +78,8 @@ exports.createInput = async (req, res) => {
       products
     };
 
-    if (isMongoConnected()) {
-      const created = await ApprovedInput.create(newGroup);
-      return res.status(201).json({ success: true, input: created });
-    }
-
-    store.approvedInputs = [...(store.approvedInputs || []), newGroup];
-    saveStore();
-    res.status(201).json({ success: true, input: newGroup });
+    const created = await ApprovedInput.create(newGroup);
+    res.status(201).json({ success: true, input: created });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -101,23 +87,13 @@ exports.createInput = async (req, res) => {
 
 exports.updateInput = async (req, res) => {
   try {
-    if (isMongoConnected()) {
-      const updated = await ApprovedInput.findOneAndUpdate(
-        { id: req.params.id },
-        { $set: req.body },
-        { new: true }
-      ).lean();
-      if (!updated) return res.status(404).json({ success: false, message: 'Input group not found' });
-      return res.json({ success: true, input: updated });
-    }
-
-    const store = getStore();
-    const list = store.approvedInputs || [];
-    const idx = list.findIndex((i) => i.id === req.params.id);
-    if (idx === -1) return res.status(404).json({ success: false, message: 'Input group not found' });
-    list[idx] = { ...list[idx], ...req.body };
-    saveStore();
-    res.json({ success: true, input: list[idx] });
+    const updated = await ApprovedInput.findOneAndUpdate(
+      { id: req.params.id },
+      { $set: req.body },
+      { new: true }
+    ).lean();
+    if (!updated) return res.status(404).json({ success: false, message: 'Input group not found' });
+    res.json({ success: true, input: updated });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -125,14 +101,7 @@ exports.updateInput = async (req, res) => {
 
 exports.deleteInput = async (req, res) => {
   try {
-    if (isMongoConnected()) {
-      await ApprovedInput.findOneAndDelete({ id: req.params.id });
-      return res.json({ success: true, message: 'Approved input group deleted' });
-    }
-
-    const store = getStore();
-    store.approvedInputs = (store.approvedInputs || []).filter((i) => i.id !== req.params.id);
-    saveStore();
+    await ApprovedInput.findOneAndDelete({ id: req.params.id });
     res.json({ success: true, message: 'Approved input group deleted' });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });

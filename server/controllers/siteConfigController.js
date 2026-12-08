@@ -1,16 +1,10 @@
 const SiteConfig = require('../models/SiteConfig');
-const { isMongoConnected, getStore, saveStore } = require('../db');
 const { recordAudit, summarizeChanges } = require('../utils/security');
 
 exports.getSiteConfig = async (req, res) => {
   try {
-    if (isMongoConnected()) {
-      const doc = await SiteConfig.findOne({ key: 'default' }).lean();
-      return res.json({ success: true, config: doc?.config || {} });
-    }
-
-    const store = getStore();
-    return res.json({ success: true, config: store.siteConfig || {} });
+    const doc = await SiteConfig.findOne({ key: 'default' }).lean();
+    return res.json({ success: true, config: doc?.config || {} });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -23,25 +17,13 @@ exports.updateSiteConfig = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid site configuration payload' });
     }
 
-    let prevConfig = {};
-    let savedConfig = incoming;
-
-    if (isMongoConnected()) {
-      const existing = await SiteConfig.findOne({ key: 'default' }).lean();
-      prevConfig = existing?.config || {};
-      const updated = await SiteConfig.findOneAndUpdate(
-        { key: 'default' },
-        { $set: { key: 'default', config: incoming } },
-        { upsert: true, new: true }
-      ).lean();
-      savedConfig = updated.config;
-    } else {
-      const store = getStore();
-      prevConfig = store.siteConfig || {};
-      store.siteConfig = incoming;
-      saveStore();
-      savedConfig = store.siteConfig;
-    }
+    const existing = await SiteConfig.findOne({ key: 'default' }).lean();
+    const prevConfig = existing?.config || {};
+    const updated = await SiteConfig.findOneAndUpdate(
+      { key: 'default' },
+      { $set: { key: 'default', config: incoming } },
+      { upsert: true, new: true }
+    ).lean();
 
     req._auditLogged = true;
     await recordAudit({
@@ -53,7 +35,7 @@ exports.updateSiteConfig = async (req, res) => {
       details: summarizeChanges(prevConfig, incoming)
     });
 
-    return res.json({ success: true, config: savedConfig });
+    return res.json({ success: true, config: updated.config });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -61,13 +43,7 @@ exports.updateSiteConfig = async (req, res) => {
 
 exports.resetSiteConfig = async (req, res) => {
   try {
-    if (isMongoConnected()) {
-      await SiteConfig.findOneAndDelete({ key: 'default' });
-    } else {
-      const store = getStore();
-      store.siteConfig = {};
-      saveStore();
-    }
+    await SiteConfig.findOneAndDelete({ key: 'default' });
 
     req._auditLogged = true;
     await recordAudit({

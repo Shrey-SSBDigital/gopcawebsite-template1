@@ -1,10 +1,8 @@
 import React from 'react';
-import { initialData } from '../data/staticData';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { ArrowRight, Check, Clock, Sprout, Users, Factory, FlaskConical } from 'lucide-react';
 
-export const CertificationStreams = () => {
-  const streams = initialData.streams || [];
+export const CertificationStreams = ({ streams = [] }) => {
   const { siteConfig } = useSiteConfig();
   const streamsCfg = siteConfig?.sections?.streams || {};
 

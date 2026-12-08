@@ -1,63 +1,107 @@
-const { isMongoConnected, getStore, saveStore, resetStore } = require('../db');
+const { isMongoConnected } = require('../db');
 const Operator = require('../models/Operator');
 const ICS = require('../models/ICS');
 const Staff = require('../models/Staff');
+const GoverningBoard = require('../models/GoverningBoard');
 const Banner = require('../models/Banner');
+const Album = require('../models/Album');
 const Download = require('../models/Download');
 const ApprovedInput = require('../models/ApprovedInput');
+const InspectionPlan = require('../models/InspectionPlan');
+const FAQ = require('../models/FAQ');
+const Inquiry = require('../models/Inquiry');
+const PageContent = require('../models/PageContent');
+const SiteConfig = require('../models/SiteConfig');
+const OperatorStatusRecord = require('../models/OperatorStatusRecord');
+
+const countApprovedInputProducts = (inputDocs = []) =>
+  inputDocs.reduce(
+    (sum, group) =>
+      sum + (Array.isArray(group.products) && group.products.length > 0 ? group.products.length : 1),
+    0
+  );
+
+const buildStatsFromCounts = ({
+  opLand,
+  icsLand,
+  individualFarmers,
+  growerGroups,
+  approvedInputsCount,
+  inputProducersCount
+}) => {
+  const totalLand = Math.round(opLand + icsLand);
+  const totalOperators = individualFarmers + growerGroups;
+  return [
+    {
+      label: 'Certified Organic Land',
+      value: totalLand.toLocaleString('en-IN'),
+      unit: 'Hectares',
+      context: `${Math.round(opLand).toLocaleString('en-IN')} Ha Individual + ${Math.round(icsLand).toLocaleString('en-IN')} Ha ICS`
+    },
+    {
+      label: 'Active Certified Operators',
+      value: totalOperators.toLocaleString('en-IN'),
+      unit: 'Operators',
+      context: `${individualFarmers} Individual Farmers & ${growerGroups} ICS Grower Groups`
+    },
+    {
+      label: 'Approved Bio-Inputs',
+      value: String(approvedInputsCount),
+      unit: 'Commercial Products',
+      context: `Across ${inputProducersCount} Approved Producers`
+    },
+    {
+      label: 'APEDA Accreditation',
+      value: 'NPOP/NAB/0028',
+      unit: 'Valid to 2026',
+      context: 'Impartial Government Certification Body'
+    }
+  ];
+};
 
 exports.getHealth = (req, res) => {
   res.json({
     status: 'online',
     timestamp: new Date().toISOString(),
-    database: isMongoConnected() ? 'MongoDB' : 'Resilient JSON Store',
+    database: isMongoConnected() ? 'MongoDB' : 'Disconnected',
     version: '1.0.0'
   });
 };
 
 exports.getStats = async (req, res) => {
   try {
-    const store = getStore();
-    let individualCount = 0;
-    let icsCount = 0;
-    let staffCount = 0;
-    let totalLand = 0;
+    const [ops, icsDocs, staffCount, inputDocs] = await Promise.all([
+      Operator.find({}, 'totalAreaHectares').lean(),
+      ICS.find({}, 'totalAreaHectares').lean(),
+      Staff.countDocuments(),
+      ApprovedInput.find({}, 'products').lean()
+    ]);
 
-    if (isMongoConnected()) {
-      const [ops, icsDocs, sCount] = await Promise.all([
-        Operator.find({}, 'totalAreaHectares').lean(),
-        ICS.find({}, 'totalAreaHectares').lean(),
-        Staff.countDocuments()
-      ]);
-      individualCount = ops.length;
-      icsCount = icsDocs.length;
-      staffCount = sCount;
-      totalLand = [...ops, ...icsDocs].reduce((acc, curr) => acc + (Number(curr.totalAreaHectares) || 0), 0);
-    } else {
-      const operators = store.operators || [];
-      const icsDocs = store.ics && store.ics.length > 0
-        ? store.ics
-        : operators.filter((o) => o.operatorType === 'Grower Group (ICS)');
-      const farmers = operators.filter((o) => o.operatorType !== 'Grower Group (ICS)');
-      individualCount = farmers.length;
-      icsCount = icsDocs.length;
-      staffCount = (store.staff || []).length;
-      totalLand = [...farmers, ...icsDocs].reduce((acc, curr) => acc + (Number(curr.totalAreaHectares) || 0), 0);
-    }
+    const opLand = ops.reduce((acc, curr) => acc + (Number(curr.totalAreaHectares) || 0), 0);
+    const icsLand = icsDocs.reduce((acc, curr) => acc + (Number(curr.totalAreaHectares) || 0), 0);
+    const approvedInputsCount = countApprovedInputProducts(inputDocs);
 
-    const inputs = store.approvedInputs || [];
+    const counts = {
+      totalOperators: ops.length + icsDocs.length,
+      individualFarmers: ops.length,
+      growerGroups: icsDocs.length,
+      staffCount,
+      totalLandHectares: Math.round(opLand + icsLand),
+      approvedInputs: approvedInputsCount,
+      inputProducers: inputDocs.length
+    };
 
     res.json({
       success: true,
-      stats: store.stats || [],
-      counts: {
-        totalOperators: individualCount + icsCount,
-        individualFarmers: individualCount,
-        growerGroups: icsCount,
-        staffCount,
-        totalLandHectares: Math.round(totalLand),
-        approvedInputs: inputs.length
-      }
+      stats: buildStatsFromCounts({
+        opLand,
+        icsLand,
+        individualFarmers: ops.length,
+        growerGroups: icsDocs.length,
+        approvedInputsCount,
+        inputProducersCount: inputDocs.length
+      }),
+      counts
     });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
@@ -66,75 +110,57 @@ exports.getStats = async (req, res) => {
 
 exports.getHomeData = async (req, res) => {
   try {
-    const store = getStore();
+    const [banners, operators, ics, downloads, staffCount, inputDocs, homePageDoc] = await Promise.all([
+      Banner.find({}).sort({ order: 1, createdAt: 1 }).lean(),
+      Operator.find({}).lean(),
+      ICS.find({}).lean(),
+      Download.find({}).lean(),
+      Staff.countDocuments(),
+      ApprovedInput.find({}, 'products').lean(),
+      PageContent.findOne({ key: 'home-sections' }).lean()
+    ]);
 
-    if (isMongoConnected()) {
-      const [banners, operators, ics, downloads, staffCount, inputsCount] = await Promise.all([
-        Banner.find({}).sort({ order: 1, createdAt: 1 }).lean(),
-        Operator.find({}).lean(),
-        ICS.find({}).lean(),
-        Download.find({}).lean(),
-        Staff.countDocuments(),
-        ApprovedInput.countDocuments()
-      ]);
+    const opLand = operators.reduce((acc, curr) => acc + (Number(curr.totalAreaHectares) || 0), 0);
+    const icsLand = ics.reduce((acc, curr) => acc + (Number(curr.totalAreaHectares) || 0), 0);
+    const approvedInputsCount = countApprovedInputProducts(inputDocs);
 
-      const totalLand = [...operators, ...ics].reduce(
-        (acc, curr) => acc + (Number(curr.totalAreaHectares) || 0),
-        0
-      );
+    const homeSectionsData = homePageDoc?.data || {};
 
-      return res.json({
-        success: true,
-        banners,
-        operators,
-        ics,
-        downloads: downloads.map((doc) => ({
-          id: String(doc.id || doc._id),
-          _id: doc._id,
-          title: doc.title,
-          subtitle: doc.subtitle || '',
-          category: doc.category || '',
-          filesize: doc.filesize || '',
-          fileUrl: doc.fileUrl || '',
-          fileName: doc.fileName || '',
-          mimeType: doc.mimeType || ''
-        })),
-        stats: store.stats || [],
-        counts: {
-          totalOperators: operators.length + ics.length,
-          individualFarmers: operators.length,
-          growerGroups: ics.length,
-          staffCount,
-          totalLandHectares: Math.round(totalLand),
-          approvedInputs: inputsCount
-        }
-      });
-    }
-
-    const operators = store.operators || [];
-    const ics = store.ics && store.ics.length > 0
-      ? store.ics
-      : operators.filter((o) => o.operatorType === 'Grower Group (ICS)');
-    const farmers = operators.filter((o) => o.operatorType !== 'Grower Group (ICS)');
-    const totalLand = [...farmers, ...ics].reduce(
-      (acc, curr) => acc + (Number(curr.totalAreaHectares) || 0),
-      0
-    );
-
-    return res.json({
+    res.json({
       success: true,
-      banners: store.banners || [],
-      operators: farmers,
+      banners,
+      operators,
       ics,
-      downloads: store.downloads || [],
-      stats: store.stats || [],
-      counts: {
-        totalOperators: farmers.length + ics.length,
-        individualFarmers: farmers.length,
+      downloads: downloads.map((doc) => ({
+        id: String(doc.id || doc._id),
+        _id: doc._id,
+        title: doc.title,
+        subtitle: doc.subtitle || '',
+        category: doc.category || '',
+        filesize: doc.filesize || '',
+        fileUrl: doc.fileUrl || '',
+        fileName: doc.fileName || '',
+        mimeType: doc.mimeType || ''
+      })),
+      stats: buildStatsFromCounts({
+        opLand,
+        icsLand,
+        individualFarmers: operators.length,
         growerGroups: ics.length,
-        staffCount: (store.staff || []).length,
-        totalLandHectares: Math.round(totalLand),
-        approvedInputs: (store.approvedInputs || []).length
+        approvedInputsCount,
+        inputProducersCount: inputDocs.length
+      }),
+      streams: homeSectionsData.streams || [],
+      feeStructure: homeSectionsData.feeStructure || {},
+      procedurePhases: homeSectionsData.procedurePhases || [],
+      counts: {
+        totalOperators: operators.length + ics.length,
+        individualFarmers: operators.length,
+        growerGroups: ics.length,
+        staffCount,
+        totalLandHectares: Math.round(opLand + icsLand),
+        approvedInputs: approvedInputsCount,
+        inputProducers: inputDocs.length
       }
     });
   } catch (err) {
@@ -142,21 +168,74 @@ exports.getHomeData = async (req, res) => {
   }
 };
 
-exports.getBackup = (req, res) => {
-  res.json({ success: true, data: getStore() });
-};
+exports.getBackup = async (req, res) => {
+  try {
+    const [
+      operators,
+      ics,
+      staff,
+      governingBoard,
+      approvedInputs,
+      banners,
+      albums,
+      downloads,
+      inspectionPlans,
+      faqs,
+      inquiries,
+      pageContents,
+      siteConfig,
+      statusRecords
+    ] = await Promise.all([
+      Operator.find({}).lean(),
+      ICS.find({}).lean(),
+      Staff.find({}).lean(),
+      GoverningBoard.find({}).lean(),
+      ApprovedInput.find({}).lean(),
+      Banner.find({}).lean(),
+      Album.find({}).lean(),
+      Download.find({}).lean(),
+      InspectionPlan.find({}).lean(),
+      FAQ.find({}).lean(),
+      Inquiry.find({}).lean(),
+      PageContent.find({}).lean(),
+      SiteConfig.findOne({ key: 'default' }).lean(),
+      OperatorStatusRecord.find({}).lean()
+    ]);
 
-exports.importBackup = (req, res) => {
-  if (req.body.data && typeof req.body.data === 'object') {
-    const store = getStore();
-    Object.assign(store, req.body.data);
-    saveStore();
-    return res.json({ success: true, message: 'Database state imported successfully.' });
+    res.json({
+      success: true,
+      data: {
+        operators,
+        ics,
+        staff,
+        governingBoard,
+        approvedInputs,
+        banners,
+        albums,
+        downloads,
+        inspectionPlans,
+        faqs,
+        inquiries,
+        pageContents,
+        siteConfig: siteConfig?.config || {},
+        statusRecords
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
   }
-  res.status(400).json({ success: false, message: 'Invalid backup structure' });
 };
 
-exports.resetDatabase = (req, res) => {
-  const fresh = resetStore();
-  res.json({ success: true, message: 'Reset to statutory GOPCA baseline records.', data: fresh });
+exports.importBackup = async (req, res) => {
+  res.status(400).json({
+    success: false,
+    message: 'JSON store import is disabled; manage records directly in MongoDB or via CMS.'
+  });
+};
+
+exports.resetDatabase = async (req, res) => {
+  res.status(400).json({
+    success: false,
+    message: 'Database JSON reset is disabled; MongoDB is the single source of truth.'
+  });
 };

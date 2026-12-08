@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { api } from '../services/api';
 import { useSiteConfig } from '../context/SiteConfigContext';
-import { districtsList } from '../data/staticData';
+import { districtsList } from '../data/districts';
 import { formatDateDDMMYYYY } from '../utils/dateFormat';
 import { usePagination, TablePagination } from './common/TablePagination';
 import { Search, Filter, ShieldCheck, MapPin, Eye, FileText } from 'lucide-react';

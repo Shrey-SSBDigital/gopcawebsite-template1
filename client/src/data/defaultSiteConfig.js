@@ -1,4 +1,4 @@
-import { navMenuConfig, procedurePhases } from './staticData';
+import { navMenuConfig } from './navigationMenu';
 import {
   DEFAULT_CERT_INDIVIDUAL_SECTIONS,
   DEFAULT_CERT_GROUP_SECTIONS,
@@ -250,7 +250,7 @@ export const DEFAULT_SITE_CONFIG = {
       description:
         'GOPCA adheres strictly to the ISO/IEC 17065 framework and NPOP 8th Edition mandates, enforcing complete separation between field evaluation, laboratory residue analysis, and certification committee decision-making.',
       deliverablesHeading: 'Key Verifiable Deliverables & Mandatory Audit Items:',
-      phases: procedurePhases
+      phases: []
     },
     streams: {
       visible: true,

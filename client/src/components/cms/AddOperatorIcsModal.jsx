@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'sonner';
-import { districtsList } from '../../data/staticData';
+import { districtsList } from '../../data/districts';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 import { api } from '../../services/api';
 

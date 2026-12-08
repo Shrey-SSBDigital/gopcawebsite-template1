@@ -17,7 +17,7 @@ import {
   AlertCircle,
   ChevronDown
 } from 'lucide-react';
-import { initialData } from '../../data/staticData';
+import { api } from '../../services/api';
 import { useSiteConfig } from '../../context/SiteConfigContext';
 import {
   DEFAULT_SITE_CONFIG,
@@ -103,7 +103,7 @@ const SaveResetButtons = ({ onSave, onReset, isSaving }) => (
 
 export const SiteCustomizerTab = () => {
   const { siteConfig, saveSiteConfig, resetSection } = useSiteConfig();
-  const stats = initialData.stats || [];
+  const [stats, setStats] = useState([]);
   const [draft, setDraft] = useState(() => mergeSiteConfig(siteConfig));
   const [activeTab, setActiveTab] = useState('branding');
   const [activeSectionKey, setActiveSectionKey] = useState('hero');
@@ -112,6 +112,14 @@ export const SiteCustomizerTab = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
   const [resetModal, setResetModal] = useState(null); // { id, label } for confirmation modal
+
+  useEffect(() => {
+    api.getStats()
+      .then((res) => {
+        if (Array.isArray(res?.stats)) setStats(res.stats);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     setDraft(mergeSiteConfig(siteConfig));
