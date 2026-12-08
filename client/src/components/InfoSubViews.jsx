@@ -1,14 +1,34 @@
-import React, { useState } from 'react';
-import { useCMS } from '../context/CMSContext';
+import React, { useState, useEffect } from 'react';
+import { api } from '../services/api';
 import { useSiteConfig } from '../context/SiteConfigContext';
+import { LoadingSpinner } from './common/LoadingSpinner';
 import { ContactSection } from './ContactSection';
 import { QrCode, HelpCircle, FileText, CheckCircle2, ChevronDown, ChevronUp, Download, ShieldCheck, Building2 } from 'lucide-react';
 
 export const InfoSubViews = ({ pageType, onNavigate, onOpenApply }) => {
-  const { faqs } = useCMS();
   const { siteConfig } = useSiteConfig();
+  const [faqs, setFaqs] = useState([]);
+  const [loading, setLoading] = useState(pageType === 'faq');
   const pageCfg = siteConfig?.pages?.[pageType] || {};
   const [openFaq, setOpenFaq] = useState('faq-01');
+
+  useEffect(() => {
+    if (pageType === 'faq') {
+      setLoading(true);
+      api.getFAQs()
+        .then((res) => {
+          if (Array.isArray(res?.faqs)) setFaqs(res.faqs);
+        })
+        .catch(() => {})
+        .finally(() => setLoading(false));
+    } else {
+      setLoading(false);
+    }
+  }, [pageType]);
+
+  if (loading) {
+    return <LoadingSpinner fullScreen message="Loading FAQs..." />;
+  }
 
   if (pageType === 'inquiry') {
     return <ContactSection />;

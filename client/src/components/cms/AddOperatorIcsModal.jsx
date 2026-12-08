@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import { districtsList } from '../../data/staticData';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
-import { useCMS } from '../../context/CMSContext';
+import { api } from '../../services/api';
 
 const ORGANIC_STATUS_OPTIONS = [
   { value: 'Certified Organic', label: 'Certified Organic (ORGANIC)' },
@@ -60,8 +61,7 @@ const toDateInputValue = (val) => {
   return '';
 };
 
-export const AddOperatorIcsModal = ({ isOpen, initialType = 'Individual Farmer', editingItem = null, onClose }) => {
-  const { addOperator, updateOperator, addICS, updateICS } = useCMS();
+export const AddOperatorIcsModal = ({ isOpen, initialType = 'Individual Farmer', editingItem = null, onSaved, onClose }) => {
   const [newOp, setNewOp] = useState(() => createEmptyOp(initialType));
   const isEditing = Boolean(editingItem);
 
@@ -102,7 +102,7 @@ export const AddOperatorIcsModal = ({ isOpen, initialType = 'Individual Farmer',
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!newOp.name) return;
 
@@ -110,7 +110,7 @@ export const AddOperatorIcsModal = ({ isOpen, initialType = 'Individual Farmer',
       ? newOp.statusList
       : parseStatusList(newOp.status);
     if (selectedStatuses.length === 0) {
-      alert('Please select at least one Organic Status.');
+      toast.error('Please select at least one Organic Status.');
       return;
     }
 
@@ -123,8 +123,10 @@ export const AddOperatorIcsModal = ({ isOpen, initialType = 'Individual Farmer',
       `${newOp.village ? `VILLAGE-${newOp.village.toUpperCase()}, ` : ''}${newOp.taluka ? `TALUKA-${newOp.taluka.toUpperCase()}, ` : ''}DIST-${(newOp.district || 'GUJARAT').toUpperCase()}, STATE-GUJARAT`;
 
     const { statusList: _unusedStatusList, ...restOp } = newOp;
+    const isIcsType = newOp.operatorType === 'Grower Group (ICS)';
     const payload = {
       ...restOp,
+      id: isEditing ? editingItem.id : `${isIcsType ? 'op-ics' : 'op-ind'}-${Date.now()}`,
       status: selectedStatuses.join(', '),
       validFrom: formatDateDDMMYYYY(newOp.validFrom, ''),
       validUntil: formatDateDDMMYYYY(newOp.validUntil, ''),
@@ -137,18 +139,23 @@ export const AddOperatorIcsModal = ({ isOpen, initialType = 'Individual Farmer',
         (newOp.registrationNumber ? newOp.registrationNumber.replace(/^ORG-/, 'ORG/SC/') : '')
     };
 
-    if (isEditing) {
-      if (newOp.operatorType === 'Grower Group (ICS)') {
-        updateICS(editingItem.id, payload);
+    try {
+      if (isEditing) {
+        if (isIcsType) await api.updateICS(editingItem.id, payload);
+        else await api.updateOperator(editingItem.id, payload);
+        toast.success(`${isIcsType ? 'ICS Group' : 'Operator'} updated.`);
+      } else if (isIcsType) {
+        await api.addICS(payload);
+        toast.success(`ICS Group "${payload.name}" saved.`);
       } else {
-        updateOperator(editingItem.id, payload);
+        await api.addOperator(payload);
+        toast.success(`Operator "${payload.name}" saved.`);
       }
-    } else if (newOp.operatorType === 'Grower Group (ICS)') {
-      addICS(payload);
-    } else {
-      addOperator(payload);
+      if (onSaved) onSaved();
+      onClose();
+    } catch (err) {
+      toast.error(err?.message || 'Failed to save record.');
     }
-    onClose();
   };
 
   return (

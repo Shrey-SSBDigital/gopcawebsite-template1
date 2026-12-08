@@ -1,10 +1,10 @@
 import React, { useState, useMemo } from 'react';
-import { useCMS } from '../context/CMSContext';
+import { initialData } from '../data/staticData';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { Calculator, ArrowRight, Copy, Check, Info, FileSpreadsheet, Sparkles } from 'lucide-react';
 
 export const TariffCalculator = () => {
-  const { feeStructure } = useCMS();
+  const feeStructure = initialData.feeStructure || {};
   const { siteConfig } = useSiteConfig();
   const tariffCfg = siteConfig?.sections?.tariff || {};
   const [selectedStream, setSelectedStream] = useState('crop-individual');

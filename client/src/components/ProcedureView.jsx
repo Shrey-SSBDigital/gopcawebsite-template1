@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
-import { useSiteConfig } from '../context/SiteConfigContext';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from '@tanstack/react-router';
+import { api } from '../services/api';
+import { LoadingSpinner } from './common/LoadingSpinner';
 import { CheckCircle2 } from 'lucide-react';
 
 const INDIVIDUAL_SECTIONS = [
@@ -231,17 +233,36 @@ const SectionCard = ({ section }) => (
   </div>
 );
 
-export const ProcedureView = ({ onNavigate }) => {
-  const { siteConfig } = useSiteConfig();
-  const pageCfg = siteConfig?.pages?.certification || {};
+export const ProcedureView = () => {
+  const navigate = useNavigate();
+  const [page, setPage] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('individual');
+
+  useEffect(() => {
+    setLoading(true);
+    api.getPageContent('certification')
+      .then((res) => setPage(res?.page || null))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) {
+    return <LoadingSpinner fullScreen message="Loading Certification Procedure..." />;
+  }
+
+  const pageCfg = {
+    title: page?.title,
+    subtitle: page?.subtitle,
+    ...(page?.data || {})
+  };
 
   return (
     <div className="py-12 sm:py-16 bg-[#FAF8F5]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-xs text-[#8C6D37] uppercase tracking-widest font-semibold mb-3">
-          <button onClick={() => onNavigate('home')} className="hover:underline">
+          <button onClick={() => navigate({ to: '/' })} className="hover:underline">
             Home
           </button>
           <span>/</span>

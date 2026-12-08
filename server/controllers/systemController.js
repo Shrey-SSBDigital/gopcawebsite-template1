@@ -2,6 +2,9 @@ const { isMongoConnected, getStore, saveStore, resetStore } = require('../db');
 const Operator = require('../models/Operator');
 const ICS = require('../models/ICS');
 const Staff = require('../models/Staff');
+const Banner = require('../models/Banner');
+const Download = require('../models/Download');
+const ApprovedInput = require('../models/ApprovedInput');
 
 exports.getHealth = (req, res) => {
   res.json({
@@ -42,7 +45,6 @@ exports.getStats = async (req, res) => {
       totalLand = [...farmers, ...icsDocs].reduce((acc, curr) => acc + (Number(curr.totalAreaHectares) || 0), 0);
     }
 
-    const applications = store.applications || [];
     const inputs = store.approvedInputs || [];
 
     res.json({
@@ -54,9 +56,85 @@ exports.getStats = async (req, res) => {
         growerGroups: icsCount,
         staffCount,
         totalLandHectares: Math.round(totalLand),
-        approvedInputs: inputs.length,
-        pendingApplications: applications.filter((a) => a.status === 'Submitted' || a.status === 'Under Review').length,
-        totalApplications: applications.length
+        approvedInputs: inputs.length
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+};
+
+exports.getHomeData = async (req, res) => {
+  try {
+    const store = getStore();
+
+    if (isMongoConnected()) {
+      const [banners, operators, ics, downloads, staffCount, inputsCount] = await Promise.all([
+        Banner.find({}).sort({ order: 1, createdAt: 1 }).lean(),
+        Operator.find({}).lean(),
+        ICS.find({}).lean(),
+        Download.find({}).lean(),
+        Staff.countDocuments(),
+        ApprovedInput.countDocuments()
+      ]);
+
+      const totalLand = [...operators, ...ics].reduce(
+        (acc, curr) => acc + (Number(curr.totalAreaHectares) || 0),
+        0
+      );
+
+      return res.json({
+        success: true,
+        banners,
+        operators,
+        ics,
+        downloads: downloads.map((doc) => ({
+          id: String(doc.id || doc._id),
+          _id: doc._id,
+          title: doc.title,
+          subtitle: doc.subtitle || '',
+          category: doc.category || '',
+          filesize: doc.filesize || '',
+          fileUrl: doc.fileUrl || '',
+          fileName: doc.fileName || '',
+          mimeType: doc.mimeType || ''
+        })),
+        stats: store.stats || [],
+        counts: {
+          totalOperators: operators.length + ics.length,
+          individualFarmers: operators.length,
+          growerGroups: ics.length,
+          staffCount,
+          totalLandHectares: Math.round(totalLand),
+          approvedInputs: inputsCount
+        }
+      });
+    }
+
+    const operators = store.operators || [];
+    const ics = store.ics && store.ics.length > 0
+      ? store.ics
+      : operators.filter((o) => o.operatorType === 'Grower Group (ICS)');
+    const farmers = operators.filter((o) => o.operatorType !== 'Grower Group (ICS)');
+    const totalLand = [...farmers, ...ics].reduce(
+      (acc, curr) => acc + (Number(curr.totalAreaHectares) || 0),
+      0
+    );
+
+    return res.json({
+      success: true,
+      banners: store.banners || [],
+      operators: farmers,
+      ics,
+      downloads: store.downloads || [],
+      stats: store.stats || [],
+      counts: {
+        totalOperators: farmers.length + ics.length,
+        individualFarmers: farmers.length,
+        growerGroups: ics.length,
+        staffCount: (store.staff || []).length,
+        totalLandHectares: Math.round(totalLand),
+        approvedInputs: (store.approvedInputs || []).length
       }
     });
   } catch (err) {

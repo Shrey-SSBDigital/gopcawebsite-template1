@@ -1,10 +1,12 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { toast } from 'sonner';
 import { Plus, Trash2, Edit, Search, Upload, Download, FileSpreadsheet } from 'lucide-react';
-import { useCMS } from '../../context/CMSContext';
+import { api } from '../../services/api';
 import { parseSpreadsheetFile, mapRowsToOperators } from '../../utils/excelParser';
 import { exportToExcelCSV } from '../../utils/excelExport';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 import { usePagination, TablePagination } from '../common/TablePagination';
+import { LoadingSpinner } from '../common/LoadingSpinner';
 import { AddOperatorIcsModal } from './AddOperatorIcsModal';
 
 const getStatusBadgeClasses = (status) => {
@@ -30,16 +32,9 @@ const splitStatusBadges = (statusStr) => {
     .filter(Boolean);
 };
 
-export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
-  const {
-    operators,
-    deleteOperator,
-    bulkImportOperators,
-    icsList,
-    deleteICS,
-    bulkImportICS
-  } = useCMS();
-
+export const OperatorsIcsTab = ({ mode, refreshKey = 0, onOpenAddModal, onSwitchTab }) => {
+  const [typedOps, setTypedOps] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [excelUploadStatus, setExcelUploadStatus] = useState(null);
   const [isUploadingExcel, setIsUploadingExcel] = useState(false);
@@ -50,7 +45,27 @@ export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
 
   const isICS = mode === 'ics';
   const targetType = isICS ? 'Grower Group (ICS)' : 'Individual Farmer';
-  const typedOps = isICS ? icsList : operators;
+
+  const loadRecords = async () => {
+    setLoading(true);
+    try {
+      if (isICS) {
+        const res = await api.getICS();
+        if (Array.isArray(res?.ics)) setTypedOps(res.ics);
+      } else {
+        const res = await api.getOperators();
+        if (Array.isArray(res?.operators)) setTypedOps(res.operators);
+      }
+    } catch (err) {
+      toast.error(err?.message || 'Failed to load registry records.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadRecords();
+  }, [mode, refreshKey]);
 
   const filteredCmsOps = typedOps.filter((op) => {
     const q = searchTerm.toLowerCase().trim();
@@ -89,7 +104,9 @@ export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
         if (parsed.length === 0) {
           throw new Error('No valid ICS operator rows found in the uploaded file.');
         }
-        await bulkImportICS(parsed, 'replace');
+        await api.bulkImportICS(parsed.map((o) => ({ ...o, operatorType: 'Grower Group (ICS)' })), 'replace');
+        toast.success(`Uploaded ${parsed.length} ICS Grower Groups to database.`);
+        await loadRecords();
         setExcelUploadStatus({
           type: 'success',
           message: `Successfully uploaded ${parsed.length} ICS Grower Groups from "${file.name}" to database.`
@@ -103,7 +120,9 @@ export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
         if (parsed.length === 0) {
           throw new Error('No valid Farmers Operator rows found in the uploaded file.');
         }
-        await bulkImportOperators(parsed, 'replace');
+        await api.bulkImportOperators(parsed.map((o) => ({ ...o, operatorType: 'Individual Farmer' })), 'replace');
+        toast.success(`Uploaded ${parsed.length} Farmers Operators to database.`);
+        await loadRecords();
         setExcelUploadStatus({
           type: 'success',
           message: `Successfully uploaded ${parsed.length} Farmers Operators from "${file.name}" to database.`
@@ -152,6 +171,10 @@ export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
     ]);
     exportToExcelCSV(isICS ? 'GOPCA_Active_ICS_Grower_Groups.csv' : 'GOPCA_Active_Operators.csv', headers, rows);
   };
+
+  if (loading) {
+    return <LoadingSpinner message={isICS ? 'Loading ICS grower groups...' : 'Loading individual operators...'} />;
+  }
 
   return (
     <div className="space-y-6">
@@ -325,10 +348,16 @@ export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={async () => {
                         if (confirm(`Remove "${op.name}" from live register?`)) {
-                          if (isICS) deleteICS(op.id);
-                          else deleteOperator(op.id);
+                          try {
+                            if (isICS) await api.deleteICS(op.id);
+                            else await api.deleteOperator(op.id);
+                            toast.success('Record removed from register.');
+                            loadRecords();
+                          } catch (err) {
+                            toast.error(err?.message || 'Failed to delete record.');
+                          }
                         }
                       }}
                       className="p-1.5 text-rose-700 hover:bg-rose-50 rounded-lg transition-colors"
@@ -359,6 +388,7 @@ export const OperatorsIcsTab = ({ mode, onOpenAddModal, onSwitchTab }) => {
         isOpen={Boolean(editingOp)}
         initialType={targetType}
         editingItem={editingOp}
+        onSaved={loadRecords}
         onClose={() => setEditingOp(null)}
       />
     </div>

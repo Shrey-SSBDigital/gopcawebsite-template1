@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from '@tanstack/react-router';
 import {
   ShieldCheck,
   ArrowRight,
@@ -11,12 +12,25 @@ import {
   Pause,
   Play
 } from 'lucide-react';
-import { useCMS } from '../context/CMSContext';
+import { api } from '../services/api';
 import { useSiteConfig } from '../context/SiteConfigContext';
 
-export const Hero = ({ onNavigate }) => {
-  const { banners = [], images } = useCMS();
+export const Hero = ({ initialBanners = null }) => {
+  const navigate = useNavigate();
   const { siteConfig } = useSiteConfig();
+  const [banners, setBanners] = useState(Array.isArray(initialBanners) ? initialBanners : []);
+
+  useEffect(() => {
+    if (Array.isArray(initialBanners)) {
+      setBanners(initialBanners);
+      return;
+    }
+    api.getBanners()
+      .then((res) => {
+        if (Array.isArray(res?.banners)) setBanners(res.banners);
+      })
+      .catch(() => {});
+  }, [initialBanners]);
   const heroCfg = siteConfig?.sections?.hero || {};
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -127,7 +141,10 @@ export const Hero = ({ onNavigate }) => {
             {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <button
-                onClick={() => onNavigate('certification')}
+                onClick={() => {
+                  navigate({ to: '/certification' });
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
                 className="inline-flex items-center gap-2 px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-all shadow-md hover:shadow-lg"
               >
                 <span>{heroCfg.primaryButtonText || 'View Procedure'}</span>
@@ -135,7 +152,10 @@ export const Hero = ({ onNavigate }) => {
               </button>
 
               <button
-                onClick={() => onNavigate('active-individual')}
+                onClick={() => {
+                  navigate({ to: '/registers/operators' });
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
                 className="inline-flex items-center gap-2 px-5 py-3.5 text-xs font-medium text-[#445348] hover:text-[#18231C] underline-offset-4 hover:underline transition-all"
               >
                 <span>{heroCfg.secondaryButtonText || 'Operator Registry (346)'}</span>
@@ -246,7 +266,10 @@ export const Hero = ({ onNavigate }) => {
                     {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                   </button>
                   <button
-                    onClick={() => onNavigate('photos')}
+                    onClick={() => {
+                      navigate({ to: '/media/photos' });
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
                     className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8C6D37] hover:text-[#18231C] px-2 py-1 rounded bg-white border border-[#DDD5C7]"
                   >
                     <span>View Gallery</span>

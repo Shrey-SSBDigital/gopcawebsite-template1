@@ -1,13 +1,20 @@
 const Album = require('../models/Album');
+const Banner = require('../models/Banner');
 const { isMongoConnected, getStore, saveStore } = require('../db');
 
 exports.getAlbums = async (req, res) => {
   try {
     const store = getStore();
-    const albums = isMongoConnected()
-      ? await Album.find({}).sort({ createdAt: 1 }).lean()
-      : (store.albums || []);
-    res.json({ success: true, count: albums.length, albums });
+    if (isMongoConnected()) {
+      const [albums, banners] = await Promise.all([
+        Album.find({}).sort({ createdAt: 1 }).lean(),
+        Banner.find({}).sort({ order: 1, createdAt: 1 }).lean()
+      ]);
+      return res.json({ success: true, count: albums.length, albums, banners });
+    }
+    const albums = store.albums || [];
+    const banners = store.banners || [];
+    res.json({ success: true, count: albums.length, albums, banners });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }

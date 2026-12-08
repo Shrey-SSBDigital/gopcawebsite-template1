@@ -1,6 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { toast } from 'sonner';
 import { Plus, Trash2, Upload, Image as ImageIcon, Edit } from 'lucide-react';
-import { useCMS } from '../../context/CMSContext';
+import { api } from '../../services/api';
+import { LoadingSpinner } from '../common/LoadingSpinner';
 import { readAndResizeImage } from '../../utils/imageUpload';
 
 const INITIAL_BANNER_FORM = {
@@ -11,7 +13,24 @@ const INITIAL_BANNER_FORM = {
 };
 
 export const BannersTab = () => {
-  const { banners, addBanner, updateBanner, deleteBanner } = useCMS();
+  const [banners, setBanners] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadBanners = async () => {
+    setLoading(true);
+    try {
+      const res = await api.getBanners();
+      if (Array.isArray(res?.banners)) setBanners(res.banners);
+    } catch (err) {
+      toast.error(err?.message || 'Failed to load banners.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadBanners();
+  }, []);
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingBannerId, setEditingBannerId] = useState(null);
@@ -53,19 +72,30 @@ export const BannersTab = () => {
     setShowAddModal(true);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!newBanner.image || !newBanner.title) {
-      alert('Please upload a banner image and enter a title.');
+      toast.error('Please upload a banner image and enter a title.');
       return;
     }
-    if (editingBannerId) {
-      updateBanner(editingBannerId, newBanner);
-    } else {
-      addBanner(newBanner);
+    try {
+      if (editingBannerId) {
+        await api.updateBanner(editingBannerId, newBanner);
+        toast.success('Banner updated.');
+      } else {
+        await api.addBanner({ ...newBanner, id: `bn-${Date.now()}` });
+        toast.success(`Banner "${newBanner.title}" published.`);
+      }
+      resetForm();
+      await loadBanners();
+    } catch (err) {
+      toast.error(err?.message || 'Failed to save banner.');
     }
-    resetForm();
   };
+
+  if (loading) {
+    return <LoadingSpinner message="Loading home banners..." />;
+  }
 
   return (
     <div className="space-y-6">
@@ -144,9 +174,15 @@ export const BannersTab = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={async () => {
                     if (confirm(`Remove banner "${banner.title}" from Home Page?`)) {
-                      deleteBanner(banner.id);
+                      try {
+                        await api.deleteBanner(banner.id);
+                        toast.success('Banner deleted.');
+                        await loadBanners();
+                      } catch (err) {
+                        toast.error(err?.message || 'Failed to delete banner.');
+                      }
                     }
                   }}
                   className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-rose-700 hover:bg-rose-50 rounded-lg"

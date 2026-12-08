@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react';
-import { useCMS } from '../context/CMSContext';
+import React, { useState, useMemo, useEffect } from 'react';
+import { api } from '../services/api';
 import { useSiteConfig } from '../context/SiteConfigContext';
+import { LoadingSpinner } from './common/LoadingSpinner';
 import { Download, Search, FileCheck } from 'lucide-react';
 import { triggerDocumentDownload } from '../utils/fileDownload';
 
@@ -11,9 +12,25 @@ const CATEGORY_FILTERS = [
   { label: 'Other', value: 'Other' }
 ];
 
-export const DownloadsSection = () => {
-  const { downloads } = useCMS();
+export const DownloadsSection = ({ initialDownloads = null }) => {
   const { siteConfig } = useSiteConfig();
+  const [downloads, setDownloads] = useState(Array.isArray(initialDownloads) ? initialDownloads : []);
+  const [loading, setLoading] = useState(!Array.isArray(initialDownloads));
+
+  useEffect(() => {
+    if (Array.isArray(initialDownloads)) {
+      setDownloads(initialDownloads);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    api.getDownloads()
+      .then((res) => {
+        if (Array.isArray(res?.downloads)) setDownloads(res.downloads);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [initialDownloads]);
   const dlCfg = siteConfig?.sections?.downloads || {};
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchTerm, setSearchTerm] = useState('');
@@ -89,6 +106,10 @@ export const DownloadsSection = () => {
           </div>
         </div>
 
+        {loading ? (
+          <LoadingSpinner message="Loading documents..." />
+        ) : (
+          <>
         {/* Mobile Cards (< md) */}
         <div className="md:hidden space-y-3">
           {filteredDownloads.map((item, idx) => {
@@ -222,6 +243,8 @@ export const DownloadsSection = () => {
             </table>
           </div>
         </div>
+          </>
+        )}
       </div>
     </section>
   );

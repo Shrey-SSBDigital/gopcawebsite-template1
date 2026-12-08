@@ -1,9 +1,29 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import { Trash2, Edit } from 'lucide-react';
-import { useCMS } from '../../context/CMSContext';
+import { api } from '../../services/api';
+import { LoadingSpinner } from '../common/LoadingSpinner';
 
 export const InquiriesTab = () => {
-  const { inquiries, updateInquiry, updateInquiryStatus, deleteInquiry } = useCMS();
+  const [inquiries, setInquiries] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadInquiries = async () => {
+    setLoading(true);
+    try {
+      const res = await api.getInquiries();
+      if (Array.isArray(res?.inquiries)) setInquiries(res.inquiries);
+    } catch (err) {
+      toast.error(err?.message || 'Failed to load inquiries.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadInquiries();
+  }, []);
+
   const [editingInquiry, setEditingInquiry] = useState(null);
   const [formState, setFormState] = useState({
     name: '',
@@ -26,12 +46,22 @@ export const InquiriesTab = () => {
     });
   };
 
-  const handleSaveEdit = (e) => {
+  const handleSaveEdit = async (e) => {
     e.preventDefault();
     if (!editingInquiry || !formState.name.trim()) return;
-    updateInquiry(editingInquiry.id, formState);
-    setEditingInquiry(null);
+    try {
+      await api.updateInquiry(editingInquiry.id, formState);
+      toast.success('Inquiry updated.');
+      setEditingInquiry(null);
+      await loadInquiries();
+    } catch (err) {
+      toast.error(err?.message || 'Failed to update inquiry.');
+    }
   };
+
+  if (loading) {
+    return <LoadingSpinner message="Loading inquiries..." />;
+  }
 
   return (
     <div className="space-y-6">
@@ -69,7 +99,15 @@ export const InquiriesTab = () => {
             <div className="flex items-center gap-2 shrink-0">
               <select
                 value={inq.status}
-                onChange={(e) => updateInquiryStatus(inq.id, e.target.value)}
+                onChange={async (e) => {
+                  try {
+                    await api.updateInquiry(inq.id, { status: e.target.value });
+                    toast.success(`Inquiry status updated to "${e.target.value}".`);
+                    loadInquiries();
+                  } catch (err) {
+                    toast.error(err?.message || 'Failed to update status.');
+                  }
+                }}
                 className="px-3 py-1.5 bg-white border border-[#DFD8CC] rounded-xl text-xs font-semibold text-[#18231C]"
               >
                 <option value="Pending">Pending</option>
@@ -88,7 +126,15 @@ export const InquiriesTab = () => {
 
               <button
                 type="button"
-                onClick={() => deleteInquiry(inq.id)}
+                onClick={async () => {
+                  try {
+                    await api.deleteInquiry(inq.id);
+                    toast.success('Inquiry deleted.');
+                    loadInquiries();
+                  } catch (err) {
+                    toast.error(err?.message || 'Failed to delete inquiry.');
+                  }
+                }}
                 className="p-2 text-rose-700 hover:bg-rose-50 rounded-lg"
                 title="Delete Inquiry"
               >

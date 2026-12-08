@@ -1,11 +1,30 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import { Plus, Trash2, Edit, HelpCircle } from 'lucide-react';
-import { useCMS } from '../../context/CMSContext';
+import { api } from '../../services/api';
 import { usePagination, TablePagination } from '../common/TablePagination';
+import { LoadingSpinner } from '../common/LoadingSpinner';
 
 export const FAQsTab = () => {
-  const { faqs = [], addFAQ, updateFAQ, deleteFAQ } = useCMS();
+  const [faqs, setFaqs] = useState([]);
+  const [loading, setLoading] = useState(true);
   const pagination = usePagination(faqs, 10, 'faqs');
+
+  const loadFaqs = async () => {
+    setLoading(true);
+    try {
+      const res = await api.getFAQs();
+      if (Array.isArray(res?.faqs)) setFaqs(res.faqs);
+    } catch (err) {
+      toast.error(err?.message || 'Failed to load FAQs.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadFaqs();
+  }, []);
 
   const [modalState, setModalState] = useState({ open: false, editingId: null });
   const [form, setForm] = useState({ questionNumber: '', question: '', answer: '' });
@@ -25,7 +44,7 @@ export const FAQsTab = () => {
     setModalState({ open: true, editingId: faq.id });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.question.trim() || !form.answer.trim()) return;
 
@@ -35,13 +54,24 @@ export const FAQsTab = () => {
       answer: form.answer.trim()
     };
 
-    if (modalState.editingId) {
-      updateFAQ(modalState.editingId, payload);
-    } else {
-      addFAQ(payload);
+    try {
+      if (modalState.editingId) {
+        await api.updateFAQ(modalState.editingId, payload);
+        toast.success('FAQ updated.');
+      } else {
+        await api.addFAQ({ ...payload, id: `faq-${Date.now()}` });
+        toast.success('FAQ added.');
+      }
+      setModalState({ open: false, editingId: null });
+      await loadFaqs();
+    } catch (err) {
+      toast.error(err?.message || 'Failed to save FAQ.');
     }
-    setModalState({ open: false, editingId: null });
   };
+
+  if (loading) {
+    return <LoadingSpinner message="Loading FAQs..." />;
+  }
 
   return (
     <div className="space-y-6">
@@ -101,9 +131,15 @@ export const FAQsTab = () => {
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={async () => {
                           if (confirm(`Delete FAQ Q${qNum}?`)) {
-                            deleteFAQ(faq.id);
+                            try {
+                              await api.deleteFAQ(faq.id);
+                              toast.success('FAQ deleted.');
+                              await loadFaqs();
+                            } catch (err) {
+                              toast.error(err?.message || 'Failed to delete FAQ.');
+                            }
                           }
                         }}
                         className="p-1.5 text-rose-700 hover:bg-rose-50 rounded-lg"

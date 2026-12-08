@@ -1,6 +1,8 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Plus, Trash2, Upload, FolderOpen, Image as ImageIcon, Edit } from 'lucide-react';
-import { useCMS } from '../../context/CMSContext';
+import { toast } from 'sonner';
+import { api } from '../../services/api';
+import { LoadingSpinner } from '../common/LoadingSpinner';
 import { readAndResizeImage } from '../../utils/imageUpload';
 
 const INITIAL_ALBUM_FORM = {
@@ -11,7 +13,24 @@ const INITIAL_ALBUM_FORM = {
 };
 
 export const AlbumsTab = () => {
-  const { albums, addAlbum, updateAlbum, deleteAlbum } = useCMS();
+  const [albums, setAlbums] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadAlbums = async () => {
+    setLoading(true);
+    try {
+      const res = await api.getAlbums();
+      setAlbums(Array.isArray(res?.albums) ? res.albums : []);
+    } catch (err) {
+      toast.error(err.message || 'Failed to load albums');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadAlbums();
+  }, []);
 
   const [showAddAlbumModal, setShowAddAlbumModal] = useState(false);
   const [editingAlbumId, setEditingAlbumId] = useState(null);
@@ -72,18 +91,25 @@ export const AlbumsTab = () => {
     setShowAddAlbumModal(true);
   };
 
-  const handleCreateAlbum = (e) => {
+  const handleCreateAlbum = async (e) => {
     e.preventDefault();
     if (!newAlbum.title) return;
-    if (editingAlbumId) {
-      updateAlbum(editingAlbumId, newAlbum);
-    } else {
-      addAlbum({
-        ...newAlbum,
-        photos: []
-      });
+    try {
+      if (editingAlbumId) {
+        await api.updateAlbum(editingAlbumId, newAlbum);
+        toast.success('Album updated');
+      } else {
+        await api.addAlbum({
+          ...newAlbum,
+          photos: []
+        });
+        toast.success('Album created');
+      }
+      resetAlbumForm();
+      await loadAlbums();
+    } catch (err) {
+      toast.error(err.message || 'Failed to save album');
     }
-    resetAlbumForm();
   };
 
   const resetPhotoForm = () => {
@@ -102,40 +128,57 @@ export const AlbumsTab = () => {
     if (photoInputRef.current) photoInputRef.current.value = '';
   };
 
-  const handleAddPhotoToAlbum = (e) => {
+  const handleAddPhotoToAlbum = async (e) => {
     e.preventDefault();
     if (!addPhotoTargetAlbum || !newPhoto.src) {
       alert('Please upload a photo.');
       return;
     }
-    if (editingPhotoId) {
-      const nextPhotos = (addPhotoTargetAlbum.photos || []).map((p) =>
-        p.id === editingPhotoId
-          ? { ...p, src: newPhoto.src, caption: newPhoto.caption || addPhotoTargetAlbum.title }
-          : p
-      );
-      updateAlbum(addPhotoTargetAlbum.id, { photos: nextPhotos });
-    } else {
-      const photoItem = {
-        id: `p-${Date.now()}`,
-        src: newPhoto.src,
-        caption: newPhoto.caption || addPhotoTargetAlbum.title
-      };
-      const nextPhotos = [...(addPhotoTargetAlbum.photos || []), photoItem];
-      updateAlbum(addPhotoTargetAlbum.id, {
-        photos: nextPhotos,
-        coverImage: addPhotoTargetAlbum.coverImage || photoItem.src
-      });
+    try {
+      if (editingPhotoId) {
+        const nextPhotos = (addPhotoTargetAlbum.photos || []).map((p) =>
+          p.id === editingPhotoId
+            ? { ...p, src: newPhoto.src, caption: newPhoto.caption || addPhotoTargetAlbum.title }
+            : p
+        );
+        await api.updateAlbum(addPhotoTargetAlbum.id, { photos: nextPhotos });
+        toast.success('Photo updated');
+      } else {
+        const photoItem = {
+          id: `p-${Date.now()}`,
+          src: newPhoto.src,
+          caption: newPhoto.caption || addPhotoTargetAlbum.title
+        };
+        const nextPhotos = [...(addPhotoTargetAlbum.photos || []), photoItem];
+        await api.updateAlbum(addPhotoTargetAlbum.id, {
+          photos: nextPhotos,
+          coverImage: addPhotoTargetAlbum.coverImage || photoItem.src
+        });
+        toast.success('Photo added');
+      }
+      resetPhotoForm();
+      await loadAlbums();
+    } catch (err) {
+      toast.error(err.message || 'Failed to save photo');
     }
-    resetPhotoForm();
   };
 
-  const handleRemovePhoto = (album, photoId) => {
-    const nextPhotos = (album.photos || []).filter((p) => p.id !== photoId);
-    updateAlbum(album.id, { photos: nextPhotos });
+  const handleRemovePhoto = async (album, photoId) => {
+    try {
+      const nextPhotos = (album.photos || []).filter((p) => p.id !== photoId);
+      await api.updateAlbum(album.id, { photos: nextPhotos });
+      toast.success('Photo removed');
+      await loadAlbums();
+    } catch (err) {
+      toast.error(err.message || 'Failed to remove photo');
+    }
   };
 
   const totalPhotos = albums.reduce((sum, a) => sum + (a.photos || []).length, 0);
+
+  if (loading) {
+    return <LoadingSpinner message="Loading photo albums..." />;
+  }
 
   return (
     <div className="space-y-6">
@@ -204,9 +247,15 @@ export const AlbumsTab = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={async () => {
                     if (confirm(`Delete album "${alb.title}" and its ${(alb.photos || []).length} photos?`)) {
-                      deleteAlbum(alb.id);
+                      try {
+                        await api.deleteAlbum(alb.id);
+                        toast.success('Album deleted');
+                        await loadAlbums();
+                      } catch (err) {
+                        toast.error(err.message || 'Failed to delete album');
+                      }
                     }
                   }}
                   className="p-2 text-rose-700 hover:bg-rose-50 rounded-xl"

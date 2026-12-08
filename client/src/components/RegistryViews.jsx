@@ -1,23 +1,47 @@
-import React, { useState, useMemo } from 'react';
-import { useCMS } from '../context/CMSContext';
+import React, { useState, useMemo, useEffect } from 'react';
+import { api } from '../services/api';
 import { useSiteConfig } from '../context/SiteConfigContext';
+import { LoadingSpinner } from './common/LoadingSpinner';
 import { districtsList } from '../data/staticData';
 import { formatDateDDMMYYYY } from '../utils/dateFormat';
 import { usePagination, TablePagination } from './common/TablePagination';
 import { Search, MapPin, Eye, AlertCircle, CheckCircle2, XCircle } from 'lucide-react';
 
 export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) => {
-  const {
-    operators,
-    icsList,
-    approvedInputs,
-    inspectionPlan,
-    inspectionPlans = [],
-    discontinuedOps,
-    terminatedOps,
-    suspendedOps
-  } = useCMS();
   const { siteConfig } = useSiteConfig();
+  const [operators, setOperators] = useState([]);
+  const [icsList, setIcsList] = useState([]);
+  const [approvedInputs, setApprovedInputs] = useState([]);
+  const [inspectionPlans, setInspectionPlans] = useState([]);
+  const [discontinuedOps, setDiscontinuedOps] = useState([]);
+  const [terminatedOps, setTerminatedOps] = useState([]);
+  const [suspendedOps, setSuspendedOps] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const inspectionPlan = inspectionPlans[0]?.rows || [];
+
+  useEffect(() => {
+    setLoading(true);
+    let req;
+    if (registerType === 'active-individual' || registerType === 'farmer-details') {
+      req = api.getOperators().then((res) => Array.isArray(res?.operators) && setOperators(res.operators));
+    } else if (registerType === 'active-ics') {
+      req = api.getICS().then((res) => Array.isArray(res?.ics) && setIcsList(res.ics));
+    } else if (registerType === 'approved-inputs') {
+      req = api.getInputs().then((res) => Array.isArray(res?.inputs) && setApprovedInputs(res.inputs));
+    } else if (registerType === 'inspection-plan') {
+      req = api.getInspectionPlans().then((res) => Array.isArray(res?.plans) && setInspectionPlans(res.plans));
+    } else if (registerType === 'suspended') {
+      req = api.getStatusOperators('suspended').then((res) => Array.isArray(res?.records) && setSuspendedOps(res.records));
+    } else if (registerType === 'terminated') {
+      req = api.getStatusOperators('terminated').then((res) => Array.isArray(res?.records) && setTerminatedOps(res.records));
+    } else if (registerType === 'discontinued') {
+      req = api.getStatusOperators('discontinued').then((res) => Array.isArray(res?.records) && setDiscontinuedOps(res.records));
+    }
+    Promise.resolve(req)
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [registerType]);
+
   const pageCfg = siteConfig?.pages?.[registerType] || {};
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -95,6 +119,10 @@ export const RegistryViews = ({ registerType, onNavigate, onSelectOperator }) =>
   const suspendedPagination = usePagination(suspendedOps, 15, registerType);
   const terminatedPagination = usePagination(terminatedOps, 15, registerType);
   const discontinuedPagination = usePagination(discontinuedOps, 25, registerType);
+
+  if (loading) {
+    return <LoadingSpinner fullScreen message="Loading register data..." />;
+  }
 
   const getTitle = () => {
     switch (registerType) {

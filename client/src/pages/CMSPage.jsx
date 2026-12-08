@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { useCMS } from '../context/CMSContext';
+import { useNavigate, useParams } from '@tanstack/react-router';
+import { useAuth } from '../context/AuthContext';
 import { CMSWorkspace } from '../components/CMSWorkspace';
 import { AdminLoginModal } from '../components/AdminLoginModal';
 
 export const CMSPage = () => {
-  const { currentUser, logoutAdmin } = useCMS();
+  const { currentUser, logoutAdmin } = useAuth();
   const navigate = useNavigate();
-  const { tab } = useParams();
+  const params = useParams({ strict: false });
+  const tab = params?.tab;
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   if (isLoggingOut) {
@@ -19,7 +20,7 @@ export const CMSPage = () => {
       <div className="min-h-screen bg-[#FAF8F5]">
         <AdminLoginModal
           isOpen={true}
-          onClose={() => navigate('/')}
+          onClose={() => navigate({ to: '/' })}
           onSuccess={() => {}}
         />
       </div>
@@ -29,12 +30,12 @@ export const CMSPage = () => {
   return (
     <CMSWorkspace
       activeTab={tab || 'overview'}
-      onSelectTab={(nextTab) => navigate(`/cms/${nextTab}`)}
-      onReturnToPublicSite={() => navigate('/')}
+      onSelectTab={(nextTab) => navigate({ to: '/cms/$tab', params: { tab: nextTab } })}
+      onReturnToPublicSite={() => navigate({ to: '/' })}
       onLogout={() => {
         setIsLoggingOut(true);
         logoutAdmin();
-        navigate('/', { replace: true });
+        navigate({ to: '/', replace: true });
       }}
     />
   );

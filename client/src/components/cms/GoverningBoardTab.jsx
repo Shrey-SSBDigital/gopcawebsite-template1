@@ -1,8 +1,10 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { toast } from 'sonner';
 import { Plus, Trash2, Upload, ShieldCheck, Edit } from 'lucide-react';
-import { useCMS } from '../../context/CMSContext';
+import { api } from '../../services/api';
 import { readAndResizeImage } from '../../utils/imageUpload';
 import { usePagination, TablePagination } from '../common/TablePagination';
+import { LoadingSpinner } from '../common/LoadingSpinner';
 
 const INITIAL_BOARD_FORM = {
   name: '',
@@ -14,8 +16,25 @@ const INITIAL_BOARD_FORM = {
 };
 
 export const GoverningBoardTab = () => {
-  const { governingBoard, addGoverningBoardMember, updateGoverningBoardMember, deleteGoverningBoardMember } = useCMS();
+  const [governingBoard, setGoverningBoard] = useState([]);
+  const [loading, setLoading] = useState(true);
   const pagination = usePagination(governingBoard, 10, 'board');
+
+  const loadBoard = async () => {
+    setLoading(true);
+    try {
+      const res = await api.getGoverningBoard();
+      if (Array.isArray(res?.governingBoard)) setGoverningBoard(res.governingBoard);
+    } catch (err) {
+      toast.error(err?.message || 'Failed to load Governing Board.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadBoard();
+  }, []);
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingMemberId, setEditingMemberId] = useState(null);
@@ -59,20 +78,32 @@ export const GoverningBoardTab = () => {
     setShowAddModal(true);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!newMember.name || !newMember.role) return;
     const payload = {
       ...newMember,
+      id: editingMemberId || `gb-${Date.now()}`,
       designation: newMember.role
     };
-    if (editingMemberId) {
-      updateGoverningBoardMember(editingMemberId, payload);
-    } else {
-      addGoverningBoardMember(payload);
+    try {
+      if (editingMemberId) {
+        await api.updateGoverningBoardMember(editingMemberId, payload);
+        toast.success('Governing Board member updated.');
+      } else {
+        await api.addGoverningBoardMember(payload);
+        toast.success(`"${payload.name}" added to Governing Board.`);
+      }
+      resetForm();
+      await loadBoard();
+    } catch (err) {
+      toast.error(err?.message || 'Failed to save Governing Board member.');
     }
-    resetForm();
   };
+
+  if (loading) {
+    return <LoadingSpinner message="Loading Governing Board..." />;
+  }
 
   return (
     <div className="space-y-6">
@@ -177,9 +208,15 @@ export const GoverningBoardTab = () => {
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={async () => {
                           if (confirm(`Remove Governing Board member "${member.name}" from database?`)) {
-                            deleteGoverningBoardMember(member.id);
+                            try {
+                              await api.deleteGoverningBoardMember(member.id);
+                              toast.success('Member removed from Governing Board.');
+                              await loadBoard();
+                            } catch (err) {
+                              toast.error(err?.message || 'Failed to remove board member.');
+                            }
                           }
                         }}
                         className="p-1.5 text-rose-700 hover:bg-rose-50 rounded-lg"

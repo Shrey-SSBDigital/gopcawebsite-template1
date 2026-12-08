@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useCMS } from '../context/CMSContext';
+import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import {
   ShieldCheck,
@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 
 export const AdminLoginModal = ({ isOpen, onClose, onSuccess }) => {
-  const { loginAdmin } = useCMS();
+  const { loginAdmin } = useAuth();
   const [mode, setMode] = useState('login'); // 'login' | 'forgot'
   const [userId, setUserId] = useState('admin');
   const [password, setPassword] = useState('Gopca@Admin1860');

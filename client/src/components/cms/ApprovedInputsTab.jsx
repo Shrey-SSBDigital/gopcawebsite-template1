@@ -1,9 +1,11 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { toast } from 'sonner';
 import { Plus, Trash2, Upload, X, Edit } from 'lucide-react';
-import { useCMS } from '../../context/CMSContext';
+import { api } from '../../services/api';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 import { readAndResizeImage } from '../../utils/imageUpload';
 import { usePagination, TablePagination } from '../common/TablePagination';
+import { LoadingSpinner } from '../common/LoadingSpinner';
 
 const createEmptyProduct = () => ({
   productName: '',
@@ -23,7 +25,25 @@ const getProducts = (group) =>
       ];
 
 export const ApprovedInputsTab = () => {
-  const { approvedInputs, addApprovedInput, updateApprovedInput, deleteApprovedInput } = useCMS();
+  const [approvedInputs, setApprovedInputs] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadInputs = async () => {
+    setLoading(true);
+    try {
+      const res = await api.getInputs();
+      if (Array.isArray(res?.inputs)) setApprovedInputs(res.inputs);
+    } catch (err) {
+      toast.error(err?.message || 'Failed to load approved inputs.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadInputs();
+  }, []);
+
   const [showAddInputModal, setShowAddInputModal] = useState(false);
   const [editingGroupId, setEditingGroupId] = useState(null);
   const [srNo, setSrNo] = useState('');
@@ -95,7 +115,7 @@ export const ApprovedInputsTab = () => {
     setProducts((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const validProducts = products.filter((p) => p.productName.trim());
     if (!producerName.trim() || validProducts.length === 0) return;
@@ -111,26 +131,45 @@ export const ApprovedInputsTab = () => {
       }))
     };
 
-    if (editingGroupId) {
-      updateApprovedInput(editingGroupId, payload);
-    } else {
-      addApprovedInput(payload);
+    try {
+      if (editingGroupId) {
+        await api.updateInput(editingGroupId, payload);
+        toast.success('Approved input updated.');
+      } else {
+        await api.addInput({ ...payload, id: `inp-grp-${Date.now()}` });
+        toast.success(`Approved input group "${payload.producerName}" published.`);
+      }
+      setEditingGroupId(null);
+      setShowAddInputModal(false);
+      await loadInputs();
+    } catch (err) {
+      toast.error(err?.message || 'Failed to save approved input.');
     }
-    setEditingGroupId(null);
-    setShowAddInputModal(false);
   };
 
-  const handleDeleteProductFromGroup = (group, prodIdx) => {
+  const handleDeleteProductFromGroup = async (group, prodIdx) => {
     const items = getProducts(group);
-    if (items.length <= 1) {
-      if (confirm(`Remove "${group.producerName}" and its product from database?`)) {
-        deleteApprovedInput(group.id);
+    try {
+      if (items.length <= 1) {
+        if (confirm(`Remove "${group.producerName}" and its product from database?`)) {
+          await api.deleteInput(group.id);
+          toast.success('Producer group removed.');
+          await loadInputs();
+        }
+        return;
       }
-      return;
+      const nextProducts = items.filter((_, i) => i !== prodIdx);
+      await api.updateInput(group.id, { products: nextProducts });
+      toast.success('Product removed.');
+      await loadInputs();
+    } catch (err) {
+      toast.error(err?.message || 'Failed to update products.');
     }
-    const nextProducts = items.filter((_, i) => i !== prodIdx);
-    updateApprovedInput(group.id, { products: nextProducts });
   };
+
+  if (loading) {
+    return <LoadingSpinner message="Loading approved inputs..." />;
+  }
 
   return (
     <div className="space-y-6">
@@ -207,9 +246,15 @@ export const ApprovedInputsTab = () => {
                             </button>
                             <button
                               type="button"
-                              onClick={() => {
+                              onClick={async () => {
                                 if (confirm(`Remove entire producer "${group.producerName}" (${items.length} products) from database?`)) {
-                                  deleteApprovedInput(group.id);
+                                  try {
+                                    await api.deleteInput(group.id);
+                                    toast.success('Producer group removed.');
+                                    await loadInputs();
+                                  } catch (err) {
+                                    toast.error(err?.message || 'Failed to remove producer group.');
+                                  }
                                 }
                               }}
                               className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-700 hover:underline"

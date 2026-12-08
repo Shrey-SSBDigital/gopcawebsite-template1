@@ -1,6 +1,8 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { Plus, Trash2, Edit, Upload, Download, Search, FileCheck } from 'lucide-react';
-import { useCMS } from '../../context/CMSContext';
+import { toast } from 'sonner';
+import { api } from '../../services/api';
+import { LoadingSpinner } from '../common/LoadingSpinner';
 import { readFileAsDataUrl, formatFileSize, triggerDocumentDownload } from '../../utils/fileDownload';
 
 const DOCUMENT_CATEGORIES = ['Application Form', 'Guideline & Standard', 'Other'];
@@ -16,7 +18,25 @@ const INITIAL_FORM = {
 };
 
 export const DownloadsTab = () => {
-  const { downloads, addDownload, updateDownload, deleteDownload } = useCMS();
+  const [downloads, setDownloads] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadDownloads = async () => {
+    setLoading(true);
+    try {
+      const res = await api.getDownloads();
+      setDownloads(Array.isArray(res?.downloads) ? res.downloads : []);
+    } catch (err) {
+      toast.error(err.message || 'Failed to load downloads');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadDownloads();
+  }, []);
+
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchTerm, setSearchTerm] = useState('');
   const [showModal, setShowModal] = useState(false);
@@ -82,7 +102,7 @@ export const DownloadsTab = () => {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formState.title.trim()) return;
     if (!formState.file && !formState.fileUrl.trim()) {
@@ -90,20 +110,37 @@ export const DownloadsTab = () => {
       return;
     }
 
-    const payload = {
-      title: formState.title.trim(),
-      subtitle: formState.subtitle.trim(),
-      category: formState.category,
-      filesize: formState.filesize.trim(),
-      ...(formState.file ? { file: formState.file } : { fileUrl: formState.fileUrl.trim() })
-    };
-
-    if (editingId) {
-      updateDownload(editingId, payload);
+    let payload;
+    if (formState.file) {
+      payload = new FormData();
+      payload.append('title', formState.title.trim());
+      payload.append('subtitle', formState.subtitle.trim());
+      payload.append('category', formState.category);
+      payload.append('filesize', formState.filesize.trim());
+      payload.append('file', formState.file);
     } else {
-      addDownload(payload);
+      payload = {
+        title: formState.title.trim(),
+        subtitle: formState.subtitle.trim(),
+        category: formState.category,
+        filesize: formState.filesize.trim(),
+        fileUrl: formState.fileUrl.trim()
+      };
     }
-    resetForm();
+
+    try {
+      if (editingId) {
+        await api.updateDownload(editingId, payload);
+        toast.success('Document updated');
+      } else {
+        await api.addDownload(payload);
+        toast.success('Document added');
+      }
+      resetForm();
+      await loadDownloads();
+    } catch (err) {
+      toast.error(err.message || 'Failed to save document');
+    }
   };
 
   const handleDownload = (item) => {
@@ -112,6 +149,10 @@ export const DownloadsTab = () => {
     triggerDocumentDownload(item);
     setTimeout(() => setDownloadingId(null), 1500);
   };
+
+  if (loading) {
+    return <LoadingSpinner message="Loading documents..." />;
+  }
 
   return (
     <div className="space-y-6">
@@ -235,9 +276,15 @@ export const DownloadsTab = () => {
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
+                          onClick={async () => {
                             if (confirm(`Remove "${item.title}" from documents?`)) {
-                              deleteDownload(item.id || item._id);
+                              try {
+                                await api.deleteDownload(item.id || item._id);
+                                toast.success('Document removed');
+                                await loadDownloads();
+                              } catch (err) {
+                                toast.error(err.message || 'Failed to remove document');
+                              }
                             }
                           }}
                           className="p-1.5 text-rose-700 hover:bg-rose-50 rounded-lg"

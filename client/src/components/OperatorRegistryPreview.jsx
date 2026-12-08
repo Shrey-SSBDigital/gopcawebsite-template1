@@ -1,14 +1,35 @@
-import React, { useState, useMemo } from 'react';
-import { useCMS } from '../context/CMSContext';
+import React, { useState, useMemo, useEffect } from 'react';
+import { api } from '../services/api';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { districtsList } from '../data/staticData';
 import { formatDateDDMMYYYY } from '../utils/dateFormat';
 import { usePagination, TablePagination } from './common/TablePagination';
 import { Search, Filter, ShieldCheck, MapPin, Eye, FileText } from 'lucide-react';
 
-export const OperatorRegistryPreview = ({ onSelectOperator }) => {
-  const { operators, icsList } = useCMS();
+export const OperatorRegistryPreview = ({
+  onSelectOperator,
+  initialOperators = null,
+  initialIcs = null
+}) => {
   const { siteConfig } = useSiteConfig();
+  const [operators, setOperators] = useState(Array.isArray(initialOperators) ? initialOperators : []);
+  const [icsList, setIcsList] = useState(Array.isArray(initialIcs) ? initialIcs : []);
+
+  useEffect(() => {
+    if (Array.isArray(initialOperators) && Array.isArray(initialIcs)) {
+      setOperators(initialOperators);
+      setIcsList(initialIcs);
+      return;
+    }
+    Promise.allSettled([api.getOperators(), api.getICS()]).then(([opsRes, icsRes]) => {
+      if (opsRes.status === 'fulfilled' && Array.isArray(opsRes.value?.operators)) {
+        setOperators(opsRes.value.operators);
+      }
+      if (icsRes.status === 'fulfilled' && Array.isArray(icsRes.value?.ics)) {
+        setIcsList(icsRes.value.ics);
+      }
+    });
+  }, [initialOperators, initialIcs]);
   const regCfg = siteConfig?.sections?.registry || {};
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedDistrict, setSelectedDistrict] = useState('All');

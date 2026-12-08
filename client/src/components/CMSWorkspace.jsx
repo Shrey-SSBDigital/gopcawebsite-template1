@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { useCMS } from '../context/CMSContext';
+import React, { useState, useEffect } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { api } from '../services/api';
 import {
   ShieldCheck,
   UserCheck,
@@ -22,12 +23,16 @@ import {
   PauseCircle,
   History,
   Palette,
+  FileText,
   Menu,
   X
 } from 'lucide-react';
 import { OverviewTab } from './cms/OverviewTab';
-import { OperatorsIcsTab } from './cms/OperatorsIcsTab';
-import { StatusOperatorsTab } from './cms/StatusOperatorsTab';
+import { OperatorsTab } from './cms/OperatorsTab';
+import { IcsTab } from './cms/IcsTab';
+import { SuspendedOperatorsTab } from './cms/SuspendedOperatorsTab';
+import { TerminatedOperatorsTab } from './cms/TerminatedOperatorsTab';
+import { DiscontinuedOperatorsTab } from './cms/DiscontinuedOperatorsTab';
 import { AddOperatorIcsModal } from './cms/AddOperatorIcsModal';
 import { StaffTab } from './cms/StaffTab';
 import { GoverningBoardTab } from './cms/GoverningBoardTab';
@@ -41,6 +46,7 @@ import { InquiriesTab } from './cms/InquiriesTab';
 import { UsersTab } from './cms/UsersTab';
 import { AuditLogsTab } from './cms/AuditLogsTab';
 import { SiteCustomizerTab } from './cms/SiteCustomizerTab';
+import { PageContentTab } from './cms/PageContentTab';
 import { SettingsTab } from './cms/SettingsTab';
 
 const normalizeTabId = (tabId) => {
@@ -55,24 +61,9 @@ export const CMSWorkspace = ({
   onReturnToPublicSite,
   onLogout
 }) => {
-  const {
-    currentUser,
-    logoutAdmin,
-    operators,
-    icsList,
-    suspendedOps,
-    terminatedOps,
-    discontinuedOps,
-    approvedInputs,
-    downloads,
-    staff,
-    governingBoard,
-    banners,
-    albums,
-    inspectionPlans,
-    faqs,
-    inquiries
-  } = useCMS();
+  const { currentUser, logoutAdmin } = useAuth();
+  const [counts, setCounts] = useState({});
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const [localTab, setLocalTab] = useState('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -80,6 +71,14 @@ export const CMSWorkspace = ({
 
   const isAdmin = currentUser?.role === 'admin';
   const rawTab = normalizeTabId(controlledTab ?? localTab);
+
+  useEffect(() => {
+    api.getStats()
+      .then((res) => {
+        if (res?.counts) setCounts(res.counts);
+      })
+      .catch(() => {});
+  }, [rawTab, refreshKey]);
 
   const navGroups = [
     {
@@ -91,36 +90,37 @@ export const CMSWorkspace = ({
     {
       group: 'Registries & Operations',
       items: [
-        { id: 'operator', label: 'Active Operator', count: operators.length, icon: Users },
-        { id: 'ics', label: 'Active ICS Grower Group', count: icsList.length, icon: FileSpreadsheet },
-        { id: 'suspended', label: 'Suspended Operators', count: suspendedOps.length, icon: AlertTriangle },
-        { id: 'terminated', label: 'Terminated Operators', count: terminatedOps.length, icon: Ban },
-        { id: 'discontinued', label: 'Discontinued Operators', count: discontinuedOps.length, icon: PauseCircle },
-        { id: 'inputs', label: 'Approved Inputs', count: approvedInputs.length, icon: FlaskConical },
-        { id: 'inspection-plan', label: 'Inspection Plans', count: inspectionPlans.length, icon: Calendar }
+        { id: 'operator', label: 'Active Operator', count: counts.individualFarmers, icon: Users },
+        { id: 'ics', label: 'Active ICS Grower Group', count: counts.growerGroups, icon: FileSpreadsheet },
+        { id: 'suspended', label: 'Suspended Operators', icon: AlertTriangle },
+        { id: 'terminated', label: 'Terminated Operators', icon: Ban },
+        { id: 'discontinued', label: 'Discontinued Operators', icon: PauseCircle },
+        { id: 'inputs', label: 'Approved Inputs', count: counts.approvedInputs, icon: FlaskConical },
+        { id: 'inspection-plan', label: 'Inspection Plans', icon: Calendar }
       ]
     },
     {
       group: 'Directory & Governance',
       items: [
-        { id: 'staff', label: 'Personnel & Staff', count: staff.length, icon: UserCheck },
-        { id: 'board', label: 'Governing Board', count: governingBoard.length, icon: ShieldCheck }
+        { id: 'staff', label: 'Personnel & Staff', count: counts.staffCount, icon: UserCheck },
+        { id: 'board', label: 'Governing Board', icon: ShieldCheck }
       ]
     },
     {
       group: 'Website & Media',
       items: [
         { id: 'customizer', label: 'Site Customizer', icon: Palette },
-        { id: 'banners', label: 'Home Banners', count: banners.length, icon: ImageIcon },
-        { id: 'albums', label: 'Photo Albums', count: albums.length, icon: FolderOpen },
-        { id: 'downloads', label: 'Downloads', count: downloads.length, icon: Download },
-        { id: 'faqs', label: 'FAQs', count: faqs.length, icon: HelpCircle }
+        { id: 'pages', label: 'Page Contents', icon: FileText },
+        { id: 'banners', label: 'Home Banners', icon: ImageIcon },
+        { id: 'albums', label: 'Photo Albums', icon: FolderOpen },
+        { id: 'downloads', label: 'Downloads', icon: Download },
+        { id: 'faqs', label: 'FAQs', icon: HelpCircle }
       ]
     },
     {
       group: 'Grievances & System',
       items: [
-        { id: 'inquiries', label: 'Inquiries', count: inquiries.length, icon: Mail },
+        { id: 'inquiries', label: 'Inquiries', icon: Mail },
         ...(isAdmin
           ? [
               { id: 'users', label: 'Users', icon: Users },
@@ -317,17 +317,25 @@ export const CMSWorkspace = ({
             <OverviewTab onAddOperator={openAddOperatorModal} />
           )}
 
-          {(activeTab === 'operator' || activeTab === 'ics') && (
-            <OperatorsIcsTab
-              mode={activeTab === 'ics' ? 'ics' : 'operators'}
+          {activeTab === 'operator' && (
+            <OperatorsTab
+              refreshKey={refreshKey}
               onOpenAddModal={openAddOperatorModal}
               onSwitchTab={handleSelectTab}
             />
           )}
 
-          {(activeTab === 'suspended' || activeTab === 'terminated' || activeTab === 'discontinued') && (
-            <StatusOperatorsTab listType={activeTab} />
+          {activeTab === 'ics' && (
+            <IcsTab
+              refreshKey={refreshKey}
+              onOpenAddModal={openAddOperatorModal}
+              onSwitchTab={handleSelectTab}
+            />
           )}
+
+          {activeTab === 'suspended' && <SuspendedOperatorsTab />}
+          {activeTab === 'terminated' && <TerminatedOperatorsTab />}
+          {activeTab === 'discontinued' && <DiscontinuedOperatorsTab />}
 
           {activeTab === 'staff' && <StaffTab />}
           {activeTab === 'board' && <GoverningBoardTab />}
@@ -341,6 +349,7 @@ export const CMSWorkspace = ({
           {isAdmin && activeTab === 'users' && <UsersTab />}
           {isAdmin && activeTab === 'audit-logs' && <AuditLogsTab />}
           {activeTab === 'customizer' && <SiteCustomizerTab />}
+          {activeTab === 'pages' && <PageContentTab />}
           {activeTab === 'settings' && <SettingsTab />}
         </main>
       </div>
@@ -348,6 +357,7 @@ export const CMSWorkspace = ({
       <AddOperatorIcsModal
         isOpen={addOpModalState.open}
         initialType={addOpModalState.type}
+        onSaved={() => setRefreshKey((k) => k + 1)}
         onClose={() => setAddOpModalState((prev) => ({ ...prev, open: false }))}
       />
     </div>

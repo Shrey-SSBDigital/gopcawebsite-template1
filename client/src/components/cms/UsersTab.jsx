@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { UserPlus, Trash2, CheckCircle2, AlertCircle, Copy, RefreshCw } from 'lucide-react';
-import { useCMS } from '../../context/CMSContext';
+import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
 
 export const UsersTab = () => {
-  const { currentUser } = useCMS();
+  const { currentUser } = useAuth();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showInviteModal, setShowInviteModal] = useState(false);

@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
-import { useCMS } from '../context/CMSContext';
+import React, { useState, useEffect } from 'react';
+import { api } from '../services/api';
+import { initialData } from '../data/staticData';
 import { useSiteConfig } from '../context/SiteConfigContext';
+import { LoadingSpinner } from './common/LoadingSpinner';
 import { formatDateDDMMYYYY } from '../utils/dateFormat';
 import {
   Image as ImageIcon,
@@ -15,8 +17,27 @@ import {
 } from 'lucide-react';
 
 export const MediaGallery = ({ mediaType = 'photos', onNavigate }) => {
-  const { albums = [], banners = [], videos = [] } = useCMS();
   const { siteConfig } = useSiteConfig();
+  const [albums, setAlbums] = useState([]);
+  const [banners, setBanners] = useState([]);
+  const [loading, setLoading] = useState(mediaType === 'photos');
+  const videos = initialData.videos || [];
+
+  useEffect(() => {
+    if (mediaType !== 'photos') {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    api.getAlbums()
+      .then((res) => {
+        if (Array.isArray(res?.albums)) setAlbums(res.albums);
+        if (Array.isArray(res?.banners)) setBanners(res.banners);
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, [mediaType]);
+
   const pageCfg = siteConfig?.pages?.[mediaType === 'photos' ? 'photos' : 'videos'] || {};
   const [selectedAlbumId, setSelectedAlbumId] = useState('all');
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
@@ -79,6 +100,10 @@ export const MediaGallery = ({ mediaType = 'photos', onNavigate }) => {
     const prevIdx = (currentIdx - 1 + displayedPhotos.length) % displayedPhotos.length;
     setLightboxPhoto(displayedPhotos[prevIdx]);
   };
+
+  if (loading) {
+    return <LoadingSpinner fullScreen message="Loading gallery..." />;
+  }
 
   return (
     <div className="py-12 sm:py-16 bg-[#FAF8F5]">

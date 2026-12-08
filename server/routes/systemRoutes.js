@@ -5,6 +5,7 @@ const { requireAuth } = require('../middleware/authMiddleware');
 
 router.get('/health', systemController.getHealth);
 router.get('/stats', systemController.getStats);
+router.get('/home', systemController.getHomeData);
 router.get('/backup', requireAuth, systemController.getBackup);
 router.post('/backup', requireAuth, systemController.importBackup);
 router.post('/reset', requireAuth, systemController.resetDatabase);

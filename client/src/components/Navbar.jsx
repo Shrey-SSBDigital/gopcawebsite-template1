@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useCMS } from '../context/CMSContext';
+import { useLocation, useNavigate } from '@tanstack/react-router';
+import { useAuth } from '../context/AuthContext';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { navMenuConfig } from '../data/staticData';
 import {
@@ -17,9 +18,12 @@ import {
   Lock
 } from 'lucide-react';
 
-export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
-  const { currentUser, isAdminMode, logoutAdmin } = useCMS();
+export const Navbar = ({ onOpenAdminCMS }) => {
+  const { currentUser, logoutAdmin } = useAuth();
   const { siteConfig } = useSiteConfig();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const pathname = location.pathname;
   const branding = siteConfig?.branding || {};
   const navCfg = siteConfig?.navigation || {};
   const menus = (navCfg.menus || navMenuConfig).filter((m) => m.visible !== false);
@@ -37,8 +41,8 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, []);
 
-  const handleNavClick = (pageId) => {
-    onNavigate(pageId);
+  const handleNavClick = (to) => {
+    navigate({ to: to || '/' });
     setActiveDropdown(null);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -136,13 +140,15 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
               const visibleItems = (menu.items || []).filter((item) => item.visible !== false);
               const isDirect = menu.isDirect || visibleItems.length === 0;
               if (isDirect) {
+                const targetPath = menu.to || (menu.id === 'inquiry' ? '/inquiry' : `/${menu.id}`);
+                const isCurrent = pathname === targetPath;
                 return (
                   <button
                     key={menu.id}
                     type="button"
-                    onClick={() => handleNavClick(menu.id)}
+                    onClick={() => handleNavClick(targetPath)}
                     className={`inline-flex items-center gap-1 px-2 xl:px-3 py-2 text-xs xl:text-sm font-medium tracking-wide transition-colors rounded-md whitespace-nowrap ${
-                      currentPage === menu.id
+                      isCurrent
                         ? 'text-[#1B3826] font-semibold bg-[#EBF2ED]'
                         : 'text-[#3E4D42] hover:text-[#18231C] hover:bg-[#F2EDE2]'
                     }`}
@@ -158,7 +164,7 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
                   onClick={() => setActiveDropdown(activeDropdown === menu.id ? null : menu.id)}
                   className={`inline-flex items-center gap-1 px-2 xl:px-3 py-2 text-xs xl:text-sm font-medium tracking-wide transition-colors rounded-md whitespace-nowrap ${
                     activeDropdown === menu.id ||
-                    menu.items.some((item) => item.id === currentPage)
+                    menu.items.some((item) => item.to && pathname === item.to)
                       ? 'text-[#1B3826] font-semibold bg-[#EBF2ED]'
                       : 'text-[#3E4D42] hover:text-[#18231C] hover:bg-[#F2EDE2]'
                   }`}
@@ -177,25 +183,29 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
                     <div className="px-3 py-1.5 text-[10px] uppercase tracking-wider text-[#8C6D37] font-semibold border-b border-[#EDE7DC] mb-1">
                       {menu.label} Directory
                     </div>
-                    {visibleItems.map((item) => (
+                    {visibleItems.map((item) => {
+                      const itemPath = item.to || '/';
+                      const isCurrent = pathname === itemPath;
+                      return (
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => handleNavClick(item.id)}
+                        onClick={() => handleNavClick(itemPath)}
                         className={`w-full text-left px-3.5 py-2 text-xs transition-colors flex items-center justify-between ${
-                          currentPage === item.id
+                          isCurrent
                             ? 'bg-[#1B3826] text-white font-medium'
                             : 'text-[#2D3931] hover:bg-[#EFEAE0]'
                         }`}
                       >
                         <span>{item.label}</span>
-                        {currentPage === item.id ? (
+                        {isCurrent ? (
                           <span className="w-1.5 h-1.5 rounded-full bg-[#D4A373]"></span>
                         ) : (
                           <ChevronRight className="w-3 h-3 text-[#A8B5AB] opacity-0 group-hover:opacity-100" />
                         )}
                       </button>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -237,9 +247,9 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
             <div key={menu.id} className="py-2.5 border-b border-[#EBE4D8] last:border-b-0">
               {menu.isDirect || visibleItems.length === 0 ? (
                 <button
-                  onClick={() => handleNavClick(menu.id)}
+                  onClick={() => handleNavClick(menu.to || (menu.id === 'inquiry' ? '/inquiry' : `/${menu.id}`))}
                   className={`w-full text-left py-2 px-3 text-xs rounded-md transition-colors flex items-center justify-between ${
-                    currentPage === menu.id
+                    pathname === (menu.to || (menu.id === 'inquiry' ? '/inquiry' : `/${menu.id}`))
                       ? 'bg-[#EBF2ED] text-[#1B3826] font-semibold'
                       : 'text-[#29352D] hover:bg-[#F2EDE2]'
                   }`}
@@ -253,12 +263,15 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
                     {menu.label}
                   </div>
                   <div className="space-y-0.5 mt-1">
-                    {visibleItems.map((item) => (
+                    {visibleItems.map((item) => {
+                      const itemPath = item.to || '/';
+                      const isCurrent = pathname === itemPath;
+                      return (
                       <button
                         key={item.id}
-                        onClick={() => handleNavClick(item.id)}
+                        onClick={() => handleNavClick(itemPath)}
                         className={`w-full text-left py-2 px-3 text-xs rounded-md transition-colors flex items-center justify-between ${
-                          currentPage === item.id
+                          isCurrent
                             ? 'bg-[#EBF2ED] text-[#1B3826] font-semibold'
                             : 'text-[#29352D] hover:bg-[#F2EDE2]'
                         }`}
@@ -266,7 +279,8 @@ export const Navbar = ({ currentPage, onNavigate, onOpenAdminCMS }) => {
                         <span>{item.label}</span>
                         <ChevronRight className="w-3 h-3 text-[#B0BCAE]" />
                       </button>
-                    ))}
+                      );
+                    })}
                   </div>
                 </>
               )}

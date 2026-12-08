@@ -1,9 +1,34 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Plus } from 'lucide-react';
-import { useCMS } from '../../context/CMSContext';
+import { api } from '../../services/api';
+import { LoadingSpinner } from '../common/LoadingSpinner';
 
 export const OverviewTab = ({ onAddOperator }) => {
-  const { operators, icsList, staff, approvedInputs, inquiries } = useCMS();
+  const [counts, setCounts] = useState({
+    totalOperators: 0,
+    staffCount: 0,
+    approvedInputs: 0
+  });
+  const [pendingInquiries, setPendingInquiries] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    Promise.allSettled([api.getStats(), api.getInquiries()])
+      .then(([statsRes, inqRes]) => {
+        if (statsRes.status === 'fulfilled' && statsRes.value?.counts) {
+          setCounts(statsRes.value.counts);
+        }
+        if (inqRes.status === 'fulfilled' && Array.isArray(inqRes.value?.inquiries)) {
+          setPendingInquiries(inqRes.value.inquiries.filter((i) => i.status === 'Pending').length);
+        }
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) {
+    return <LoadingSpinner message="Loading dashboard overview..." />;
+  }
 
   return (
     <div className="space-y-8">
@@ -14,7 +39,7 @@ export const OverviewTab = ({ onAddOperator }) => {
             Certified Operators
           </span>
           <div className="font-serif text-3xl font-bold text-[#1B3826]">
-            {operators.length + icsList.length}
+            {counts.totalOperators || 0}
           </div>
           <div className="text-[11px] text-[#718075]">
             Active in Live Public Registry
@@ -26,7 +51,7 @@ export const OverviewTab = ({ onAddOperator }) => {
             Personnel &amp; Staff
           </span>
           <div className="font-serif text-3xl font-bold text-[#8C6D37]">
-            {staff.length}
+            {counts.staffCount || 0}
           </div>
           <div className="text-[11px] text-[#718075]">
             Officers &amp; Field Inspectors
@@ -38,7 +63,7 @@ export const OverviewTab = ({ onAddOperator }) => {
             Approved Inputs
           </span>
           <div className="font-serif text-3xl font-bold text-[#1B3826]">
-            {approvedInputs.length}
+            {counts.approvedInputs || 0}
           </div>
           <div className="text-[11px] text-[#718075]">
             Approved Producers in Registry
@@ -50,7 +75,7 @@ export const OverviewTab = ({ onAddOperator }) => {
             Citizen Inquiries
           </span>
           <div className="font-serif text-3xl font-bold text-[#2A4D37]">
-            {inquiries.filter((i) => i.status === 'Pending').length}
+            {pendingInquiries}
           </div>
           <div className="text-[11px] text-[#718075]">
             Awaiting Officer Response
@@ -58,34 +83,25 @@ export const OverviewTab = ({ onAddOperator }) => {
         </div>
       </div>
 
-      {/* Quick Action Banner */}
-      <div className="p-6 bg-[#EAF2ED] rounded-3xl border border-[#CDE0D3] flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h3 className="font-serif text-xl font-bold text-[#1B3826]">
-            Directorate Fast-Action Console
-          </h3>
-          <p className="text-xs text-[#35533F] mt-0.5">
-            Direct statutory control for adding certified operators, managing documents, and updating inspection workflows.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2.5">
+      {/* Quick Actions */}
+      <div className="bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-8 shadow-xs space-y-4">
+        <h2 className="font-serif text-xl font-bold text-[#18231C]">Quick Administrative Actions</h2>
+        <div className="flex flex-wrap gap-3">
           <button
             type="button"
             onClick={() => onAddOperator('Individual Farmer')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-colors shadow-xs"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-colors shadow-xs"
           >
             <Plus className="w-3.5 h-3.5 text-[#D4A373]" />
-            <span>Add Farmer Operator</span>
+            <span>Register Farmer Operator</span>
           </button>
-
           <button
             type="button"
             onClick={() => onAddOperator('Grower Group (ICS)')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white bg-[#2A4D37] rounded-xl hover:bg-[#1B3826] transition-colors shadow-xs"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#1B3826] bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl hover:bg-[#F2EDE2] transition-colors shadow-xs"
           >
-            <Plus className="w-3.5 h-3.5 text-[#D4A373]" />
-            <span>Add ICS Group</span>
+            <Plus className="w-3.5 h-3.5 text-[#8C6D37]" />
+            <span>Register ICS Grower Group</span>
           </button>
         </div>
       </div>

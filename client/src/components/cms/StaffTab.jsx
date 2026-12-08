@@ -1,8 +1,10 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
+import { toast } from 'sonner';
 import { Plus, Trash2, Upload, UserCheck, Edit } from 'lucide-react';
-import { useCMS } from '../../context/CMSContext';
+import { api } from '../../services/api';
 import { readAndResizeImage } from '../../utils/imageUpload';
 import { usePagination, TablePagination } from '../common/TablePagination';
+import { LoadingSpinner } from '../common/LoadingSpinner';
 
 const INITIAL_STAFF_FORM = {
   name: '',
@@ -14,8 +16,25 @@ const INITIAL_STAFF_FORM = {
 };
 
 export const StaffTab = () => {
-  const { staff, addStaff, updateStaff, deleteStaff } = useCMS();
+  const [staff, setStaff] = useState([]);
+  const [loading, setLoading] = useState(true);
   const pagination = usePagination(staff, 10, 'staff');
+
+  const loadStaff = async () => {
+    setLoading(true);
+    try {
+      const res = await api.getStaff();
+      if (Array.isArray(res?.staff)) setStaff(res.staff);
+    } catch (err) {
+      toast.error(err?.message || 'Failed to load staff directory.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadStaff();
+  }, []);
 
   const [showAddStaffModal, setShowAddStaffModal] = useState(false);
   const [editingStaffId, setEditingStaffId] = useState(null);
@@ -59,16 +78,27 @@ export const StaffTab = () => {
     setShowAddStaffModal(true);
   };
 
-  const handleAddStaff = (e) => {
+  const handleAddStaff = async (e) => {
     e.preventDefault();
     if (!newStaff.name || !newStaff.designation) return;
-    if (editingStaffId) {
-      updateStaff(editingStaffId, newStaff);
-    } else {
-      addStaff(newStaff);
+    try {
+      if (editingStaffId) {
+        await api.updateStaff(editingStaffId, newStaff);
+        toast.success('Staff profile updated.');
+      } else {
+        await api.addStaff({ ...newStaff, id: `st-${Date.now()}` });
+        toast.success(`Officer "${newStaff.name}" added to directory.`);
+      }
+      resetForm();
+      await loadStaff();
+    } catch (err) {
+      toast.error(err?.message || 'Failed to save staff member.');
     }
-    resetForm();
   };
+
+  if (loading) {
+    return <LoadingSpinner message="Loading staff directory..." />;
+  }
 
   return (
     <div className="space-y-6">
@@ -161,9 +191,15 @@ export const StaffTab = () => {
                       </button>
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={async () => {
                           if (confirm(`Remove staff member "${member.name}" from database?`)) {
-                            deleteStaff(member.id);
+                            try {
+                              await api.deleteStaff(member.id);
+                              toast.success('Staff member removed.');
+                              await loadStaff();
+                            } catch (err) {
+                              toast.error(err?.message || 'Failed to remove staff member.');
+                            }
                           }
                         }}
                         className="p-1.5 text-rose-700 hover:bg-rose-50 rounded-lg"

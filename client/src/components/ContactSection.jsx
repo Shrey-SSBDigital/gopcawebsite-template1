@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { useCMS } from '../context/CMSContext';
+import { toast } from 'sonner';
+import { api } from '../services/api';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle2, ShieldCheck, ExternalLink, Map } from 'lucide-react';
 
 export const ContactSection = () => {
-  const { addInquiry } = useCMS();
   const { siteConfig } = useSiteConfig();
   const contactCfg = siteConfig?.sections?.contact || {};
   const [formData, setFormData] = useState({
@@ -16,19 +16,29 @@ export const ContactSection = () => {
   });
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name || !formData.contact || !formData.message) return;
 
-    addInquiry(formData);
-    setSubmitted(true);
-    setFormData({
-      name: '',
-      email: '',
-      contact: '',
-      address: '',
-      message: ''
-    });
+    try {
+      await api.submitInquiry({
+        id: `inq-${Date.now()}`,
+        ...formData,
+        date: new Date().toISOString().slice(0, 10),
+        status: 'Pending'
+      });
+      toast.success('Your inquiry has been submitted to GOPCA.');
+      setSubmitted(true);
+      setFormData({
+        name: '',
+        email: '',
+        contact: '',
+        address: '',
+        message: ''
+      });
+    } catch (err) {
+      toast.error(err?.message || 'Failed to submit inquiry. Please try again.');
+    }
   };
 
   return (

@@ -74,6 +74,8 @@ async function connectDB() {
     const Album = require('./models/Album');
     const InspectionPlan = require('./models/InspectionPlan');
     const FAQ = require('./models/FAQ');
+    const PageContent = require('./models/PageContent');
+    const { DEFAULT_PAGES } = require('./data/defaultPageContents');
     const seedData = loadStore();
 
     if ((await Operator.countDocuments()) === 0 && Array.isArray(seedData.operators)) {
@@ -139,6 +141,20 @@ async function connectDB() {
     if ((await FAQ.countDocuments()) === 0 && Array.isArray(seedData.faqs) && seedData.faqs.length > 0) {
       await FAQ.insertMany(seedData.faqs, { ordered: false }).catch(() => {});
       console.log(`✓ Seeded ${seedData.faqs.length} FAQs into MongoDB.`);
+    }
+
+    if ((await PageContent.countDocuments()) === 0) {
+      const pageDocs = Object.entries(DEFAULT_PAGES).map(([key, val]) => ({
+        key,
+        eyebrow: val.eyebrow || '',
+        title: val.title || '',
+        subtitle: val.subtitle || '',
+        data: val.data || {}
+      }));
+      if (pageDocs.length > 0) {
+        await PageContent.insertMany(pageDocs, { ordered: false }).catch(() => {});
+        console.log(`✓ Seeded ${pageDocs.length} PageContent documents into MongoDB.`);
+      }
     }
   } catch (err) {
     isMongoConnected = false;

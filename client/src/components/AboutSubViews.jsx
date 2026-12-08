@@ -1,6 +1,7 @@
-import React from 'react';
-import { useCMS } from '../context/CMSContext';
+import React, { useState, useEffect } from 'react';
+import { api } from '../services/api';
 import { useSiteConfig } from '../context/SiteConfigContext';
+import { LoadingSpinner } from './common/LoadingSpinner';
 import { usePagination, TablePagination } from './common/TablePagination';
 import {
   ShieldCheck,
@@ -17,11 +18,40 @@ import {
 } from 'lucide-react';
 
 export const AboutSubViews = ({ view, onNavigate }) => {
-  const { staff, governingBoard } = useCMS();
   const { siteConfig } = useSiteConfig();
+  const [staff, setStaff] = useState([]);
+  const [governingBoard, setGoverningBoard] = useState([]);
+  const [loading, setLoading] = useState(view === 'staff' || view === 'governing-board');
+
+  useEffect(() => {
+    if (view === 'staff') {
+      setLoading(true);
+      api.getStaff()
+        .then((res) => {
+          if (Array.isArray(res?.staff)) setStaff(res.staff);
+        })
+        .catch(() => {})
+        .finally(() => setLoading(false));
+    } else if (view === 'governing-board') {
+      setLoading(true);
+      api.getGoverningBoard()
+        .then((res) => {
+          if (Array.isArray(res?.governingBoard)) setGoverningBoard(res.governingBoard);
+        })
+        .catch(() => {})
+        .finally(() => setLoading(false));
+    } else {
+      setLoading(false);
+    }
+  }, [view]);
+
   const pageCfg = siteConfig?.pages?.[view] || {};
   const boardPagination = usePagination(governingBoard, 10, view);
   const staffPagination = usePagination(staff, 10, view);
+
+  if (loading) {
+    return <LoadingSpinner fullScreen message="Loading page data..." />;
+  }
 
   return (
     <div className="py-12 sm:py-16 bg-[#FAF8F5]">

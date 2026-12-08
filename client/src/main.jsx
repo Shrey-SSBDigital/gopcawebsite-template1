@@ -1,19 +1,19 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
-import { App } from './App';
+import { RouterProvider, createRouter } from '@tanstack/react-router';
+import { AuthProvider } from './context/AuthContext';
 import { SiteConfigProvider } from './context/SiteConfigContext';
-import { CMSProvider } from './context/CMSContext';
+import { routeTree } from './routeTree.gen';
 import './index.css';
+
+const router = createRouter({ routeTree });
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <BrowserRouter>
-      <CMSProvider>
-        <SiteConfigProvider>
-          <App />
-        </SiteConfigProvider>
-      </CMSProvider>
-    </BrowserRouter>
+    <AuthProvider>
+      <SiteConfigProvider>
+        <RouterProvider router={router} />
+      </SiteConfigProvider>
+    </AuthProvider>
   </React.StrictMode>
 );

@@ -1,10 +1,10 @@
 import React from 'react';
-import { useCMS } from '../context/CMSContext';
+import { initialData } from '../data/staticData';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { ArrowRight, Check, Clock, Sprout, Users, Factory, FlaskConical } from 'lucide-react';
 
 export const CertificationStreams = () => {
-  const { streams } = useCMS();
+  const streams = initialData.streams || [];
   const { siteConfig } = useSiteConfig();
   const streamsCfg = siteConfig?.sections?.streams || {};
 

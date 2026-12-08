@@ -1,13 +1,15 @@
 import React from 'react';
+import { useNavigate } from '@tanstack/react-router';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { ShieldCheck, MapPin, Phone, Mail, Clock, ExternalLink, Leaf } from 'lucide-react';
 
-export const Footer = ({ onNavigate, onOpenApply }) => {
+export const Footer = () => {
   const { siteConfig } = useSiteConfig();
+  const navigate = useNavigate();
   const branding = siteConfig?.branding || {};
   const footerCfg = siteConfig?.footer || {};
-  const handleNav = (id) => {
-    onNavigate(id);
+  const handleNav = (to) => {
+    navigate({ to });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -58,32 +60,32 @@ export const Footer = ({ onNavigate, onOpenApply }) => {
             </h4>
             <ul className="space-y-2 text-[#C0D3C5]">
               <li>
-                <button onClick={() => handleNav('certification')} className="hover:text-white transition-colors">
+                <button onClick={() => handleNav('/certification')} className="hover:text-white transition-colors">
                   Certification Procedure
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('downloads')} className="hover:text-white transition-colors">
+                <button onClick={() => handleNav('/documents')} className="hover:text-white transition-colors">
                   Download Application Forms
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('active-individual')} className="hover:text-white transition-colors">
+                <button onClick={() => handleNav('/registers/operators')} className="hover:text-white transition-colors">
                   Active Operators Registry
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('approved-inputs')} className="hover:text-white transition-colors">
+                <button onClick={() => handleNav('/registers/approved-inputs')} className="hover:text-white transition-colors">
                   GOPCA Approved Inputs
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('inspection-plan')} className="hover:text-white transition-colors">
+                <button onClick={() => handleNav('/registers/inspection-plan')} className="hover:text-white transition-colors">
                   Inspection Plan 2026
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('ics-circular')} className="hover:text-white transition-colors">
+                <button onClick={() => handleNav('/resources/ics-circular')} className="hover:text-white transition-colors">
                   ICS Circular (NPOP 2024)
                 </button>
               </li>
@@ -97,32 +99,32 @@ export const Footer = ({ onNavigate, onOpenApply }) => {
             </h4>
             <ul className="space-y-2 text-[#C0D3C5]">
               <li>
-                <button onClick={() => handleNav('internal-standard')} className="hover:text-white transition-colors">
+                <button onClick={() => handleNav('/standards/internal')} className="hover:text-white transition-colors">
                   GOPCA Internal Standards
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('npop-standard')} className="hover:text-white transition-colors">
+                <button onClick={() => handleNav('/standards/npop')} className="hover:text-white transition-colors">
                   NPOP 8th Edition Directives
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('policy')} className="hover:text-white transition-colors">
+                <button onClick={() => handleNav('/about/policy')} className="hover:text-white transition-colors">
                   Quality & Impartiality Policy
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('governing-board')} className="hover:text-white transition-colors">
+                <button onClick={() => handleNav('/about/governing-board')} className="hover:text-white transition-colors">
                   Governing Board of Gujarat
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('rti')} className="hover:text-white transition-colors">
+                <button onClick={() => handleNav('/resources/rti')} className="hover:text-white transition-colors">
                   Right to Information (RTI)
                 </button>
               </li>
               <li>
-                <button onClick={() => handleNav('payment-qr')} className="hover:text-white transition-colors">
+                <button onClick={() => handleNav('/resources/payment-qr')} className="hover:text-white transition-colors">
                   Fee Payment Bank & QR Code
                 </button>
               </li>
@@ -165,13 +167,13 @@ export const Footer = ({ onNavigate, onOpenApply }) => {
             {footerCfg.copyrightText || `© ${new Date().getFullYear()} Gujarat Organic Products Certification Agency (GOPCA). All Statutory Rights Reserved.`}
           </div>
           <div className="flex items-center gap-4 text-[#98AAA0]">
-            <button onClick={() => handleNav('policy')} className="hover:text-white">Impartiality Charter</button>
+            <button onClick={() => handleNav('/about/policy')} className="hover:text-white">Impartiality Charter</button>
             <span>·</span>
-            <button onClick={() => handleNav('rti')} className="hover:text-white">RTI Disclosures</button>
+            <button onClick={() => handleNav('/resources/rti')} className="hover:text-white">RTI Disclosures</button>
             <span>·</span>
-            <button onClick={() => handleNav('faq')} className="hover:text-white">Citizen Help</button>
+            <button onClick={() => handleNav('/resources/faq')} className="hover:text-white">Citizen Help</button>
             <span>·</span>
-            <button onClick={() => handleNav('contact')} className="hover:text-white">Contact Directorate</button>
+            <button onClick={() => handleNav('/contact')} className="hover:text-white">Contact Directorate</button>
           </div>
         </div>
       </div>

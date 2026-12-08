@@ -1,11 +1,13 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Plus, Edit, Trash2, Search, Upload, Download } from 'lucide-react';
-import { useCMS } from '../../context/CMSContext';
+import { toast } from 'sonner';
+import { api } from '../../services/api';
 import { districtsList } from '../../data/staticData';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 import { parseSpreadsheetFile, mapRowsToStatusOperators } from '../../utils/excelParser';
 import { exportToExcelCSV } from '../../utils/excelExport';
 import { usePagination, TablePagination } from '../common/TablePagination';
+import { LoadingSpinner } from '../common/LoadingSpinner';
 
 const TAB_CONFIG = {
   suspended: {
@@ -44,22 +46,24 @@ const INITIAL_FORM = {
 };
 
 export const StatusOperatorsTab = ({ listType }) => {
-  const {
-    suspendedOps,
-    terminatedOps,
-    discontinuedOps,
-    addStatusOperator,
-    updateStatusOperator,
-    deleteStatusOperator,
-    bulkImportStatusOperators
-  } = useCMS();
+  const [records, setRecords] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const records =
-    listType === 'suspended'
-      ? suspendedOps
-      : listType === 'terminated'
-      ? terminatedOps
-      : discontinuedOps;
+  const loadRecords = async () => {
+    setLoading(true);
+    try {
+      const res = await api.getStatusOperators(listType);
+      if (Array.isArray(res?.records)) setRecords(res.records);
+    } catch (err) {
+      toast.error(err?.message || 'Failed to load status operators.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadRecords();
+  }, [listType]);
 
   const config = TAB_CONFIG[listType] || TAB_CONFIG.suspended;
   const [searchTerm, setSearchTerm] = useState('');
@@ -128,7 +132,7 @@ export const StatusOperatorsTab = ({ listType }) => {
     setShowModal(true);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formState.operatorName.trim()) return;
 
@@ -138,12 +142,19 @@ export const StatusOperatorsTab = ({ listType }) => {
       operatorName: formState.operatorName.trim()
     };
 
-    if (editingId !== null && editingId !== undefined) {
-      updateStatusOperator(listType, editingId, payload);
-    } else {
-      addStatusOperator(listType, payload);
+    try {
+      if (editingId !== null && editingId !== undefined) {
+        await api.updateStatusOperator(listType, editingId, payload);
+        toast.success('Record updated.');
+      } else {
+        await api.addStatusOperator(listType, { ...payload, id: `${listType}-${Date.now()}` });
+        toast.success('Record added.');
+      }
+      resetForm();
+      await loadRecords();
+    } catch (err) {
+      toast.error(err?.message || 'Failed to save record.');
     }
-    resetForm();
   };
 
   const handleExcelUpload = async (e) => {
@@ -160,7 +171,9 @@ export const StatusOperatorsTab = ({ listType }) => {
       if (parsed.length === 0) {
         throw new Error(`No valid ${listType} operator rows found in the uploaded file.`);
       }
-      await bulkImportStatusOperators(listType, parsed, 'replace');
+      await api.bulkImportStatusOperators(listType, parsed, 'replace');
+      toast.success(`Uploaded ${parsed.length} ${config.itemLabel}.`);
+      await loadRecords();
       setExcelStatus({
         type: 'success',
         message: `Successfully uploaded ${parsed.length} ${config.itemLabel} from "${file.name}".`
@@ -214,6 +227,10 @@ export const StatusOperatorsTab = ({ listType }) => {
       exportToExcelCSV('GOPCA_Discontinued_Operators.csv', headers, rows);
     }
   };
+
+  if (loading) {
+    return <LoadingSpinner message={`Loading ${listType} operators...`} />;
+  }
 
   return (
     <div className="space-y-6">
@@ -382,9 +399,15 @@ export const StatusOperatorsTab = ({ listType }) => {
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
+                          onClick={async () => {
                             if (confirm(`Remove "${op.operatorName || op.name}" from ${listType} list?`)) {
-                              deleteStatusOperator(listType, op.id || op._id || op.srNo);
+                              try {
+                                await api.deleteStatusOperator(listType, op.id || op._id || op.srNo);
+                                toast.success('Record deleted.');
+                                await loadRecords();
+                              } catch (err) {
+                                toast.error(err?.message || 'Failed to delete record.');
+                              }
                             }
                           }}
                           className="p-1.5 text-rose-700 hover:bg-rose-50 rounded-lg"

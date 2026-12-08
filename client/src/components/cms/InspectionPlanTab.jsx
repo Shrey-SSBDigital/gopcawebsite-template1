@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import { Plus, Trash2, Save, Calendar } from 'lucide-react';
-import { useCMS } from '../../context/CMSContext';
+import { api } from '../../services/api';
 import { usePagination, TablePagination } from '../common/TablePagination';
+import { LoadingSpinner } from '../common/LoadingSpinner';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -18,9 +20,26 @@ const buildDefaultRowsForYear = (year) => {
 };
 
 export const InspectionPlanTab = () => {
-  const { inspectionPlans = [], saveInspectionPlan, deleteInspectionPlan } = useCMS();
+  const [inspectionPlans, setInspectionPlans] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const [selectedYear, setSelectedYear] = useState(() => inspectionPlans[0]?.year || '2026');
+  const loadPlans = async () => {
+    setLoading(true);
+    try {
+      const res = await api.getInspectionPlans();
+      if (Array.isArray(res?.plans)) setInspectionPlans(res.plans);
+    } catch (err) {
+      toast.error(err?.message || 'Failed to load inspection plans.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadPlans();
+  }, []);
+
+  const [selectedYear, setSelectedYear] = useState('2026');
   const [draftRows, setDraftRows] = useState([]);
   const [draftTitle, setDraftTitle] = useState('');
   const [showNewYearModal, setShowNewYearModal] = useState(false);
@@ -74,12 +93,18 @@ export const InspectionPlanTab = () => {
         samples: String(r.samples ?? '0')
       }));
 
-    await saveInspectionPlan({
-      id: `plan-${selectedYear}`,
-      year: selectedYear,
-      title: draftTitle || `Annual Inspection Plan ${selectedYear}`,
-      rows: cleanedRows
-    });
+    try {
+      await api.saveInspectionPlan({
+        id: `plan-${selectedYear}`,
+        year: selectedYear,
+        title: draftTitle || `Annual Inspection Plan ${selectedYear}`,
+        rows: cleanedRows
+      });
+      toast.success(`Inspection Plan ${selectedYear} saved.`);
+      await loadPlans();
+    } catch (err) {
+      toast.error(err?.message || 'Failed to save inspection plan.');
+    }
   };
 
   const handleCreateNewYear = async (e) => {
@@ -99,16 +124,32 @@ export const InspectionPlanTab = () => {
       title: `Annual Inspection Plan ${yr}`,
       rows: buildDefaultRowsForYear(yr)
     };
-    await saveInspectionPlan(newPlan);
-    setSelectedYear(yr);
-    setShowNewYearModal(false);
+    try {
+      await api.saveInspectionPlan(newPlan);
+      toast.success(`Inspection Plan ${yr} created.`);
+      setSelectedYear(yr);
+      setShowNewYearModal(false);
+      await loadPlans();
+    } catch (err) {
+      toast.error(err?.message || 'Failed to create inspection plan.');
+    }
   };
 
   const handleDeleteYear = async () => {
     if (!selectedYear) return;
     if (!confirm(`Delete the entire Annual Inspection Plan for ${selectedYear}?`)) return;
-    await deleteInspectionPlan(selectedYear);
+    try {
+      await api.deleteInspectionPlan(selectedYear);
+      toast.success(`Inspection Plan ${selectedYear} deleted.`);
+      await loadPlans();
+    } catch (err) {
+      toast.error(err?.message || 'Failed to delete inspection plan.');
+    }
   };
+
+  if (loading) {
+    return <LoadingSpinner message="Loading inspection plans..." />;
+  }
 
   return (
     <div className="space-y-6">

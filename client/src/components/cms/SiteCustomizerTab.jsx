@@ -17,7 +17,7 @@ import {
   AlertCircle,
   ChevronDown
 } from 'lucide-react';
-import { useCMS } from '../../context/CMSContext';
+import { initialData } from '../../data/staticData';
 import { useSiteConfig } from '../../context/SiteConfigContext';
 import {
   DEFAULT_SITE_CONFIG,
@@ -103,7 +103,7 @@ const SaveResetButtons = ({ onSave, onReset, isSaving }) => (
 
 export const SiteCustomizerTab = () => {
   const { siteConfig, saveSiteConfig, resetSection } = useSiteConfig();
-  const { stats } = useCMS();
+  const stats = initialData.stats || [];
   const [draft, setDraft] = useState(() => mergeSiteConfig(siteConfig));
   const [activeTab, setActiveTab] = useState('branding');
   const [activeSectionKey, setActiveSectionKey] = useState('hero');

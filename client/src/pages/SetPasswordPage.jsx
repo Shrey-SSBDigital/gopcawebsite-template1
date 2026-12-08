@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { Lock, ShieldCheck, CheckCircle2, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { api } from '../services/api';
 
 export const SetPasswordPage = () => {
-  const [searchParams] = useSearchParams();
+  const search = useSearch({ strict: false });
   const navigate = useNavigate();
-  const token = searchParams.get('token') || '';
+  const token = search?.token || '';
 
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -60,7 +60,7 @@ export const SetPasswordPage = () => {
               </p>
               <button
                 type="button"
-                onClick={() => navigate('/cms')}
+                onClick={() => navigate({ to: '/cms/overview' })}
                 className="w-full py-2.5 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C]"
               >
                 Go to CMS Login

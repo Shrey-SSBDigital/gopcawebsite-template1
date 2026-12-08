@@ -22,9 +22,11 @@ export const SiteConfigProvider = ({ children }) => {
     } catch (e) {}
     return mergeSiteConfig({});
   });
+  const [loading, setLoading] = useState(true);
 
   // 1. Load latest site customization from backend on first page load
   useEffect(() => {
+    setLoading(true);
     api
       .getSiteConfig()
       .then((res) => {
@@ -36,6 +38,9 @@ export const SiteConfigProvider = ({ children }) => {
       })
       .catch(() => {
         // Backend offline: keep localStorage / default config
+      })
+      .finally(() => {
+        setLoading(false);
       });
   }, []);
 
@@ -62,7 +67,7 @@ export const SiteConfigProvider = ({ children }) => {
   };
 
   return (
-    <SiteConfigContext.Provider value={{ siteConfig, saveSiteConfig, resetSection }}>
+    <SiteConfigContext.Provider value={{ siteConfig, loading, saveSiteConfig, resetSection }}>
       {children}
     </SiteConfigContext.Provider>
   );
