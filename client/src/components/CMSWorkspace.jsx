@@ -316,6 +316,7 @@ export const CMSWorkspace = ({
 
         {/* Workspace Content */}
         <main className="flex-1 min-w-0">
+          <div key={activeTab} className="gopca-fade-in">
           {activeTab === 'overview' && (
             <OverviewTab onAddOperator={openAddOperatorModal} />
           )}
@@ -357,6 +358,7 @@ export const CMSWorkspace = ({
           {activeTab === 'customizer' && <SiteCustomizerTab />}
           {activeTab === 'pages' && <PageContentTab />}
           {activeTab === 'settings' && <SettingsTab />}
+          </div>
         </main>
       </div>
 

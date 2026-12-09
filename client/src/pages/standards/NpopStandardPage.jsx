@@ -51,24 +51,6 @@ export const NpopStandardPage = ({ onNavigate }) => {
             ))}
           </div>
         </div>
-
-        {(data.sections || []).map((sec, idx) => (
-          <div key={idx} className="bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-10 shadow-sm space-y-3">
-            {sec.title && <h2 className="font-serif text-2xl font-bold text-[#18231C]">{sec.title}</h2>}
-            {sec.paragraph && <p className="text-sm text-[#4E5C52] leading-relaxed whitespace-pre-line">{sec.paragraph}</p>}
-          </div>
-        ))}
-
-        {Array.isArray(data.cards) && data.cards.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {data.cards.map((card, idx) => (
-              <div key={idx} className="bg-white rounded-3xl border border-[#D5CEBF] p-6 shadow-sm space-y-2">
-                {card.title && <h3 className="font-serif text-xl font-bold text-[#18231C]">{card.title}</h3>}
-                {card.description && <p className="text-sm text-[#4E5C52] leading-relaxed whitespace-pre-line">{card.description}</p>}
-              </div>
-            ))}
-          </div>
-        )}
       </div>
     </PageShell>
   );

@@ -61,8 +61,8 @@ Ahmedabad, Gujarat, India.
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto animate-in fade-in duration-200">
-      <div className="relative bg-[#FAF8F5] rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col border border-[#D5CEBE] shadow-2xl overflow-hidden my-auto">
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 overflow-y-auto gopca-fade-in">
+      <div className="relative bg-[#FAF8F5] rounded-3xl max-w-2xl w-full max-h-[92vh] flex flex-col border border-[#D5CEBE] shadow-2xl overflow-hidden my-auto gopca-modal-in">
         {/* Header Bar */}
         <div className="bg-[#1B3826] text-white px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2 text-xs font-mono tracking-wide">

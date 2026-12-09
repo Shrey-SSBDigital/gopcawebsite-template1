@@ -34,7 +34,7 @@ export const OverviewTab = ({ onAddOperator }) => {
     <div className="space-y-8">
       {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        <div className="p-5 bg-white rounded-3xl border border-[#D5CEBF] shadow-xs space-y-2">
+        <div className="p-5 bg-white rounded-3xl border border-[#D5CEBF] shadow-xs space-y-2 gopca-fade-up gopca-hover-lift">
           <span className="text-[11px] text-[#718075] uppercase tracking-wider font-semibold">
             Certified Operators
           </span>
@@ -46,7 +46,7 @@ export const OverviewTab = ({ onAddOperator }) => {
           </div>
         </div>
 
-        <div className="p-5 bg-white rounded-3xl border border-[#D5CEBF] shadow-xs space-y-2">
+        <div className="p-5 bg-white rounded-3xl border border-[#D5CEBF] shadow-xs space-y-2 gopca-fade-up gopca-hover-lift" style={{ animationDelay: '60ms' }}>
           <span className="text-[11px] text-[#718075] uppercase tracking-wider font-semibold">
             Personnel &amp; Staff
           </span>
@@ -58,7 +58,7 @@ export const OverviewTab = ({ onAddOperator }) => {
           </div>
         </div>
 
-        <div className="p-5 bg-white rounded-3xl border border-[#D5CEBF] shadow-xs space-y-2">
+        <div className="p-5 bg-white rounded-3xl border border-[#D5CEBF] shadow-xs space-y-2 gopca-fade-up gopca-hover-lift" style={{ animationDelay: '120ms' }}>
           <span className="text-[11px] text-[#718075] uppercase tracking-wider font-semibold">
             Approved Inputs
           </span>
@@ -70,7 +70,7 @@ export const OverviewTab = ({ onAddOperator }) => {
           </div>
         </div>
 
-        <div className="p-5 bg-white rounded-3xl border border-[#D5CEBF] shadow-xs space-y-2">
+        <div className="p-5 bg-white rounded-3xl border border-[#D5CEBF] shadow-xs space-y-2 gopca-fade-up gopca-hover-lift" style={{ animationDelay: '180ms' }}>
           <span className="text-[11px] text-[#718075] uppercase tracking-wider font-semibold">
             Citizen Inquiries
           </span>
@@ -84,13 +84,13 @@ export const OverviewTab = ({ onAddOperator }) => {
       </div>
 
       {/* Quick Actions */}
-      <div className="bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-8 shadow-xs space-y-4">
+      <div className="bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-8 shadow-xs space-y-4 gopca-fade-up" style={{ animationDelay: '220ms' }}>
         <h2 className="font-serif text-xl font-bold text-[#18231C]">Quick Administrative Actions</h2>
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
             onClick={() => onAddOperator('Individual Farmer')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-colors shadow-xs"
+            className="gopca-btn-shine inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-all active:scale-[0.97] shadow-xs"
           >
             <Plus className="w-3.5 h-3.5 text-[#D4A373]" />
             <span>Register Farmer Operator</span>
@@ -98,7 +98,7 @@ export const OverviewTab = ({ onAddOperator }) => {
           <button
             type="button"
             onClick={() => onAddOperator('Grower Group (ICS)')}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#1B3826] bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl hover:bg-[#F2EDE2] transition-colors shadow-xs"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#1B3826] bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl hover:bg-[#F2EDE2] transition-all active:scale-[0.98] shadow-xs"
           >
             <Plus className="w-3.5 h-3.5 text-[#8C6D37]" />
             <span>Register ICS Grower Group</span>

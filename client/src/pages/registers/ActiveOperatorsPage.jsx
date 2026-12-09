@@ -109,7 +109,7 @@ export const ActiveOperatorsPage = ({ onNavigate }) => {
             </thead>
             <tbody className="divide-y divide-[#EDE7DC]">
               {pagination.paginatedItems.map((op, idx) => (
-                <tr key={op.id || idx} className="hover:bg-[#FAF8F5]/80 transition-colors align-top">
+                <tr key={op.id || idx} className="gopca-table-row align-top">
                   <td className="py-3.5 px-3 font-mono text-[#8C6D37] font-semibold">{pagination.startIndex + idx + 1}</td>
                   <td className="py-3.5 px-3 font-mono text-[11px] text-[#18231C] whitespace-nowrap">{op.registrationNumber}</td>
                   <td className="py-3.5 px-3 font-semibold text-xs text-[#18231C] min-w-[190px]">{op.name}</td>

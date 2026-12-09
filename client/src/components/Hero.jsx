@@ -111,7 +111,7 @@ export const Hero = ({ initialBanners = null }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Full-Width Centered Agency Heading */}
-        <div className="pb-5 sm:pb-4 mb-8 sm:mb-8 border-b border-[#E3DBD0]">
+        <div className="pb-5 sm:pb-4 mb-8 sm:mb-8 border-b border-[#E3DBD0] gopca-fade-up">
         <h1 className="text-center font-serif font-bold text-3xl sm:text-4xl lg:text-4xl text-[#1B3826] leading-tight mb-4">
   <span >{heroCfg.titleLine1 || 'Gujarat Organic Products'}{' '}</span>
   <span >
@@ -131,7 +131,7 @@ export const Hero = ({ initialBanners = null }) => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mb-8">
           
           {/* Left Text Column */}
-          <div className="lg:col-span-6 space-y-5">
+          <div className="lg:col-span-6 space-y-5 gopca-fade-up" style={{ animationDelay: '90ms' }}>
             <div className="text-sm sm:text-base text-[#47544B] leading-relaxed space-y-3 font-normal">
               {(heroCfg.paragraphs || []).map((para, idx) => (
                 <p key={idx} className={idx === 0 ? '' : 'text-xs sm:text-sm text-[#5D6B60]'}>
@@ -147,7 +147,7 @@ export const Hero = ({ initialBanners = null }) => {
                   navigate({ to: '/certification' });
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="inline-flex items-center gap-2 px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-all shadow-md hover:shadow-lg"
+                className="gopca-btn-shine inline-flex items-center gap-2 px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] active:scale-[0.97] transition-all shadow-md hover:shadow-lg"
               >
                 <span>{heroCfg.primaryButtonText || 'View Procedure'}</span>
                 <ChevronRight className="w-4 h-4 text-[#D4A373]" />
@@ -182,7 +182,7 @@ export const Hero = ({ initialBanners = null }) => {
           </div>
 
           {/* Right Banner Slider (22 Authentic Archive Images) */}
-          <div className="lg:col-span-6 relative">
+          <div className="lg:col-span-6 relative gopca-fade-up" style={{ animationDelay: '160ms' }}>
             <div className="relative rounded-3xl overflow-hidden border border-[#D5CEBE] shadow-xl bg-white p-2">
               
               {/* Carousel Image Frame */}
@@ -191,7 +191,7 @@ export const Hero = ({ initialBanners = null }) => {
                   key={currentBanner.image}
                   src={currentBanner.image}
                   alt={currentBanner.title}
-                  className="w-full h-full object-cover transition-opacity duration-500 ease-in-out"
+                  className="w-full h-full object-cover gopca-fade-in gopca-ken-burns"
                   onError={(e) => {
                     e.currentTarget.src = '/BannerImageFile/WELCOMINGDYNEMICDIRECTION1214202541117PM.jpg';
                   }}
@@ -213,7 +213,7 @@ export const Hero = ({ initialBanners = null }) => {
                 </div>
 
                 {/* Bottom Caption */}
-                <div className="absolute bottom-3 left-3 right-3 text-white">
+                <div key={`caption-${currentSlide}`} className="absolute bottom-3 left-3 right-3 text-white gopca-fade-up">
                   <div className="font-serif text-lg sm:text-xl font-normal drop-shadow-md text-[#FFF]">
                     {currentBanner.title}
                   </div>
@@ -226,14 +226,14 @@ export const Hero = ({ initialBanners = null }) => {
                 <button
                   onClick={prevSlide}
                   aria-label="Previous Banner Slide"
-                  className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-sm opacity-80 group-hover:opacity-100 transition-opacity"
+                  className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-sm opacity-80 group-hover:opacity-100 hover:scale-110 active:scale-95 transition-all"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
                 <button
                   onClick={nextSlide}
                   aria-label="Next Banner Slide"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-sm opacity-80 group-hover:opacity-100 transition-opacity"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black/50 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-sm opacity-80 group-hover:opacity-100 hover:scale-110 active:scale-95 transition-all"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>

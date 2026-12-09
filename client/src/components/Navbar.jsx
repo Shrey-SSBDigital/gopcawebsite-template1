@@ -35,7 +35,7 @@ export const Navbar = ({ onOpenAdminCMS }) => {
       const match = (m.items || []).find((sub) => sub.id === item?.id);
       if (match?.to) return match.to;
     }
-    return '/';
+    return null;
   };
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
@@ -125,7 +125,7 @@ export const Navbar = ({ onOpenAdminCMS }) => {
         <div className="flex items-center justify-between h-16 sm:h-20" ref={dropdownRef}>
           {/* Logo & Branding */}
           <div
-            onClick={() => handleNavClick('home')}
+            onClick={() => handleNavClick('/')}
             className="flex items-center gap-2.5 sm:gap-3 cursor-pointer select-none group">
             <img
               src={branding.logoUrl || '/images/gopca_logo.png'}
@@ -151,15 +151,15 @@ export const Navbar = ({ onOpenAdminCMS }) => {
               const isDirect = menu.isDirect || visibleItems.length === 0;
               if (isDirect) {
                 const targetPath = getMenuPath(menu);
-                const isCurrent = pathname === targetPath;
+                const isCurrent = !activeDropdown && Boolean(targetPath) && pathname === targetPath;
                 return (
                   <button
                     key={menu.id}
                     type="button"
                     onClick={() => handleNavClick(targetPath)}
-                    className={`inline-flex items-center gap-1 px-2 xl:px-3 py-2 text-xs xl:text-sm font-medium tracking-wide transition-colors rounded-md whitespace-nowrap ${
+                    className={`gopca-nav-link inline-flex items-center gap-1 px-2 xl:px-3 py-2 text-xs xl:text-sm font-medium tracking-wide transition-colors rounded-md whitespace-nowrap ${
                       isCurrent
-                        ? 'text-[#1B3826] font-semibold bg-[#EBF2ED]'
+                        ? 'is-active text-[#1B3826] font-semibold bg-[#EBF2ED]'
                         : 'text-[#3E4D42] hover:text-[#18231C] hover:bg-[#F2EDE2]'
                     }`}
                   >
@@ -167,15 +167,19 @@ export const Navbar = ({ onOpenAdminCMS }) => {
                   </button>
                 );
               }
+              const hasActiveChild = visibleItems.some((item) => {
+                const itemPath = getMenuPath(item);
+                return Boolean(itemPath) && pathname === itemPath;
+              });
+              const isHighlighted = activeDropdown ? activeDropdown === menu.id : hasActiveChild;
               return (
               <div key={menu.id} className="relative">
                 <button
                   type="button"
                   onClick={() => setActiveDropdown(activeDropdown === menu.id ? null : menu.id)}
-                  className={`inline-flex items-center gap-1 px-2 xl:px-3 py-2 text-xs xl:text-sm font-medium tracking-wide transition-colors rounded-md whitespace-nowrap ${
-                    activeDropdown === menu.id ||
-                    menu.items.some((item) => pathname === getMenuPath(item))
-                      ? 'text-[#1B3826] font-semibold bg-[#EBF2ED]'
+                  className={`gopca-nav-link inline-flex items-center gap-1 px-2 xl:px-3 py-2 text-xs xl:text-sm font-medium tracking-wide transition-colors rounded-md whitespace-nowrap ${
+                    isHighlighted
+                      ? 'is-active text-[#1B3826] font-semibold bg-[#EBF2ED]'
                       : 'text-[#3E4D42] hover:text-[#18231C] hover:bg-[#F2EDE2]'
                   }`}
                 >
@@ -189,7 +193,7 @@ export const Navbar = ({ onOpenAdminCMS }) => {
 
                 {/* Dropdown Menu Popup */}
                 {activeDropdown === menu.id && (
-                  <div className="absolute left-0 mt-2 w-72 rounded-xl bg-[#FAF8F5] border border-[#D5CEBF] shadow-xl py-2 z-50 animate-in fade-in duration-150">
+                  <div className="absolute left-0 mt-2 w-72 rounded-xl bg-[#FAF8F5] border border-[#D5CEBF] shadow-xl py-2 z-50 gopca-dropdown-in">
                     <div className="px-3 py-1.5 text-[10px] uppercase tracking-wider text-[#8C6D37] font-semibold border-b border-[#EDE7DC] mb-1">
                       {menu.label} Directory
                     </div>
@@ -201,10 +205,10 @@ export const Navbar = ({ onOpenAdminCMS }) => {
                         key={item.id}
                         type="button"
                         onClick={() => handleNavClick(itemPath)}
-                        className={`w-full text-left px-3.5 py-2 text-xs transition-colors flex items-center justify-between ${
+                        className={`w-full text-left px-3.5 py-2 text-xs transition-all duration-200 flex items-center justify-between group ${
                           isCurrent
                             ? 'bg-[#1B3826] text-white font-medium'
-                            : 'text-[#2D3931] hover:bg-[#EFEAE0]'
+                            : 'text-[#2D3931] hover:bg-[#EFEAE0] hover:translate-x-1'
                         }`}
                       >
                         <span>{item.label}</span>
@@ -228,7 +232,7 @@ export const Navbar = ({ onOpenAdminCMS }) => {
             {/* Admin CMS Button */}
             <button
               onClick={onOpenAdminCMS}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold tracking-wider text-[#1B3826] bg-[#FAF8F5] border border-[#DFD8CC] rounded-lg hover:bg-white transition-all shadow-xs"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-xs font-semibold tracking-wider text-[#1B3826] bg-[#FAF8F5] border border-[#DFD8CC] rounded-lg hover:bg-white hover:border-[#8C6D37] active:scale-[0.97] transition-all shadow-xs"
               title="Open Content Management System Workspace"
             >
               <ShieldCheck className="w-3.5 h-3.5 text-[#8C6D37]" />
