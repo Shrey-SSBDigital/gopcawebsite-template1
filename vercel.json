@@ -4,7 +4,7 @@
   "outputDirectory": "client/dist",
   "functions": {
     "api/index.js": {
-      "includeFiles": "{server/data/**,server/uploads/**}",
+      "includeFiles": "{server/data/**,server/uploads/**,server/videos/**}",
       "maxDuration": 15
     }
   },
@@ -19,6 +19,10 @@
     },
     {
       "source": "/uploads/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/videos/(.*)",
       "destination": "/api/index.js"
     },
     {
