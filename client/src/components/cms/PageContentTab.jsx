@@ -178,7 +178,7 @@ export const PageContentTab = () => {
             </button>
 
             {pageDropdownOpen && (
-              <div className="absolute left-0 right-0 mt-1.5 max-h-64 overflow-y-auto rounded-2xl bg-white border border-[#D5CEBF] shadow-xl p-1.5 z-30 space-y-1">
+              <div className="absolute left-0 right-0 mt-1.5 max-h-64 overflow-y-auto rounded-2xl bg-white border border-[#D5CEBF] shadow-xl p-1.5 z-30 space-y-1 gopca-dropdown-in">
                 {ALL_PAGE_KEYS.map((key) => (
                   <button
                     key={key}
@@ -241,7 +241,7 @@ export const PageContentTab = () => {
           </div>
         </div>
 
-        <form onSubmit={handleSave} className="lg:col-span-8 bg-white rounded-3xl border border-[#D5CEBF] p-6 space-y-4">
+        <form key={selectedKey} onSubmit={handleSave} className="lg:col-span-8 bg-white rounded-3xl border border-[#D5CEBF] p-6 space-y-4 gopca-fade-in">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-serif text-xl font-bold text-[#18231C]">
               Page Header: {PAGE_LABELS[selectedKey] || selectedKey}

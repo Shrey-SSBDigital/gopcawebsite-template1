@@ -23,11 +23,11 @@ export const CmsConfirmDialog = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 gopca-fade-in"
       onClick={onCancel}
     >
       <div
-        className="w-full max-w-md bg-white rounded-3xl border border-[#D5CEBF] shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150"
+        className="w-full max-w-md bg-white rounded-3xl border border-[#D5CEBF] shadow-2xl p-6 space-y-4 gopca-modal-in"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start gap-3">

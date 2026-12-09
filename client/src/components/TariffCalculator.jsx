@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { useSiteConfig } from '../context/SiteConfigContext';
+import { Reveal } from './common/Reveal';
 import { Copy, Check, Sprout, Users, FlaskConical, ShieldCheck } from 'lucide-react';
 
 const MODE_ICONS = {
@@ -186,7 +187,7 @@ export const TariffCalculator = ({ feeStructure = {} }) => {
     <section id="tariff" className="py-16 sm:py-24 bg-[#F4EFE6] border-b border-[#E3DCD0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="max-w-3xl mb-12 sm:mb-16">
+        <Reveal variant="up" className="max-w-3xl mb-12 sm:mb-16">
           <div className="text-xs uppercase tracking-[0.2em] text-[#8C6D37] font-semibold mb-2">
             {tariffCfg.eyebrow || 'Statutory Transparency'}
           </div>
@@ -197,12 +198,13 @@ export const TariffCalculator = ({ feeStructure = {} }) => {
             {tariffCfg.description ||
               'Select your certification category and enter your variable details (land area, travel distance, products, or travel days). All standard government tariff rates are applied automatically.'}
           </p>
-        </div>
+        </Reveal>
 
         {/* Main Calculator Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Controls Form */}
-          <div className="lg:col-span-7 bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-8 flex flex-col justify-between gap-6 h-full shadow-sm">
+          <Reveal variant="left" delay={80} className="lg:col-span-7 h-full">
+          <div className="bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-8 flex flex-col justify-between gap-6 h-full shadow-sm">
             <div className="space-y-6">
             {/* 3 Certification Category Options */}
             <div>
@@ -218,10 +220,10 @@ export const TariffCalculator = ({ feeStructure = {} }) => {
                       key={mode.id}
                       type="button"
                       onClick={() => handleSelectMode(mode.id)}
-                      className={`text-left p-3.5 rounded-2xl border transition-all ${
+                      className={`text-left p-3.5 rounded-2xl border transition-all duration-200 active:scale-[0.98] ${
                         active
-                          ? 'bg-[#1B3826] text-white border-[#1B3826] shadow-xs'
-                          : 'bg-[#FAF8F5] text-[#2C3830] border-[#E0D9CD] hover:bg-[#F2ECE0]'
+                          ? 'bg-[#1B3826] text-white border-[#1B3826] shadow-md shadow-[#1B3826]/15 scale-[1.01]'
+                          : 'bg-[#FAF8F5] text-[#2C3830] border-[#E0D9CD] hover:bg-[#F2ECE0] gopca-hover-lift'
                       }`}
                     >
                       <div className="flex items-center gap-2 mb-1">
@@ -278,7 +280,7 @@ export const TariffCalculator = ({ feeStructure = {} }) => {
             </div>
 
             {/* Variable User Inputs ONLY */}
-            <div className="space-y-4 pt-2 border-t border-[#EDE7DC]">
+            <div key={selectedMode} className="gopca-fade-in space-y-4 pt-2 border-t border-[#EDE7DC]">
               <div className="text-xs uppercase tracking-wider text-[#738278] font-semibold">
                 Variable Inputs
               </div>
@@ -428,9 +430,11 @@ export const TariffCalculator = ({ feeStructure = {} }) => {
               </div>
             </div>
           </div>
+          </Reveal>
 
           {/* Tariff & Fee Breakdown Summary Card */}
-          <div className="lg:col-span-5 bg-[#142B1D] text-white rounded-3xl border border-[#264A34] p-6 sm:p-8 flex flex-col justify-between h-full shadow-sm">
+          <Reveal variant="right" delay={160} className="lg:col-span-5 h-full">
+          <div className="bg-[#142B1D] text-white rounded-3xl border border-[#264A34] p-6 sm:p-8 flex flex-col justify-between h-full shadow-md">
             <div>
             <div className="flex items-center justify-between border-b border-white/15 pb-4 mb-5">
               <div>
@@ -446,7 +450,7 @@ export const TariffCalculator = ({ feeStructure = {} }) => {
               </span>
             </div>
 
-            <div className="space-y-3 text-xs">
+            <div key={selectedMode} className="gopca-fade-up space-y-3 text-xs">
               <div className="flex justify-between text-[#DCE8E0]">
                 <span>Registration Fees</span>
                 <span className="font-mono tabular-nums font-semibold text-white">
@@ -532,7 +536,7 @@ export const TariffCalculator = ({ feeStructure = {} }) => {
                 <button
                   type="button"
                   onClick={handleCopyMemo}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#17221A] bg-[#D4A373] rounded-xl hover:bg-[#C69362] transition-colors shadow-xs"
+                  className="gopca-btn-shine w-full inline-flex items-center justify-center gap-1.5 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#17221A] bg-[#D4A373] rounded-xl hover:bg-[#C69362] active:scale-[0.97] transition-all shadow-xs"
                 >
                   {copied ? (
                     <>
@@ -549,6 +553,7 @@ export const TariffCalculator = ({ feeStructure = {} }) => {
               </div>
             </div>
           </div>
+          </Reveal>
         </div>
       </div>
     </section>

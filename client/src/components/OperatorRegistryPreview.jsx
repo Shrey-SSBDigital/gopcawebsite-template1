@@ -4,6 +4,7 @@ import { useSiteConfig } from '../context/SiteConfigContext';
 import { districtsList } from '../data/districts';
 import { formatDateDDMMYYYY } from '../utils/dateFormat';
 import { usePagination, TablePagination } from './common/TablePagination';
+import { Reveal } from './common/Reveal';
 import { Search, Filter, ShieldCheck, MapPin, Eye, FileText } from 'lucide-react';
 
 export const OperatorRegistryPreview = ({
@@ -91,7 +92,7 @@ export const OperatorRegistryPreview = ({
     <section id="registry" className="py-16 sm:py-24 bg-[#FAF8F5] border-b border-[#E3DBD0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <Reveal variant="up" className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl">
             <div className="text-xs uppercase tracking-[0.2em] text-[#8C6D37] font-semibold mb-2">
               {regCfg.eyebrow || 'Public Transparency Register'}
@@ -131,10 +132,10 @@ export const OperatorRegistryPreview = ({
               </select>
             </div>
           </div>
-        </div>
+        </Reveal>
 
         {/* Table Container */}
-        <div className="bg-white rounded-3xl border border-[#D5CEBF] overflow-hidden shadow-sm">
+        <Reveal variant="up" delay={120} className="bg-white rounded-3xl border border-[#D5CEBF] overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs min-w-[1400px]">
               <thead>
@@ -164,7 +165,7 @@ export const OperatorRegistryPreview = ({
                   pagination.paginatedItems.map((op, idx) => {
                     const badge = getStatusBadge(op.status);
                     return (
-                      <tr key={op.id || idx} className="hover:bg-[#FAF8F5]/80 transition-colors align-top">
+                      <tr key={op.id || idx} className="gopca-table-row align-top">
                         <td className="py-3.5 px-3 font-mono text-[#8C6D37] font-semibold">
                           {pagination.startIndex + idx + 1}
                         </td>
@@ -241,7 +242,7 @@ export const OperatorRegistryPreview = ({
             onPageSizeChange={pagination.setPageSize}
             itemLabel="operators"
           />
-        </div>
+        </Reveal>
       </div>
     </section>
   );

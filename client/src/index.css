@@ -95,6 +95,212 @@
   animation: marquee 40s linear infinite;
 }
 
+/* Tasteful & Visible UI Animations and Polish */
+@keyframes gopcaFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes gopcaFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gopcaPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes gopcaModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.93);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes gopcaDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes gopcaKenBurns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.07);
+  }
+}
+
+.gopca-fade-in {
+  animation: gopcaFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.gopca-fade-up {
+  animation: gopcaFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.gopca-page-enter {
+  animation: gopcaPageEnter 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.gopca-modal-in {
+  animation: gopcaModalIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.gopca-dropdown-in {
+  animation: gopcaDropdownIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: top left;
+}
+
+.gopca-ken-burns {
+  animation: gopcaKenBurns 11s ease-out forwards;
+}
+
+/* Scroll-Triggered Reveals */
+.gopca-reveal {
+  opacity: 0;
+  will-change: opacity, transform;
+  transition: opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1), transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gopca-reveal-up {
+  transform: translate3d(0, 32px, 0);
+}
+
+.gopca-reveal-down {
+  transform: translate3d(0, -28px, 0);
+}
+
+.gopca-reveal-left {
+  transform: translate3d(-34px, 0, 0);
+}
+
+.gopca-reveal-right {
+  transform: translate3d(34px, 0, 0);
+}
+
+.gopca-reveal-scale {
+  transform: translate3d(0, 18px, 0) scale(0.94);
+}
+
+.gopca-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Elevated Interactive Cards */
+.gopca-hover-lift {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.gopca-hover-lift:hover {
+  transform: translateY(-6px);
+  border-color: rgba(140, 109, 55, 0.55);
+  box-shadow: 0 18px 34px -12px rgba(27, 56, 38, 0.18), 0 0 0 1px rgba(140, 109, 55, 0.14);
+}
+
+/* Primary CTA Light-Sweep Effect */
+.gopca-btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.gopca-btn-shine::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -120%;
+  width: 60%;
+  height: 140%;
+  background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.28) 50%, transparent 80%);
+  transform: skewX(-18deg);
+  transition: left 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.gopca-btn-shine:hover::after {
+  left: 145%;
+}
+
+/* Navbar Animated Underline */
+.gopca-nav-link {
+  position: relative;
+}
+
+.gopca-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0.65rem;
+  right: 0.65rem;
+  bottom: 0.2rem;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #1B3826, #8C6D37);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.gopca-nav-link:hover::after,
+.gopca-nav-link.is-active::after {
+  transform: scaleX(1);
+}
+
+/* Table Row Interactive Accent */
+.gopca-table-row {
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gopca-table-row:hover {
+  background-color: rgba(242, 237, 226, 0.72);
+  box-shadow: inset 3px 0 0 #1B3826;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gopca-fade-in,
+  .gopca-fade-up,
+  .gopca-page-enter,
+  .gopca-modal-in,
+  .gopca-dropdown-in,
+  .gopca-ken-burns {
+    animation: none !important;
+  }
+  .gopca-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .gopca-hover-lift:hover {
+    transform: none !important;
+  }
+  .gopca-btn-shine::after {
+    display: none;
+  }
+}
+
 .animate-marquee:hover {
   animation-play-state: paused;
 }

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useSiteConfig } from '../context/SiteConfigContext';
+import { Reveal } from './common/Reveal';
 
 export const StatsBanner = ({ stats = [] }) => {
   const { siteConfig } = useSiteConfig();
@@ -13,7 +14,13 @@ export const StatsBanner = ({ stats = [] }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-1 divide-y sm:divide-y-0 sm:divide-x divide-white/15">
           {displayStats.map((item, idx) => (
-            <div key={idx} className={`pt-4 sm:pt-0 ${idx !== 0 ? 'sm:pl-6 lg:pl-8' : ''}`}>
+            <Reveal
+              key={idx}
+              variant="up"
+              delay={idx * 100}
+              className={`pt-4 sm:pt-0 rounded-2xl transition-colors duration-300 hover:bg-white/[0.04] px-2 py-2 ${idx !== 0 ? 'sm:pl-6 lg:pl-8' : ''}`}
+            >
+              <div className="w-8 h-0.5 bg-[#D4A373]/70 mb-2 rounded-full"></div>
               <div className="text-[11px] uppercase tracking-wider text-[#D4A373] font-semibold mb-1">
                 {item.label}
               </div>
@@ -28,7 +35,7 @@ export const StatsBanner = ({ stats = [] }) => {
               <div className="text-xs text-[#BED1C4] mt-1.5 leading-snug">
                 {item.context}
               </div>
-            </div>
+            </Reveal>
           ))}
         </div>
       </div>
