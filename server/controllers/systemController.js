@@ -13,6 +13,7 @@ const Inquiry = require('../models/Inquiry');
 const PageContent = require('../models/PageContent');
 const SiteConfig = require('../models/SiteConfig');
 const OperatorStatusRecord = require('../models/OperatorStatusRecord');
+const Video = require('../models/Video');
 
 const countApprovedInputProducts = (inputDocs = []) =>
   inputDocs.reduce(
@@ -82,6 +83,7 @@ exports.getStats = async (req, res) => {
       governingBoardCount,
       bannersCount,
       albumsCount,
+      videosCount,
       downloadsCount,
       faqsCount,
       inquiriesCount
@@ -97,6 +99,7 @@ exports.getStats = async (req, res) => {
       GoverningBoard.countDocuments(),
       Banner.countDocuments(),
       Album.countDocuments(),
+      Video.countDocuments(),
       Download.countDocuments(),
       FAQ.countDocuments(),
       Inquiry.countDocuments()
@@ -118,6 +121,7 @@ exports.getStats = async (req, res) => {
       staffCount,
       bannersCount,
       albumsCount,
+      videosCount,
       downloadsCount,
       faqsCount,
       inquiriesCount,

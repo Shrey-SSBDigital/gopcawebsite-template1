@@ -48,12 +48,24 @@ if (process.env.VERCEL) {
   app.use('/uploads', express.static('/tmp/uploads'));
 }
 
+// Serve uploaded videos from server/videos (plus /tmp/videos on Vercel)
+const videosDir = path.join(__dirname, 'videos');
+try {
+  if (!process.env.VERCEL && !fs.existsSync(videosDir)) {
+    fs.mkdirSync(videosDir, { recursive: true });
+  }
+} catch (e) {}
+app.use('/videos', express.static(videosDir));
+if (process.env.VERCEL) {
+  app.use('/videos', express.static('/tmp/videos'));
+}
+
 // Routes
 app.use('/api', apiRouter);
 
 // Fallback in case Vercel rewrite strips the /api prefix
 app.use((req, res, next) => {
-  if (req.path === '/' || req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
+  if (req.path === '/' || req.path.startsWith('/api') || req.path.startsWith('/uploads') || req.path.startsWith('/videos')) {
     return next();
   }
   return apiRouter(req, res, next);

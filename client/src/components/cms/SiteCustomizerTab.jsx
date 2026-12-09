@@ -26,6 +26,7 @@ import {
   mergeSiteConfig,
   buildGoogleFontsUrl
 } from '../../data/defaultSiteConfig';
+import { CmsConfirmDialog } from './CmsConfirmDialog';
 
 const SUB_TABS = [
   { id: 'branding', label: 'Branding & Logos', icon: ImageIcon },
@@ -80,6 +81,7 @@ export const SiteCustomizerTab = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [statusMessage, setStatusMessage] = useState(null);
   const [resetModal, setResetModal] = useState(null); // { id, label } for confirmation modal
+  const [saveModal, setSaveModal] = useState(null); // { label } for confirmation modal
 
   useEffect(() => {
     api.getStats()
@@ -124,6 +126,7 @@ export const SiteCustomizerTab = () => {
 
   // Save the given config object (or current form edits) to state + database
   const handleSaveChanges = async (configToSave = draft) => {
+    setSaveModal(null);
     setIsSaving(true);
     setStatusMessage(null);
     try {
@@ -140,6 +143,10 @@ export const SiteCustomizerTab = () => {
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const requestSave = (label = 'Website Customizations') => {
+    setSaveModal({ label });
   };
 
   // Reset ONLY the selected section to default and save immediately
@@ -213,7 +220,7 @@ export const SiteCustomizerTab = () => {
         <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
-            onClick={() => handleSaveChanges(draft)}
+            onClick={() => requestSave('All Website Customizations')}
             disabled={isSaving}
             className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-colors shadow-xs disabled:opacity-50"
           >
@@ -276,7 +283,7 @@ export const SiteCustomizerTab = () => {
               <h3 className="font-serif text-xl font-bold text-[#18231C]">Logos &amp; Favicon</h3>
               <SaveResetButtons
                 isSaving={isSaving}
-                onSave={() => handleSaveChanges(draft)}
+                onSave={() => requestSave('Logos & Favicon')}
                 onReset={() => setResetModal({ id: 'logos', label: 'Logos & Favicon' })}
               />
             </div>
@@ -337,7 +344,7 @@ export const SiteCustomizerTab = () => {
               <h3 className="font-serif text-xl font-bold text-[#18231C]">Organization Identity &amp; SEO</h3>
               <SaveResetButtons
                 isSaving={isSaving}
-                onSave={() => handleSaveChanges(draft)}
+                onSave={() => requestSave('Organization Identity & SEO')}
                 onReset={() => setResetModal({ id: 'identity', label: 'Organization Identity & SEO' })}
               />
             </div>
@@ -430,7 +437,7 @@ export const SiteCustomizerTab = () => {
                 </div>
                 <SaveResetButtons
                   isSaving={isSaving}
-                  onSave={() => handleSaveChanges(draft)}
+                  onSave={() => requestSave('Typography (Google Fonts)')}
                   onReset={() => setResetModal({ id: 'typography', label: 'Typography (Google Fonts)' })}
                 />
               </div>
@@ -510,7 +517,7 @@ export const SiteCustomizerTab = () => {
                 <h3 className="font-serif text-xl font-bold text-[#18231C]">Color Palette &amp; Presets</h3>
                 <SaveResetButtons
                   isSaving={isSaving}
-                  onSave={() => handleSaveChanges(draft)}
+                  onSave={() => requestSave('Color Palette & Presets')}
                   onReset={() => setResetModal({ id: 'theme', label: 'Color Palette & Presets' })}
                 />
               </div>
@@ -563,7 +570,7 @@ export const SiteCustomizerTab = () => {
               <label className="text-xs font-bold text-[#18231C] block">Advanced Custom CSS (Optional)</label>
               <SaveResetButtons
                 isSaving={isSaving}
-                onSave={() => handleSaveChanges(draft)}
+                onSave={() => requestSave('Custom CSS')}
                 onReset={() => setResetModal({ id: 'customCss', label: 'Custom CSS' })}
               />
             </div>
@@ -586,7 +593,7 @@ export const SiteCustomizerTab = () => {
               <h3 className="font-serif text-xl font-bold text-[#18231C]">Header &amp; Navigation Menus</h3>
               <SaveResetButtons
                 isSaving={isSaving}
-                onSave={() => handleSaveChanges(draft)}
+                onSave={() => requestSave('Header & Navigation Menus')}
                 onReset={() => setResetModal({ id: 'header', label: 'Header & Navigation Menus' })}
               />
             </div>
@@ -668,7 +675,7 @@ export const SiteCustomizerTab = () => {
               <h3 className="font-serif text-xl font-bold text-[#18231C]">Footer Content &amp; Contact</h3>
               <SaveResetButtons
                 isSaving={isSaving}
-                onSave={() => handleSaveChanges(draft)}
+                onSave={() => requestSave('Footer Content & Contact')}
                 onReset={() => setResetModal({ id: 'footer', label: 'Footer Content & Contact' })}
               />
             </div>
@@ -815,7 +822,7 @@ export const SiteCustomizerTab = () => {
                 </button>
                 <SaveResetButtons
                   isSaving={isSaving}
-                  onSave={() => handleSaveChanges(draft)}
+                  onSave={() => requestSave('Section Order & Visibility')}
                   onReset={() => setResetModal({ id: 'homeOrder', label: 'Section Order & Visibility' })}
                 />
               </div>
@@ -913,7 +920,7 @@ export const SiteCustomizerTab = () => {
               </h3>
               <SaveResetButtons
                 isSaving={isSaving}
-                onSave={() => handleSaveChanges(draft)}
+                onSave={() => requestSave(isCustomSection ? (activeSection.title || 'Custom Section') : (SECTION_LABELS[activeSectionKey] || activeSectionKey))}
                 onReset={() => setResetModal({ id: 'homeSection', label: SECTION_LABELS[activeSectionKey] || activeSectionKey })}
               />
             </div>
@@ -1271,49 +1278,39 @@ export const SiteCustomizerTab = () => {
         </div>
       )}
 
-      {/* Per-Section Reset Confirmation Dialog */}
-      {resetModal && (
-        <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setResetModal(null)}
-        >
-          <div
-            className="w-full max-w-md bg-white rounded-3xl border border-[#D5CEBF] shadow-2xl p-6 space-y-4 animate-in fade-in zoom-in-95 duration-150"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0">
-                <RotateCcw className="w-5 h-5 text-[#8C6D37]" />
-              </div>
-              <div>
-                <h3 className="font-serif text-xl font-bold text-[#18231C]">
-                  Reset {resetModal.label}?
-                </h3>
-                <p className="text-xs text-[#526055] mt-1 leading-relaxed">
-                  Only <strong>{resetModal.label}</strong> will be restored to its official GOPCA default values. All other sections and pages will remain unchanged.
-                </p>
-              </div>
-            </div>
+      <CmsConfirmDialog
+        isOpen={Boolean(resetModal)}
+        icon={RotateCcw}
+        tone="amber"
+        title={resetModal ? `Reset ${resetModal.label}?` : ''}
+        description={
+          resetModal ? (
+            <>
+              Only <strong>{resetModal.label}</strong> will be restored to its official GOPCA default values. All other sections and pages will remain unchanged.
+            </>
+          ) : null
+        }
+        confirmLabel="Yes, Reset Section"
+        onCancel={() => setResetModal(null)}
+        onConfirm={handleConfirmReset}
+      />
 
-            <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-[#EDE7DC]">
-              <button
-                type="button"
-                onClick={() => setResetModal(null)}
-                className="px-4 py-2 text-xs font-semibold text-[#526055] bg-[#FAF8F5] border border-[#D5CEBF] rounded-xl hover:bg-[#EDE7DC] transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmReset}
-                className="px-4 py-2 text-xs font-semibold text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C] transition-colors"
-              >
-                Yes, Reset Section
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+      <CmsConfirmDialog
+        isOpen={Boolean(saveModal)}
+        icon={Save}
+        tone="green"
+        title={saveModal ? `Save ${saveModal.label}?` : ''}
+        description={
+          saveModal ? (
+            <>
+              Your updates to <strong>{saveModal.label}</strong> will be saved to MongoDB and published live across the portal.
+            </>
+          ) : null
+        }
+        confirmLabel="Yes, Save & Publish"
+        onCancel={() => setSaveModal(null)}
+        onConfirm={() => handleSaveChanges(draft)}
+      />
     </div>
   );
 };

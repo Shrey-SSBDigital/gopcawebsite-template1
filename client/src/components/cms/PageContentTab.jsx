@@ -4,6 +4,7 @@ import { Save, FileText, ChevronDown, Search } from 'lucide-react';
 import { api } from '../../services/api';
 import { LoadingSpinner } from '../common/LoadingSpinner';
 import { InnerPageContentEditor } from './InnerPageContentEditor';
+import { CmsConfirmDialog } from './CmsConfirmDialog';
 
 const PAGE_LABELS = {
   about: 'About Agency Profile',
@@ -43,6 +44,7 @@ export const PageContentTab = () => {
   const [pageData, setPageData] = useState({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [saveConfirmOpen, setSaveConfirmOpen] = useState(false);
   const [pageDropdownOpen, setPageDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -106,13 +108,14 @@ export const PageContentTab = () => {
     });
   };
 
-  const handleSave = async (e) => {
+  const handleSave = (e) => {
     e.preventDefault();
-    const label = PAGE_LABELS[selectedKey] || selectedKey;
-    if (!confirm(`Save and publish changes to "${label}" in MongoDB?`)) {
-      return;
-    }
+    setSaveConfirmOpen(true);
+  };
 
+  const handleConfirmSave = async () => {
+    setSaveConfirmOpen(false);
+    const label = PAGE_LABELS[selectedKey] || selectedKey;
     setSaving(true);
     try {
       const res = await api.updatePageContent(selectedKey, {
@@ -280,6 +283,21 @@ export const PageContentTab = () => {
           />
         </form>
       </div>
+
+      <CmsConfirmDialog
+        isOpen={saveConfirmOpen}
+        icon={Save}
+        tone="green"
+        title={`Save ${PAGE_LABELS[selectedKey] || selectedKey}?`}
+        description={
+          <>
+            Your updates to <strong>{PAGE_LABELS[selectedKey] || selectedKey}</strong> will be saved to MongoDB and published on the live portal.
+          </>
+        }
+        confirmLabel="Yes, Save & Publish"
+        onCancel={() => setSaveConfirmOpen(false)}
+        onConfirm={handleConfirmSave}
+      />
     </div>
   );
 };

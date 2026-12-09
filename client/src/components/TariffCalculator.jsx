@@ -195,7 +195,7 @@ export const TariffCalculator = ({ feeStructure = {} }) => {
           </h2>
           <p className="text-sm sm:text-base text-[#47544B] leading-relaxed">
             {tariffCfg.description ||
-              'Select your certification category and enter your variable details (land area, travel distance, products, or travel days). All standard government tariff rates are applied automatically with no GST.'}
+              'Select your certification category and enter your variable details (land area, travel distance, products, or travel days). All standard government tariff rates are applied automatically.'}
           </p>
         </div>
 

@@ -15,6 +15,7 @@ import {
   FileSpreadsheet,
   Image as ImageIcon,
   FolderOpen,
+  Video,
   Calendar,
   HelpCircle,
   Download,
@@ -38,6 +39,7 @@ import { StaffTab } from './cms/StaffTab';
 import { GoverningBoardTab } from './cms/GoverningBoardTab';
 import { BannersTab } from './cms/BannersTab';
 import { AlbumsTab } from './cms/AlbumsTab';
+import { VideosLibraryTab } from './cms/VideosLibraryTab';
 import { InspectionPlanTab } from './cms/InspectionPlanTab';
 import { FAQsTab } from './cms/FAQsTab';
 import { ApprovedInputsTab } from './cms/ApprovedInputsTab';
@@ -113,6 +115,7 @@ export const CMSWorkspace = ({
         { id: 'pages', label: 'Page Contents', icon: FileText },
         { id: 'banners', label: 'Home Banners', count: counts.bannersCount, icon: ImageIcon },
         { id: 'albums', label: 'Photo Albums', count: counts.albumsCount, icon: FolderOpen },
+        { id: 'videos', label: 'Videos Library', count: counts.videosCount, icon: Video },
         { id: 'downloads', label: 'Downloads', count: counts.downloadsCount, icon: Download },
         { id: 'faqs', label: 'FAQs', count: counts.faqsCount, icon: HelpCircle }
       ]
@@ -341,6 +344,9 @@ export const CMSWorkspace = ({
           {activeTab === 'board' && <GoverningBoardTab />}
           {activeTab === 'banners' && <BannersTab />}
           {activeTab === 'albums' && <AlbumsTab />}
+          {activeTab === 'videos' && (
+            <VideosLibraryTab onDataChange={() => setRefreshKey((k) => k + 1)} />
+          )}
           {activeTab === 'inputs' && <ApprovedInputsTab />}
           {activeTab === 'inspection-plan' && <InspectionPlanTab />}
           {activeTab === 'downloads' && <DownloadsTab />}

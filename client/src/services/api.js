@@ -91,6 +91,12 @@ export const addAlbum = (data) => apiClient.post('/albums', data);
 export const updateAlbum = (id, data) => apiClient.put(`/albums/${id}`, data);
 export const deleteAlbum = (id) => apiClient.delete(`/albums/${id}`);
 
+// Videos Library
+export const getVideos = () => apiClient.get('/videos');
+export const addVideo = (data) => apiClient.post('/videos', data);
+export const updateVideo = (id, data) => apiClient.put(`/videos/${id}`, data);
+export const deleteVideo = (id) => apiClient.delete(`/videos/${id}`);
+
 // Annual Inspection Plans
 export const getInspectionPlans = () => apiClient.get('/inspection-plans');
 export const saveInspectionPlan = (data) => apiClient.post('/inspection-plans', data);
@@ -176,6 +182,10 @@ export const api = {
   addAlbum,
   updateAlbum,
   deleteAlbum,
+  getVideos,
+  addVideo,
+  updateVideo,
+  deleteVideo,
   getInspectionPlans,
   saveInspectionPlan,
   deleteInspectionPlan,
