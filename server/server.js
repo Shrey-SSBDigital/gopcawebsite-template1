@@ -25,15 +25,21 @@ if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
 }
 
 // Lazy/cached DB connect middleware for serverless invocations
-let dbInitPromise = null;
 app.use(async (req, res, next) => {
-  if (!dbInitPromise) {
-    dbInitPromise = connectDB().catch(err => {
-      console.warn('DB initialization error (using resilient store):', err.message);
+  if (req.path === '/api/health' || req.path === '/' || req.path === '/api') {
+    return next();
+  }
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    console.error('MongoDB connection failed:', err.message);
+    res.status(503).json({
+      success: false,
+      error: err.message,
+      message: `Database connection failed: ${err.message}`
     });
   }
-  await dbInitPromise;
-  next();
 });
 
 // Serve uploaded documents from server/uploads (plus /tmp/uploads on Vercel)

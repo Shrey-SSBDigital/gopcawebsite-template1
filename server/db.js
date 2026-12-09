@@ -1,12 +1,20 @@
 const mongoose = require('mongoose');
 const dns = require('dns');
 
-let connected = false;
+let connectPromise = null;
 
 async function connectDB() {
+  if (mongoose.connection.readyState === 1) {
+    return;
+  }
+
+  if (connectPromise) {
+    return connectPromise;
+  }
+
   const mongoUri = process.env.MONGO_URI;
   if (!mongoUri) {
-    throw new Error('MONGO_URI environment variable is required to connect to MongoDB.');
+    throw new Error('MONGO_URI environment variable is not configured.');
   }
 
   if (mongoUri.startsWith('mongodb+srv://') && !process.env.VERCEL) {
@@ -15,14 +23,22 @@ async function connectDB() {
     } catch (e) {}
   }
 
-  await mongoose.connect(mongoUri, {
-    serverSelectionTimeoutMS: 5000
-  });
-  connected = true;
-  console.log(`✓ Connected to MongoDB at ${mongoUri}`);
+  connectPromise = mongoose
+    .connect(mongoUri, {
+      serverSelectionTimeoutMS: 10000
+    })
+    .then(() => {
+      console.log('✓ Connected to MongoDB');
+    })
+    .catch((err) => {
+      connectPromise = null;
+      throw err;
+    });
+
+  return connectPromise;
 }
 
 module.exports = {
   connectDB,
-  isMongoConnected: () => connected && mongoose.connection.readyState === 1
+  isMongoConnected: () => mongoose.connection.readyState === 1
 };
