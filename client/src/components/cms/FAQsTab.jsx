@@ -81,7 +81,7 @@ export const FAQsTab = () => {
             Frequently Asked Questions (FAQs)
           </h2>
           <p className="text-sm text-[#6A786F]">
-            Manage {faqs.length} organic certification FAQs synced with MongoDB and displayed on /resources/faq.
+            Manage {faqs.length} organic certification FAQs displayed on the Statutory FAQ page.
           </p>
         </div>
 
@@ -236,7 +236,7 @@ export const FAQsTab = () => {
                   type="submit"
                   className="px-5 py-2 text-xs font-semibold uppercase text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C]"
                 >
-                  {modalState.editingId ? 'Update FAQ' : 'Save FAQ to Database'}
+                  {modalState.editingId ? 'Update FAQ' : 'Save FAQ'}
                 </button>
               </div>
             </form>

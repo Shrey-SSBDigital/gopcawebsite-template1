@@ -159,7 +159,7 @@ export const InspectionPlanTab = () => {
             Annual Inspection Plans (Year-wise)
           </h2>
           <p className="text-xs text-[#6A786F]">
-            Manage separate monthly audit and sampling schedules for each year stored in MongoDB.
+            Manage separate monthly audit and sampling schedules for each year.
           </p>
         </div>
 
@@ -359,7 +359,7 @@ export const InspectionPlanTab = () => {
                   className="w-full px-3 py-2 bg-white border border-[#DFD8CC] rounded-xl text-xs font-mono"
                 />
                 <p className="text-[11px] text-[#6A786F] mt-1">
-                  Creates a new 12-month schedule for that year so you can enter monthly targets and save to MongoDB.
+                  Creates a new 12-month schedule for that year so you can enter monthly targets and save changes.
                 </p>
               </div>
 

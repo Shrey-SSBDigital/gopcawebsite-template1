@@ -105,11 +105,11 @@ export const OperatorsIcsTab = ({ mode, refreshKey = 0, onOpenAddModal, onSwitch
           throw new Error('No valid ICS operator rows found in the uploaded file.');
         }
         await api.bulkImportICS(parsed.map((o) => ({ ...o, operatorType: 'Grower Group (ICS)' })), 'replace');
-        toast.success(`Uploaded ${parsed.length} ICS Grower Groups to database.`);
+        toast.success(`Uploaded ${parsed.length} ICS Grower Groups.`);
         await loadRecords();
         setExcelUploadStatus({
           type: 'success',
-          message: `Successfully uploaded ${parsed.length} ICS Grower Groups from "${file.name}" to database.`
+          message: `Successfully uploaded ${parsed.length} ICS Grower Groups from "${file.name}".`
         });
         if (onSwitchTab) onSwitchTab('ics');
       } else {
@@ -121,11 +121,11 @@ export const OperatorsIcsTab = ({ mode, refreshKey = 0, onOpenAddModal, onSwitch
           throw new Error('No valid Farmers Operator rows found in the uploaded file.');
         }
         await api.bulkImportOperators(parsed.map((o) => ({ ...o, operatorType: 'Individual Farmer' })), 'replace');
-        toast.success(`Uploaded ${parsed.length} Farmers Operators to database.`);
+        toast.success(`Uploaded ${parsed.length} Farmers Operators.`);
         await loadRecords();
         setExcelUploadStatus({
           type: 'success',
-          message: `Successfully uploaded ${parsed.length} Farmers Operators from "${file.name}" to database.`
+          message: `Successfully uploaded ${parsed.length} Farmers Operators from "${file.name}".`
         });
         if (onSwitchTab) onSwitchTab('operators');
       }

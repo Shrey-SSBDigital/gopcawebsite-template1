@@ -188,7 +188,7 @@ export const AlbumsTab = () => {
             Photo Gallery &amp; Albums Management
           </h2>
           <p className="text-xs text-[#6A786F]">
-            Manage {albums.length} archival albums ({totalPhotos} photos) synced with MongoDB and rendered on Media &amp; Archives → Photo Gallery.
+            Manage {albums.length} archival albums ({totalPhotos} photos) published on Media &amp; Archives → Photo Gallery.
           </p>
         </div>
 

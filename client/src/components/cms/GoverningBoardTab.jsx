@@ -113,7 +113,7 @@ export const GoverningBoardTab = () => {
             Governing Board Management
           </h2>
           <p className="text-xs text-[#6A786F]">
-            Manage {governingBoard.length} statutory Governing Board members synced with MongoDB and published to the public About → Governing Board page.
+            Manage {governingBoard.length} statutory Governing Board members published to the public About → Governing Board page.
           </p>
         </div>
 
@@ -209,7 +209,7 @@ export const GoverningBoardTab = () => {
                       <button
                         type="button"
                         onClick={async () => {
-                          if (confirm(`Remove Governing Board member "${member.name}" from database?`)) {
+                          if (confirm(`Remove Governing Board member "${member.name}"?`)) {
                             try {
                               await api.deleteGoverningBoardMember(member.id);
                               toast.success('Member removed from Governing Board.');
@@ -379,7 +379,7 @@ export const GoverningBoardTab = () => {
                   type="submit"
                   className="px-5 py-2 text-xs font-semibold uppercase text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C]"
                 >
-                  {editingMemberId ? 'Update Board Member' : 'Save Member to Database'}
+                  {editingMemberId ? 'Update Board Member' : 'Save Board Member'}
                 </button>
               </div>
             </form>

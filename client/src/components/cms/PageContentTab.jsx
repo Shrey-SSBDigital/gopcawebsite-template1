@@ -132,7 +132,7 @@ export const PageContentTab = () => {
             : [...prev, res.page];
         });
       }
-      toast.success(`"${label}" saved to database.`);
+      toast.success(`"${label}" saved and published.`);
     } catch (err) {
       toast.error(err?.message || 'Failed to save page content.');
     } finally {
@@ -141,7 +141,7 @@ export const PageContentTab = () => {
   };
 
   if (loading) {
-    return <LoadingSpinner message="Loading page contents from database..." />;
+    return <LoadingSpinner message="Loading page contents..." />;
   }
 
   return (
@@ -152,7 +152,7 @@ export const PageContentTab = () => {
             Page Contents
           </h2>
           <p className="text-xs text-[#6A786F]">
-            Edit the content of individual public pages directly in MongoDB. Each public page fetches its own record from /api/pages/:key.
+            Edit the titles, descriptions, and structured content of individual public pages.
           </p>
         </div>
       </div>
@@ -291,7 +291,7 @@ export const PageContentTab = () => {
         title={`Save ${PAGE_LABELS[selectedKey] || selectedKey}?`}
         description={
           <>
-            Your updates to <strong>{PAGE_LABELS[selectedKey] || selectedKey}</strong> will be saved to MongoDB and published on the live portal.
+            Your updates to <strong>{PAGE_LABELS[selectedKey] || selectedKey}</strong> will be saved and published on the live portal.
           </>
         }
         confirmLabel="Yes, Save & Publish"

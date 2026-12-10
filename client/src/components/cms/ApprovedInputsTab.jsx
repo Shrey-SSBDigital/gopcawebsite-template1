@@ -151,7 +151,7 @@ export const ApprovedInputsTab = () => {
     const items = getProducts(group);
     try {
       if (items.length <= 1) {
-        if (confirm(`Remove "${group.producerName}" and its product from database?`)) {
+        if (confirm(`Remove "${group.producerName}" and its product?`)) {
           await api.deleteInput(group.id);
           toast.success('Producer group removed.');
           await loadInputs();
@@ -179,7 +179,7 @@ export const ApprovedInputsTab = () => {
             GOPCA Approved Inputs Registry
           </h2>
           <p className="text-xs text-[#6A786F]">
-            {approvedInputs.length} approved producers ({totalProductsCount} products) stored in MongoDB.
+            {approvedInputs.length} approved producers ({totalProductsCount} products) published in the public registry.
           </p>
         </div>
 
@@ -247,7 +247,7 @@ export const ApprovedInputsTab = () => {
                             <button
                               type="button"
                               onClick={async () => {
-                                if (confirm(`Remove entire producer "${group.producerName}" (${items.length} products) from database?`)) {
+                                if (confirm(`Remove entire producer "${group.producerName}" (${items.length} products)?`)) {
                                   try {
                                     await api.deleteInput(group.id);
                                     toast.success('Producer group removed.');
@@ -465,7 +465,7 @@ export const ApprovedInputsTab = () => {
                   type="submit"
                   className="px-5 py-2 text-xs font-semibold uppercase text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C]"
                 >
-                  {editingGroupId ? 'Update Approved Input' : 'Save to Database'}
+                  {editingGroupId ? 'Update Approved Input' : 'Save Approved Input'}
                 </button>
               </div>
             </form>

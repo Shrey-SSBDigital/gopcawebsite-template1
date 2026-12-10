@@ -1303,7 +1303,7 @@ export const SiteCustomizerTab = () => {
         description={
           saveModal ? (
             <>
-              Your updates to <strong>{saveModal.label}</strong> will be saved to MongoDB and published live across the portal.
+              Your updates to <strong>{saveModal.label}</strong> will be saved and published live across the portal.
             </>
           ) : null
         }

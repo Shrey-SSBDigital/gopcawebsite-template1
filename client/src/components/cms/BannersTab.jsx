@@ -105,7 +105,7 @@ export const BannersTab = () => {
             Home Page Carousel Banners
           </h2>
           <p className="text-xs text-[#6A786F]">
-            Manage {banners.length} slides displayed in the Home Page Hero carousel synced with MongoDB.
+            Manage {banners.length} slides displayed in the Home Page Hero carousel.
           </p>
         </div>
 
@@ -306,7 +306,7 @@ export const BannersTab = () => {
                   type="submit"
                   className="px-5 py-2 text-xs font-semibold uppercase text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C]"
                 >
-                  {editingBannerId ? 'Update Banner' : 'Save Banner to Database'}
+                  {editingBannerId ? 'Update Banner' : 'Save Banner'}
                 </button>
               </div>
             </form>

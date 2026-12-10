@@ -386,10 +386,10 @@ export const AddOperatorIcsModal = ({ isOpen, initialType = 'Individual Farmer',
               className="px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C]"
             >
               {isEditing
-                ? 'Update in Database'
+                ? 'Update Record'
                 : newOp.operatorType === 'Grower Group (ICS)'
-                ? 'Save ICS to Database'
-                : 'Save Operator to Database'}
+                ? 'Save ICS Record'
+                : 'Save Operator Record'}
             </button>
           </div>
         </form>

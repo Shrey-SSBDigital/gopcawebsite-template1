@@ -108,7 +108,7 @@ export const StaffTab = () => {
             Personnel &amp; Staff Directory Management
           </h2>
           <p className="text-xs text-[#6A786F]">
-            Manage {staff.length} executive officers, quality managers, technical evaluators, and field inspectors stored in MongoDB.
+            Manage {staff.length} executive officers, quality managers, technical evaluators, and field inspectors.
           </p>
         </div>
 
@@ -192,7 +192,7 @@ export const StaffTab = () => {
                       <button
                         type="button"
                         onClick={async () => {
-                          if (confirm(`Remove staff member "${member.name}" from database?`)) {
+                          if (confirm(`Remove staff member "${member.name}"?`)) {
                             try {
                               await api.deleteStaff(member.id);
                               toast.success('Staff member removed.');
@@ -360,7 +360,7 @@ export const StaffTab = () => {
                   type="submit"
                   className="px-5 py-2 text-xs font-semibold uppercase text-white bg-[#1B3826] rounded-xl hover:bg-[#132A1C]"
                 >
-                  {editingStaffId ? 'Update Staff Member' : 'Save Staff to Database'}
+                  {editingStaffId ? 'Update Staff Member' : 'Save Staff Member'}
                 </button>
               </div>
             </form>

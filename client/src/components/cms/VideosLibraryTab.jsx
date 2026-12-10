@@ -188,13 +188,13 @@ export const VideosLibraryTab = ({ onDataChange }) => {
             prev.map((v) => ((v.id || v._id) === editingId ? res.video : v))
           );
         }
-        toast.success('Video updated in backend and database.');
+        toast.success('Video updated successfully.');
       } else {
         const res = await api.addVideo(payload);
         if (res?.video) {
           setVideos((prev) => [res.video, ...prev]);
         }
-        toast.success('Video uploaded to /videos and saved in database.');
+        toast.success('Video uploaded and published successfully.');
         onDataChange?.();
       }
       resetForm();
@@ -212,7 +212,7 @@ export const VideosLibraryTab = ({ onDataChange }) => {
     try {
       await api.deleteVideo(id);
       setVideos((prev) => prev.filter((v) => (v.id || v._id) !== id));
-      toast.success('Video deleted from server and database.');
+      toast.success('Video deleted successfully.');
       onDataChange?.();
     } catch (err) {
       toast.error(err?.message || 'Failed to delete video.');
@@ -229,7 +229,7 @@ export const VideosLibraryTab = ({ onDataChange }) => {
         <div>
           <h2 className="font-serif text-2xl font-bold text-[#18231C]">Videos Library</h2>
           <p className="text-xs text-[#6A786F]">
-            Upload and manage videos stored in the backend <span className="font-mono">/videos</span> folder and MongoDB. Published videos appear live on the Video Documentaries page.
+            Upload and manage documentaries and educational videos published live on the Video Documentaries page.
           </p>
         </div>
 
@@ -461,7 +461,7 @@ export const VideosLibraryTab = ({ onDataChange }) => {
               {/* Video File Upload / Static Path */}
               <div className="p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#DFD8CC] space-y-2">
                 <label className="text-[11px] font-semibold text-[#18231C] block">
-                  Video File (saved to backend /videos) *
+                  Video File *
                 </label>
                 <div className="flex flex-wrap items-center gap-2">
                   <label className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#EBF2ED] text-[#1B3826] rounded-xl text-xs font-semibold cursor-pointer hover:bg-[#DCE8E0]">
@@ -584,7 +584,7 @@ export const VideosLibraryTab = ({ onDataChange }) => {
         icon={Trash2}
         tone="danger"
         title={deleteTarget ? `Delete "${deleteTarget.title}"?` : ''}
-        description="This will permanently remove the video file from the server and delete its record from MongoDB."
+        description="This will permanently remove the video file and delete it from the portal."
         confirmLabel="Yes, Delete Video"
         onCancel={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}
