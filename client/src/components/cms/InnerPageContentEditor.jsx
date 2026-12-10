@@ -584,7 +584,8 @@ export const InnerPageContentEditor = ({ pageKey, pageCfg, updatePage }) => {
             ['accountNumber', 'Account Number'],
             ['ifscCode', 'IFSC Code'],
             ['branch', 'Branch'],
-            ['qrTitle', 'QR Card Title']
+            ['qrTitle', 'QR Card Title'],
+            ['upiId', 'UPI ID']
           ].map(([k, label]) => (
             <div key={k}>
               <label className="text-[11px] font-semibold text-[#526055] block mb-1">{label}</label>
@@ -592,6 +593,7 @@ export const InnerPageContentEditor = ({ pageKey, pageCfg, updatePage }) => {
                 type="text"
                 value={pageCfg[k] || ''}
                 onChange={(e) => updatePage((p) => { p[k] = e.target.value; })}
+                placeholder={k === 'upiId' ? 'e.g. gopca@sbi' : undefined}
                 className="w-full px-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs"
               />
             </div>

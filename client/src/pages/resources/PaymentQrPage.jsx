@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { QrCode, Building2 } from 'lucide-react';
+import { QrCode, Building2, Copy, Check } from 'lucide-react';
 import { api } from '../../services/api';
 import { PageShell } from '../../components/common/PageShell';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
@@ -7,6 +7,14 @@ import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 export const PaymentQrPage = ({ onNavigate }) => {
   const [page, setPage] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [copiedUpi, setCopiedUpi] = useState(false);
+
+  const handleCopyUpi = (upiId) => {
+    if (!upiId) return;
+    navigator.clipboard.writeText(upiId);
+    setCopiedUpi(true);
+    setTimeout(() => setCopiedUpi(false), 2000);
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -74,12 +82,14 @@ export const PaymentQrPage = ({ onNavigate }) => {
           </div>
 
           <div className="lg:col-span-5 bg-white rounded-3xl border border-[#D5CEBF] p-6 sm:p-8 text-center space-y-4 shadow-sm">
-            <div className="w-12 h-12 rounded-2xl bg-[#EBF2ED] text-[#1B3826] flex items-center justify-center mx-auto">
-              <QrCode className="w-6 h-6 text-[#1B3826]" />
+            <div className="flex items-center justify-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#EBF2ED] text-[#1B3826] flex items-center justify-center shrink-0">
+                <QrCode className="w-5 h-5 text-[#1B3826]" />
+              </div>
+              <h3 className="font-serif text-xl font-bold text-[#18231C] text-left">
+                {data.qrTitle || 'UPI Instant Fee Payment'}
+              </h3>
             </div>
-            <h3 className="font-serif text-xl font-bold text-[#18231C]">
-              {data.qrTitle || 'UPI Instant Fee Payment'}
-            </h3>
             <p className="text-xs text-[#6A786F]">
               {data.qrSubtitle || 'Scan using BHIM, Google Pay, PhonePe, or any authorized UPI mobile application.'}
             </p>
@@ -92,6 +102,36 @@ export const PaymentQrPage = ({ onNavigate }) => {
                   className="w-full h-full object-contain"
                 />
               </div>
+            </div>
+
+            <div className="max-w-xs mx-auto p-3 bg-[#FAF8F5] rounded-2xl border border-[#DFD8CC] flex items-center justify-between gap-2 text-left">
+              <div className="min-w-0">
+                <span className="text-[10px] uppercase tracking-wider text-[#78887D] font-semibold block">
+                  UPI ID
+                </span>
+                <span className="font-mono text-xs font-semibold text-[#18231C] truncate block">
+                  {data.upiId || 'Not configured'}
+                </span>
+              </div>
+              <button
+                type="button"
+                disabled={!data.upiId}
+                onClick={() => handleCopyUpi(data.upiId)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1B3826] text-white text-[11px] font-semibold hover:bg-[#132A1C] active:scale-[0.97] transition-all disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+                title={data.upiId ? 'Copy UPI ID' : 'UPI ID not configured'}
+              >
+                {copiedUpi ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-[#8BE0A4]" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5 text-[#D4A373]" />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
             </div>
 
             <div className="text-xs font-mono font-semibold text-[#1B3826]">

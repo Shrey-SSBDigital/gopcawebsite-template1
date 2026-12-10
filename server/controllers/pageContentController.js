@@ -4,7 +4,12 @@ const { recordAudit } = require('../utils/security');
 exports.getAllPages = async (req, res) => {
   try {
     const pages = await PageContent.find({}).sort({ key: 1 }).lean();
-    res.json({ success: true, pages });
+    const normalized = pages.map((page) =>
+      page.key === 'payment-qr'
+        ? { ...page, data: { ...(page.data || {}), upiId: page.data?.upiId || '' } }
+        : page
+    );
+    res.json({ success: true, pages: normalized });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -17,7 +22,11 @@ exports.getPageByKey = async (req, res) => {
     if (!page) {
       return res.status(404).json({ success: false, message: `Page "${key}" not found` });
     }
-    res.json({ success: true, page });
+    const normalized =
+      page.key === 'payment-qr'
+        ? { ...page, data: { ...(page.data || {}), upiId: page.data?.upiId || '' } }
+        : page;
+    res.json({ success: true, page: normalized });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -28,12 +37,17 @@ exports.updatePageByKey = async (req, res) => {
     const { key } = req.params;
     const { eyebrow, title, subtitle, data } = req.body || {};
 
+    const cleanData = data && typeof data === 'object' ? { ...data } : {};
+    if (key === 'payment-qr') {
+      cleanData.upiId = typeof cleanData.upiId === 'string' ? cleanData.upiId.trim() : '';
+    }
+
     const payload = {
       key,
       eyebrow: eyebrow ?? '',
       title: title ?? '',
       subtitle: subtitle ?? '',
-      data: data && typeof data === 'object' ? data : {}
+      data: cleanData
     };
 
     const updated = await PageContent.findOneAndUpdate(
