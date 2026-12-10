@@ -18,6 +18,7 @@ const createStatusOperatorRoutes = require('./statusOperatorRoutes');
 const siteConfigRoutes = require('./siteConfigRoutes');
 const pageContentRoutes = require('./pageContentRoutes');
 const videoRoutes = require('./videoRoutes');
+const trainingRoutes = require('./trainingRoutes');
 
 router.use('/', systemRoutes);
 router.use('/auth', authRoutes);
@@ -33,6 +34,7 @@ router.use('/governing-board', governingBoardRoutes);
 router.use('/banners', bannerRoutes);
 router.use('/albums', albumRoutes);
 router.use('/videos', videoRoutes);
+router.use('/trainings', trainingRoutes);
 router.use('/inspection-plans', inspectionPlanRoutes);
 router.use('/faqs', faqRoutes);
 router.use('/suspended-operators', createStatusOperatorRoutes('suspended'));

@@ -103,6 +103,12 @@ export const saveInspectionPlan = (data) => apiClient.post('/inspection-plans', 
 export const deleteInspectionPlan = (yearOrId) =>
   apiClient.delete(`/inspection-plans/${encodeURIComponent(yearOrId)}`);
 
+// Trainings Schedule
+export const getTrainings = () => apiClient.get('/trainings');
+export const addTraining = (data) => apiClient.post('/trainings', data);
+export const updateTraining = (id, data) => apiClient.put(`/trainings/${encodeURIComponent(id)}`, data);
+export const deleteTraining = (id) => apiClient.delete(`/trainings/${encodeURIComponent(id)}`);
+
 // FAQs
 export const getFAQs = () => apiClient.get('/faqs');
 export const addFAQ = (data) => apiClient.post('/faqs', data);
@@ -189,6 +195,10 @@ export const api = {
   getInspectionPlans,
   saveInspectionPlan,
   deleteInspectionPlan,
+  getTrainings,
+  addTraining,
+  updateTraining,
+  deleteTraining,
   getFAQs,
   addFAQ,
   updateFAQ,

@@ -14,6 +14,7 @@ const PageContent = require('../models/PageContent');
 const SiteConfig = require('../models/SiteConfig');
 const OperatorStatusRecord = require('../models/OperatorStatusRecord');
 const Video = require('../models/Video');
+const Training = require('../models/Training');
 
 const countApprovedInputProducts = (inputDocs = []) =>
   inputDocs.reduce(
@@ -86,7 +87,8 @@ exports.getStats = async (req, res) => {
       videosCount,
       downloadsCount,
       faqsCount,
-      inquiriesCount
+      inquiriesCount,
+      trainingsCount
     ] = await Promise.all([
       Operator.find({}, 'totalAreaHectares').lean(),
       ICS.find({}, 'totalAreaHectares').lean(),
@@ -102,7 +104,8 @@ exports.getStats = async (req, res) => {
       Video.countDocuments(),
       Download.countDocuments(),
       FAQ.countDocuments(),
-      Inquiry.countDocuments()
+      Inquiry.countDocuments(),
+      Training.countDocuments()
     ]);
 
     const opLand = ops.reduce((acc, curr) => acc + (Number(curr.totalAreaHectares) || 0), 0);
@@ -125,6 +128,7 @@ exports.getStats = async (req, res) => {
       downloadsCount,
       faqsCount,
       inquiriesCount,
+      trainingsCount,
       totalLandHectares: Math.round(opLand + icsLand),
       approvedInputs: approvedInputsCount,
       inputProducers: inputDocs.length

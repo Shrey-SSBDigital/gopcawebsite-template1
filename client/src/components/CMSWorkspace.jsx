@@ -25,6 +25,7 @@ import {
   History,
   Palette,
   FileText,
+  GraduationCap,
   Menu,
   X
 } from 'lucide-react';
@@ -41,6 +42,7 @@ import { BannersTab } from './cms/BannersTab';
 import { AlbumsTab } from './cms/AlbumsTab';
 import { VideosLibraryTab } from './cms/VideosLibraryTab';
 import { InspectionPlanTab } from './cms/InspectionPlanTab';
+import { TrainingsTab } from './cms/TrainingsTab';
 import { FAQsTab } from './cms/FAQsTab';
 import { ApprovedInputsTab } from './cms/ApprovedInputsTab';
 import { DownloadsTab } from './cms/DownloadsTab';
@@ -98,7 +100,8 @@ export const CMSWorkspace = ({
         { id: 'terminated', label: 'Terminated Operators', count: counts.terminatedCount, icon: Ban },
         { id: 'discontinued', label: 'Discontinued Operators', count: counts.discontinuedCount, icon: PauseCircle },
         { id: 'inputs', label: 'Approved Inputs', count: counts.approvedInputs, icon: FlaskConical },
-        { id: 'inspection-plan', label: 'Inspection Plans', count: counts.inspectionPlansCount, icon: Calendar }
+        { id: 'inspection-plan', label: 'Inspection Plans', count: counts.inspectionPlansCount, icon: Calendar },
+        { id: 'trainings', label: 'Trainings', count: counts.trainingsCount, icon: GraduationCap }
       ]
     },
     {
@@ -350,6 +353,9 @@ export const CMSWorkspace = ({
           )}
           {activeTab === 'inputs' && <ApprovedInputsTab />}
           {activeTab === 'inspection-plan' && <InspectionPlanTab />}
+          {activeTab === 'trainings' && (
+            <TrainingsTab onDataChange={() => setRefreshKey((k) => k + 1)} />
+          )}
           {activeTab === 'downloads' && <DownloadsTab />}
           {activeTab === 'faqs' && <FAQsTab />}
           {activeTab === 'inquiries' && <InquiriesTab />}
