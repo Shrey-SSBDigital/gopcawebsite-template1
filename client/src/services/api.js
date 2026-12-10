@@ -109,6 +109,14 @@ export const addTraining = (data) => apiClient.post('/trainings', data);
 export const updateTraining = (id, data) => apiClient.put(`/trainings/${encodeURIComponent(id)}`, data);
 export const deleteTraining = (id) => apiClient.delete(`/trainings/${encodeURIComponent(id)}`);
 
+// Management Review Meetings (CMS Only)
+export const getManagementReviews = () => apiClient.get('/management-reviews');
+export const addManagementReview = (data) => apiClient.post('/management-reviews', data);
+export const updateManagementReview = (id, data) =>
+  apiClient.put(`/management-reviews/${encodeURIComponent(id)}`, data);
+export const deleteManagementReview = (id) =>
+  apiClient.delete(`/management-reviews/${encodeURIComponent(id)}`);
+
 // FAQs
 export const getFAQs = () => apiClient.get('/faqs');
 export const addFAQ = (data) => apiClient.post('/faqs', data);
@@ -199,6 +207,10 @@ export const api = {
   addTraining,
   updateTraining,
   deleteTraining,
+  getManagementReviews,
+  addManagementReview,
+  updateManagementReview,
+  deleteManagementReview,
   getFAQs,
   addFAQ,
   updateFAQ,
