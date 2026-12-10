@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { StyledSelect } from './StyledSelect';
 
 export const usePagination = (items = [], initialPageSize = 15, resetKey = '') => {
   const [currentPage, setCurrentPage] = useState(1);
@@ -80,20 +81,21 @@ export const TablePagination = ({
         </span>
 
         {onPageSizeChange && (
-          <label className="inline-flex items-center gap-1.5 text-[11px] text-[#6A796F]">
+          <div className="inline-flex items-center gap-1.5 text-[11px] text-[#6A796F]">
             <span>Rows:</span>
-            <select
+            <StyledSelect
               value={pageSize}
-              onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className="px-2 py-1 bg-white border border-[#DFD8CC] rounded-lg text-xs text-[#18231C] focus:outline-none focus:border-[#1B3826]"
-            >
-              {pageSizeOptions.map((opt) => (
-                <option key={opt} value={opt}>
-                  {opt}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={(val) => onPageSizeChange(Number(val))}
+              ariaLabel="Rows per page"
+              size="sm"
+              variant="white"
+              className="w-[74px]"
+              options={pageSizeOptions.map((opt) => ({
+                value: opt,
+                label: String(opt)
+              }))}
+            />
+          </div>
         )}
       </div>
 

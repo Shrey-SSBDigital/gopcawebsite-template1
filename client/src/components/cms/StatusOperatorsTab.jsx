@@ -8,6 +8,7 @@ import { parseSpreadsheetFile, mapRowsToStatusOperators } from '../../utils/exce
 import { exportToExcelCSV } from '../../utils/excelExport';
 import { usePagination, TablePagination } from '../common/TablePagination';
 import { LoadingSpinner } from '../common/LoadingSpinner';
+import { StyledSelect } from '../common/StyledSelect';
 
 const TAB_CONFIG = {
   suspended: {
@@ -494,15 +495,14 @@ export const StatusOperatorsTab = ({ listType }) => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block font-medium mb-1">District</label>
-                      <select
+                      <StyledSelect
                         value={formState.district}
-                        onChange={(e) => setFormState({ ...formState, district: e.target.value })}
-                        className="w-full px-3 py-2 bg-white border border-[#DFD8CC] rounded-xl text-xs"
-                      >
-                        {districtsList.map((d) => (
-                          <option key={d} value={d}>{d}</option>
-                        ))}
-                      </select>
+                        onChange={(val) => setFormState({ ...formState, district: val })}
+                        ariaLabel="District"
+                        variant="white"
+                        searchable
+                        options={districtsList}
+                      />
                     </div>
                     <div>
                       <label className="block font-medium mb-1">Action Status</label>

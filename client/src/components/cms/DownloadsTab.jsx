@@ -3,6 +3,7 @@ import { Plus, Trash2, Edit, Upload, Download, Search, FileCheck } from 'lucide-
 import { toast } from 'sonner';
 import { api } from '../../services/api';
 import { LoadingSpinner } from '../common/LoadingSpinner';
+import { StyledSelect } from '../common/StyledSelect';
 import { readFileAsDataUrl, formatFileSize, triggerDocumentDownload } from '../../utils/fileDownload';
 
 const DOCUMENT_CATEGORIES = ['Application Form', 'Guideline & Standard', 'Other'];
@@ -347,18 +348,17 @@ export const DownloadsTab = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-medium mb-1">Category (Optional)</label>
-                  <select
+                  <StyledSelect
                     value={formState.category}
-                    onChange={(e) => setFormState({ ...formState, category: e.target.value })}
-                    className="w-full px-3 py-2 bg-white border border-[#DFD8CC] rounded-xl text-xs"
-                  >
-                    <option value="">-- Optional / None --</option>
-                    {DOCUMENT_CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={(val) => setFormState({ ...formState, category: val })}
+                    ariaLabel="Document Category"
+                    variant="white"
+                    placeholder="-- Optional / None --"
+                    options={[
+                      { value: '', label: '-- Optional / None --' },
+                      ...DOCUMENT_CATEGORIES.map((cat) => ({ value: cat, label: cat }))
+                    ]}
+                  />
                 </div>
                 <div>
                   <label className="block font-medium mb-1">File Size</label>

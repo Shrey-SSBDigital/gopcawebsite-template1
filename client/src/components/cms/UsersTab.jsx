@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { UserPlus, Trash2, CheckCircle2, AlertCircle, Copy, RefreshCw } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
+import { StyledSelect } from '../common/StyledSelect';
 
 export const UsersTab = () => {
   const { currentUser } = useAuth();
@@ -199,15 +200,17 @@ export const UsersTab = () => {
                       </span>
                     </td>
                     <td className="py-3.5 px-4">
-                      <select
+                      <StyledSelect
                         value={u.role || 'editor'}
                         disabled={isSelf}
-                        onChange={(e) => handleRoleChange(u, e.target.value)}
-                        className="px-2.5 py-1 bg-white border border-[#DFD8CC] rounded-lg text-xs font-semibold text-[#18231C] disabled:opacity-60"
-                      >
-                        <option value="editor">editor</option>
-                        <option value="admin">admin</option>
-                      </select>
+                        onChange={(val) => handleRoleChange(u, val)}
+                        ariaLabel="User role"
+                        variant="white"
+                        size="sm"
+                        menuAlign="right"
+                        className="w-28"
+                        options={['editor', 'admin']}
+                      />
                     </td>
                     <td className="py-3.5 px-4 text-right">
                       {!isSelf && (
@@ -282,14 +285,14 @@ export const UsersTab = () => {
                 </div>
                 <div>
                   <label className="block font-medium mb-1">Role *</label>
-                  <select
+                  <StyledSelect
                     value={formState.role}
-                    onChange={(e) => setFormState({ ...formState, role: e.target.value })}
-                    className="w-full px-3 py-2 bg-white border border-[#DFD8CC] rounded-xl text-xs font-semibold"
-                  >
-                    <option value="editor">editor</option>
-                    <option value="admin">admin</option>
-                  </select>
+                    onChange={(val) => setFormState({ ...formState, role: val })}
+                    ariaLabel="Invite user role"
+                    variant="white"
+                    menuAlign="right"
+                    options={['editor', 'admin']}
+                  />
                 </div>
               </div>
 

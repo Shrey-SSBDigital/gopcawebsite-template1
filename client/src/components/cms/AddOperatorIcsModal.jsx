@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { districtsList } from '../../data/districts';
 import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 import { api } from '../../services/api';
+import { StyledSelect } from '../common/StyledSelect';
 
 const ORGANIC_STATUS_OPTIONS = [
   { value: 'Certified Organic', label: 'Certified Organic (ORGANIC)' },
@@ -192,14 +193,16 @@ export const AddOperatorIcsModal = ({ isOpen, initialType = 'Individual Farmer',
 
             <div>
               <label className="block font-medium mb-1">Classification</label>
-              <select
+              <StyledSelect
                 value={newOp.operatorType}
-                onChange={(e) => setNewOp({ ...newOp, operatorType: e.target.value })}
-                className="w-full px-3 py-2 bg-white border border-[#DFD8CC] rounded-xl text-xs"
-              >
-                <option value="Individual Farmer">Farmers Operator (Individual)</option>
-                <option value="Grower Group (ICS)">ICS Grower Group</option>
-              </select>
+                onChange={(val) => setNewOp({ ...newOp, operatorType: val })}
+                ariaLabel="Classification"
+                variant="white"
+                options={[
+                  { value: 'Individual Farmer', label: 'Farmers Operator (Individual)' },
+                  { value: 'Grower Group (ICS)', label: 'ICS Grower Group' }
+                ]}
+              />
             </div>
           </div>
 
@@ -285,15 +288,17 @@ export const AddOperatorIcsModal = ({ isOpen, initialType = 'Individual Farmer',
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label className="block font-medium mb-1">District</label>
-              <select
+              <StyledSelect
                 value={newOp.district}
-                onChange={(e) => setNewOp({ ...newOp, district: e.target.value })}
-                className="w-full px-3 py-2 bg-white border border-[#DFD8CC] rounded-xl text-xs"
-              >
-                {districtsList.filter((d) => d !== 'All').map((d) => (
-                  <option key={d} value={d}>{d}</option>
-                ))}
-              </select>
+                onChange={(val) => setNewOp({ ...newOp, district: val })}
+                ariaLabel="District"
+                variant="white"
+                searchable
+                options={districtsList.filter((d) => d !== 'All').map((d) => ({
+                  value: d,
+                  label: d
+                }))}
+              />
             </div>
             <div>
               <label className="block font-medium mb-1">Taluka</label>

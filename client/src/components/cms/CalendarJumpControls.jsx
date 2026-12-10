@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { Calendar as CalendarIcon, ChevronDown, ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import { Calendar as CalendarIcon, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+export { StyledSelect } from '../common/StyledSelect';
 
 const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const FULL_MONTHS = [
@@ -23,82 +24,6 @@ const toYMD = (dateObj) => {
   const m = String(dateObj.getMonth() + 1).padStart(2, '0');
   const d = String(dateObj.getDate()).padStart(2, '0');
   return `${y}-${m}-${d}`;
-};
-
-export const StyledSelect = ({
-  value,
-  options = [],
-  onChange,
-  ariaLabel,
-  className = '',
-  menuAlign = 'left'
-}) => {
-  const [open, setOpen] = useState(false);
-  const wrapRef = useRef(null);
-
-  useEffect(() => {
-    const handleOutside = (e) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
-  }, []);
-
-  const activeOption = options.find((opt) => String(opt.value) === String(value));
-
-  return (
-    <div ref={wrapRef} className={`relative ${className}`}>
-      <button
-        type="button"
-        aria-label={ariaLabel}
-        onClick={() => setOpen((prev) => !prev)}
-        className={`w-full inline-flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl border text-xs font-semibold transition-all ${
-          open
-            ? 'bg-white border-[#1B3826] text-[#1B3826] ring-2 ring-[#1B3826]/10'
-            : 'bg-[#FAF8F5] border-[#DFD8CC] text-[#18231C] hover:bg-[#F2EDE2]'
-        }`}
-      >
-        <span className="truncate">{activeOption?.label ?? value}</span>
-        <ChevronDown
-          className={`w-3.5 h-3.5 text-[#8C6D37] shrink-0 transition-transform duration-200 ${
-            open ? 'rotate-180' : ''
-          }`}
-        />
-      </button>
-
-      {open && (
-        <div
-          className={`absolute ${
-            menuAlign === 'right' ? 'right-0' : 'left-0'
-          } mt-1.5 min-w-[165px] max-h-64 overflow-y-auto rounded-2xl bg-white border border-[#D5CEBF] shadow-xl p-1.5 z-50 space-y-0.5 gopca-dropdown-in`}
-        >
-          {options.map((opt) => {
-            const isSelected = String(opt.value) === String(value);
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => {
-                  onChange(opt.value);
-                  setOpen(false);
-                }}
-                className={`w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between gap-2 transition-colors ${
-                  isSelected
-                    ? 'bg-[#1B3826] text-white font-semibold'
-                    : 'text-[#2D3931] hover:bg-[#FAF8F5] font-medium'
-                }`}
-              >
-                <span className="truncate">{opt.label}</span>
-                {isSelected && <Check className="w-3.5 h-3.5 text-[#D4A373] shrink-0" />}
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
 };
 
 export const MiniCalendarJump = ({

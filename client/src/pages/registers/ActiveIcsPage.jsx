@@ -6,6 +6,7 @@ import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 import { PageShell } from '../../components/common/PageShell';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { usePagination, TablePagination } from '../../components/common/TablePagination';
+import { StyledSelect } from '../../components/common/StyledSelect';
 
 export const ActiveIcsPage = ({ onNavigate }) => {
   const [pageCfg, setPageCfg] = useState({});
@@ -73,17 +74,19 @@ export const ActiveIcsPage = ({ onNavigate }) => {
             />
           </div>
 
-          <select
+          <StyledSelect
             value={selectedDistrict}
-            onChange={(e) => setSelectedDistrict(e.target.value)}
-            className="px-3 py-2 bg-white border border-[#DFD8CC] rounded-xl text-xs text-[#1F2621] focus:outline-none focus:border-[#1B3826]"
-          >
-            {districtsList.map((d) => (
-              <option key={d} value={d}>
-                {d === 'All' ? 'All Districts' : d}
-              </option>
-            ))}
-          </select>
+            onChange={setSelectedDistrict}
+            ariaLabel="Filter by district"
+            variant="white"
+            searchable
+            menuAlign="right"
+            className="w-48"
+            options={districtsList.map((d) => ({
+              value: d,
+              label: d === 'All' ? 'All Districts' : d
+            }))}
+          />
         </div>
       </div>
 

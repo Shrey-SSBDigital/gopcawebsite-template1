@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import { api } from '../../services/api';
 import { LoadingSpinner } from '../common/LoadingSpinner';
 import { CmsConfirmDialog } from './CmsConfirmDialog';
+import { StyledSelect } from '../common/StyledSelect';
 import { formatFileSize } from '../../utils/fileDownload';
 
 const VIDEO_CATEGORIES = ['Training', 'Inspection', 'Farmer Success', 'Standards', 'Other'];
@@ -413,16 +414,16 @@ export const VideosLibraryTab = ({ onDataChange }) => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="text-[11px] font-semibold text-[#526055] block mb-1">Category</label>
-                  <select
+                  <StyledSelect
                     value={formState.category}
-                    onChange={(e) => setFormState((prev) => ({ ...prev, category: e.target.value }))}
-                    className="w-full px-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs"
-                  >
-                    <option value="">Select Category</option>
-                    {VIDEO_CATEGORIES.map((c) => (
-                      <option key={c} value={c}>{c}</option>
-                    ))}
-                  </select>
+                    onChange={(val) => setFormState((prev) => ({ ...prev, category: val }))}
+                    ariaLabel="Video Category"
+                    placeholder="Select Category"
+                    options={[
+                      { value: '', label: 'Select Category' },
+                      ...VIDEO_CATEGORIES.map((c) => ({ value: c, label: c }))
+                    ]}
+                  />
                 </div>
 
                 <div>

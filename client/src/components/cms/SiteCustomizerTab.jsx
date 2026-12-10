@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { api } from '../../services/api';
 import { useSiteConfig } from '../../context/SiteConfigContext';
+import { StyledSelect } from '../common/StyledSelect';
 import {
   DEFAULT_SITE_CONFIG,
   FONT_OPTIONS,
@@ -444,42 +445,33 @@ export const SiteCustomizerTab = () => {
 
               <div>
                 <label className="text-[11px] font-semibold text-[#526055] block mb-1">Heading / Display Font (h1-h6, Serif)</label>
-                <select
+                <StyledSelect
                   value={draft.typography.headingFont}
-                  onChange={(e) => updateFormData((d) => { d.typography.headingFont = e.target.value; })}
-                  className="w-full px-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs"
-                >
-                  {FONT_OPTIONS.heading.map((f) => (
-                    <option key={f} value={f}>{f}</option>
-                  ))}
-                </select>
+                  onChange={(val) => updateFormData((d) => { d.typography.headingFont = val; })}
+                  ariaLabel="Heading font"
+                  options={FONT_OPTIONS.heading}
+                />
               </div>
 
               <div>
                 <label className="text-[11px] font-semibold text-[#526055] block mb-1">Body / UI Font (Paragraphs, Buttons, Nav)</label>
-                <select
+                <StyledSelect
                   value={draft.typography.bodyFont}
-                  onChange={(e) => updateFormData((d) => { d.typography.bodyFont = e.target.value; })}
-                  className="w-full px-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs"
-                >
-                  {FONT_OPTIONS.body.map((f) => (
-                    <option key={f} value={f}>{f}</option>
-                  ))}
-                </select>
+                  onChange={(val) => updateFormData((d) => { d.typography.bodyFont = val; })}
+                  ariaLabel="Body font"
+                  options={FONT_OPTIONS.body}
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="text-[11px] font-semibold text-[#526055] block mb-1">Monospace Font</label>
-                  <select
+                  <StyledSelect
                     value={draft.typography.monoFont}
-                    onChange={(e) => updateFormData((d) => { d.typography.monoFont = e.target.value; })}
-                    className="w-full px-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs"
-                  >
-                    {FONT_OPTIONS.mono.map((f) => (
-                      <option key={f} value={f}>{f}</option>
-                    ))}
-                  </select>
+                    onChange={(val) => updateFormData((d) => { d.typography.monoFont = val; })}
+                    ariaLabel="Monospace font"
+                    options={FONT_OPTIONS.mono}
+                  />
                 </div>
                 <div>
                   <label className="text-[11px] font-semibold text-[#526055] block mb-1">

@@ -5,6 +5,7 @@ import { api } from '../../services/api';
 import { readAndResizeImage } from '../../utils/imageUpload';
 import { usePagination, TablePagination } from '../common/TablePagination';
 import { LoadingSpinner } from '../common/LoadingSpinner';
+import { StyledSelect } from '../common/StyledSelect';
 
 const INITIAL_BOARD_FORM = {
   name: '',
@@ -270,16 +271,13 @@ export const GoverningBoardTab = () => {
                 </div>
                 <div>
                   <label className="block font-medium mb-1">Role / Designation *</label>
-                  <select
+                  <StyledSelect
                     value={newMember.role}
-                    onChange={(e) => setNewMember({ ...newMember, role: e.target.value })}
-                    className="w-full px-3 py-2 bg-white border border-[#DFD8CC] rounded-xl text-xs"
-                  >
-                    <option value="Chairman">Chairman</option>
-                    <option value="Member Secretary">Member Secretary</option>
-                    <option value="Member">Member</option>
-                    <option value="Vice Chairman">Vice Chairman</option>
-                  </select>
+                    onChange={(val) => setNewMember({ ...newMember, role: val })}
+                    ariaLabel="Role or Designation"
+                    variant="white"
+                    options={['Chairman', 'Member Secretary', 'Member', 'Vice Chairman']}
+                  />
                 </div>
               </div>
 

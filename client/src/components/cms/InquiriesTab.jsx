@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { Trash2, Edit } from 'lucide-react';
 import { api } from '../../services/api';
 import { LoadingSpinner } from '../common/LoadingSpinner';
+import { StyledSelect } from '../common/StyledSelect';
 
 export const InquiriesTab = () => {
   const [inquiries, setInquiries] = useState([]);
@@ -97,23 +98,24 @@ export const InquiriesTab = () => {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <select
+              <StyledSelect
                 value={inq.status}
-                onChange={async (e) => {
+                ariaLabel="Inquiry status"
+                variant="white"
+                size="sm"
+                menuAlign="right"
+                className="w-36"
+                onChange={async (val) => {
                   try {
-                    await api.updateInquiry(inq.id, { status: e.target.value });
-                    toast.success(`Inquiry status updated to "${e.target.value}".`);
+                    await api.updateInquiry(inq.id, { status: val });
+                    toast.success(`Inquiry status updated to "${val}".`);
                     loadInquiries();
                   } catch (err) {
                     toast.error(err?.message || 'Failed to update status.');
                   }
                 }}
-                className="px-3 py-1.5 bg-white border border-[#DFD8CC] rounded-xl text-xs font-semibold text-[#18231C]"
-              >
-                <option value="Pending">Pending</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Resolved">Resolved</option>
-              </select>
+                options={['Pending', 'In Progress', 'Resolved']}
+              />
 
               <button
                 type="button"
@@ -198,15 +200,14 @@ export const InquiriesTab = () => {
                 </div>
                 <div>
                   <label className="block font-medium mb-1">Status</label>
-                  <select
+                  <StyledSelect
                     value={formState.status}
-                    onChange={(e) => setFormState({ ...formState, status: e.target.value })}
-                    className="w-full px-3 py-2 bg-white border border-[#DFD8CC] rounded-xl text-xs font-semibold"
-                  >
-                    <option value="Pending">Pending</option>
-                    <option value="In Progress">In Progress</option>
-                    <option value="Resolved">Resolved</option>
-                  </select>
+                    onChange={(val) => setFormState({ ...formState, status: val })}
+                    ariaLabel="Inquiry modal status"
+                    variant="white"
+                    menuAlign="right"
+                    options={['Pending', 'In Progress', 'Resolved']}
+                  />
                 </div>
               </div>
 

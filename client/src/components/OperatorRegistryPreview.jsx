@@ -5,6 +5,7 @@ import { districtsList } from '../data/districts';
 import { formatDateDDMMYYYY } from '../utils/dateFormat';
 import { usePagination, TablePagination } from './common/TablePagination';
 import { Reveal } from './common/Reveal';
+import { StyledSelect } from './common/StyledSelect';
 import { Search, Filter, ShieldCheck, MapPin, Eye, FileText } from 'lucide-react';
 
 export const OperatorRegistryPreview = ({
@@ -118,19 +119,19 @@ export const OperatorRegistryPreview = ({
               />
             </div>
 
-            <div className="relative">
-              <select
-                value={selectedDistrict}
-                onChange={(e) => setSelectedDistrict(e.target.value)}
-                className="px-3 py-2 bg-white border border-[#DFD8CC] rounded-xl text-xs text-[#1F2621] focus:outline-none focus:border-[#1B3826] pr-8"
-              >
-                {districtsList.map((d) => (
-                  <option key={d} value={d}>
-                    {d === 'All' ? 'All Districts' : d}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <StyledSelect
+              value={selectedDistrict}
+              onChange={setSelectedDistrict}
+              ariaLabel="Filter by district"
+              variant="white"
+              searchable
+              menuAlign="right"
+              className="w-48"
+              options={districtsList.map((d) => ({
+                value: d,
+                label: d === 'All' ? 'All Districts' : d
+              }))}
+            />
           </div>
         </Reveal>
 
