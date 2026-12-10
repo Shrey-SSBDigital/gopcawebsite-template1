@@ -63,14 +63,17 @@ const createEmptyForm = (defaultDate = '') => ({
   time: '10:30',
   place: '',
   subject: '',
+  description: '',
   members: [{ name: '', phone: '' }]
 });
 
 export const TrainingsTab = ({ onDataChange }) => {
   const [trainings, setTrainings] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [viewMode, setViewMode] = useState('table'); // 'table' | 'calendar'
+  const [viewMode, setViewMode] = useState('calendar'); // 'calendar' | 'table'
   const [searchTerm, setSearchTerm] = useState('');
+  const [filterYear, setFilterYear] = useState('All');
+  const [filterMonth, setFilterMonth] = useState('All');
 
   // Calendar navigation state
   const [calendarCursor, setCalendarCursor] = useState(() => {
@@ -104,12 +107,25 @@ export const TrainingsTab = ({ onDataChange }) => {
     loadTrainings();
   }, []);
 
+  const availableYears = useMemo(() => {
+    const yearsSet = new Set();
+    const curY = new Date().getFullYear();
+    for (let y = curY - 4; y <= curY + 4; y += 1) yearsSet.add(y);
+    trainings.forEach((t) => {
+      const y = Number(String(t.date || '').slice(0, 4));
+      if (y >= 1990 && y <= 2100) yearsSet.add(y);
+    });
+    yearsSet.add(calendarCursor.getFullYear());
+    return Array.from(yearsSet).sort((a, b) => a - b);
+  }, [trainings, calendarCursor]);
+
   const filteredTrainings = useMemo(() => {
     const q = searchTerm.toLowerCase().trim();
     if (!q) return trainings;
     return trainings.filter((t) => {
       const inFields =
         (t.subject || '').toLowerCase().includes(q) ||
+        (t.description || '').toLowerCase().includes(q) ||
         (t.place || '').toLowerCase().includes(q) ||
         (t.date || '').toLowerCase().includes(q) ||
         formatDateDDMMYYYY(t.date).toLowerCase().includes(q);
@@ -122,7 +138,20 @@ export const TrainingsTab = ({ onDataChange }) => {
     });
   }, [trainings, searchTerm]);
 
-  const pagination = usePagination(filteredTrainings, 12, searchTerm);
+  const tableFilteredTrainings = useMemo(() => {
+    return filteredTrainings.filter((t) => {
+      const d = String(t.date || '');
+      const matchesYear = filterYear === 'All' || d.slice(0, 4) === String(filterYear);
+      const matchesMonth = filterMonth === 'All' || d.slice(5, 7) === String(filterMonth);
+      return matchesYear && matchesMonth;
+    });
+  }, [filteredTrainings, filterYear, filterMonth]);
+
+  const pagination = usePagination(
+    tableFilteredTrainings,
+    12,
+    `${searchTerm}|${filterYear}|${filterMonth}`
+  );
 
   // Group filtered trainings by YYYY-MM-DD for calendar view
   const trainingsByDate = useMemo(() => {
@@ -179,6 +208,7 @@ export const TrainingsTab = ({ onDataChange }) => {
       time: training.time || '10:30',
       place: training.place || '',
       subject: training.subject || '',
+      description: training.description || '',
       members:
         Array.isArray(training.members) && training.members.length > 0
           ? training.members.map((m) => ({ name: m.name || '', phone: m.phone || '' }))
@@ -224,6 +254,7 @@ export const TrainingsTab = ({ onDataChange }) => {
     const time = formState.time.trim();
     const place = formState.place.trim();
     const subject = formState.subject.trim();
+    const description = formState.description.trim();
 
     if (!date || !time || !place || !subject) {
       toast.error('Please enter date, time, place, and subject of training.');
@@ -245,7 +276,7 @@ export const TrainingsTab = ({ onDataChange }) => {
 
     setSaving(true);
     try {
-      const payload = { date, time, place, subject, members: cleanedMembers };
+      const payload = { date, time, place, subject, description, members: cleanedMembers };
       if (editingId) {
         const res = await api.updateTraining(editingId, payload);
         if (res?.training) {
@@ -318,33 +349,69 @@ export const TrainingsTab = ({ onDataChange }) => {
         </button>
       </div>
 
-      {/* Controls Bar: Search & View Toggle */}
-      <div className="bg-white rounded-2xl border border-[#D5CEBF] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-[#8C6D37] absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search subject, place, date, or member..."
-            className="w-full pl-9 pr-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs focus:outline-none focus:border-[#1B3826]"
-          />
+      {/* Controls Bar: Search, Filters & View Toggle */}
+      <div className="bg-white rounded-2xl border border-[#D5CEBF] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 flex-1">
+          <div className="relative flex-1 min-w-[220px] max-w-md">
+            <Search className="w-4 h-4 text-[#8C6D37] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Search subject, place, date, or member..."
+              className="w-full pl-9 pr-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs focus:outline-none focus:border-[#1B3826]"
+            />
+          </div>
+
+          {viewMode === 'table' && (
+            <>
+              <select
+                value={filterMonth}
+                onChange={(e) => setFilterMonth(e.target.value)}
+                aria-label="Filter by month"
+                className="px-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs font-medium text-[#18231C] focus:outline-none focus:border-[#1B3826]"
+              >
+                <option value="All">All Months</option>
+                {MONTH_NAMES.map((name, idx) => (
+                  <option key={name} value={String(idx + 1).padStart(2, '0')}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={filterYear}
+                onChange={(e) => setFilterYear(e.target.value)}
+                aria-label="Filter by year"
+                className="px-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs font-medium text-[#18231C] focus:outline-none focus:border-[#1B3826]"
+              >
+                <option value="All">All Years</option>
+                {availableYears.map((y) => (
+                  <option key={y} value={String(y)}>
+                    {y}
+                  </option>
+                ))}
+              </select>
+
+              {(filterMonth !== 'All' || filterYear !== 'All' || searchTerm) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFilterMonth('All');
+                    setFilterYear('All');
+                    setSearchTerm('');
+                  }}
+                  className="px-2.5 py-2 text-[11px] font-semibold text-[#8C6D37] hover:text-[#18231C]"
+                >
+                  Clear
+                </button>
+              )}
+            </>
+          )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 self-start lg:self-auto">
           <div className="inline-flex p-1 rounded-xl bg-[#FAF8F5] border border-[#DFD8CC]">
-            <button
-              type="button"
-              onClick={() => setViewMode('table')}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                viewMode === 'table'
-                  ? 'bg-[#1B3826] text-white shadow-xs'
-                  : 'text-[#47544B] hover:text-[#18231C]'
-              }`}
-            >
-              <TableIcon className="w-3.5 h-3.5" />
-              <span>Table List</span>
-            </button>
             <button
               type="button"
               onClick={() => setViewMode('calendar')}
@@ -357,6 +424,18 @@ export const TrainingsTab = ({ onDataChange }) => {
               <CalendarIcon className="w-3.5 h-3.5" />
               <span>Calendar</span>
             </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                viewMode === 'table'
+                  ? 'bg-[#1B3826] text-white shadow-xs'
+                  : 'text-[#47544B] hover:text-[#18231C]'
+              }`}
+            >
+              <TableIcon className="w-3.5 h-3.5" />
+              <span>Table List</span>
+            </button>
           </div>
         </div>
       </div>
@@ -364,14 +443,18 @@ export const TrainingsTab = ({ onDataChange }) => {
       {/* Table List View */}
       {viewMode === 'table' && (
         <div className="gopca-fade-in bg-white rounded-3xl border border-[#D5CEBF] overflow-hidden shadow-xs">
-          {filteredTrainings.length === 0 ? (
+          {tableFilteredTrainings.length === 0 ? (
             <div className="p-12 text-center space-y-3">
               <div className="w-12 h-12 rounded-2xl bg-[#FAF8F5] border border-[#DFD8CC] flex items-center justify-center mx-auto text-[#8C6D37]">
                 <GraduationCap className="w-6 h-6" />
               </div>
-              <div className="font-serif text-lg font-bold text-[#18231C]">No Trainings Scheduled</div>
+              <div className="font-serif text-lg font-bold text-[#18231C]">
+                {trainings.length === 0 ? 'No Trainings Scheduled' : 'No Matching Trainings'}
+              </div>
               <p className="text-xs text-[#6A786F] max-w-md mx-auto">
-                Click &quot;Schedule Training&quot; to add a training session with date, time, place, subject, and members.
+                {trainings.length === 0
+                  ? 'Click "Schedule Training" to add a training session with date, time, place, subject, and members.'
+                  : 'No trainings match your selected month, year, or search criteria.'}
               </p>
             </div>
           ) : (
@@ -405,7 +488,7 @@ export const TrainingsTab = ({ onDataChange }) => {
                               <span>{formatTime12h(trn.time)}</span>
                             </div>
                           </td>
-                          <td className="py-3.5 px-4 min-w-[220px]">
+                          <td className="py-3.5 px-4 min-w-[240px] max-w-[320px]">
                             <button
                               type="button"
                               onClick={() => setDetailTraining(trn)}
@@ -413,6 +496,11 @@ export const TrainingsTab = ({ onDataChange }) => {
                             >
                               {trn.subject}
                             </button>
+                            {trn.description && (
+                              <p className="text-[11px] text-[#5D6B60] mt-1 line-clamp-2 whitespace-pre-line">
+                                {trn.description}
+                              </p>
+                            )}
                           </td>
                           <td className="py-3.5 px-4 text-[#38463D] min-w-[160px]">
                             <div className="flex items-start gap-1.5">
@@ -503,7 +591,7 @@ export const TrainingsTab = ({ onDataChange }) => {
         <div className="gopca-fade-in bg-white rounded-3xl border border-[#D5CEBF] p-4 sm:p-6 shadow-xs space-y-4">
           {/* Calendar Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <h3 className="font-serif text-xl font-bold text-[#18231C]">
                 {MONTH_NAMES[calendarCursor.getMonth()]} {calendarCursor.getFullYear()}
               </h3>
@@ -512,41 +600,77 @@ export const TrainingsTab = ({ onDataChange }) => {
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() =>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={calendarCursor.getMonth()}
+                onChange={(e) =>
                   setCalendarCursor(
-                    (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
+                    (prev) => new Date(prev.getFullYear(), Number(e.target.value), 1)
                   )
                 }
-                className="p-2 rounded-xl border border-[#DFD8CC] bg-[#FAF8F5] hover:bg-[#F2EDE2] text-[#18231C]"
-                title="Previous Month"
+                aria-label="Select calendar month"
+                className="px-3 py-1.5 rounded-xl border border-[#DFD8CC] bg-[#FAF8F5] text-xs font-semibold text-[#18231C] focus:outline-none focus:border-[#1B3826]"
               >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const now = new Date();
-                  setCalendarCursor(new Date(now.getFullYear(), now.getMonth(), 1));
-                }}
-                className="px-3 py-1.5 rounded-xl border border-[#DFD8CC] bg-[#FAF8F5] hover:bg-[#F2EDE2] text-xs font-semibold text-[#18231C]"
-              >
-                Today
-              </button>
-              <button
-                type="button"
-                onClick={() =>
+                {MONTH_NAMES.map((name, idx) => (
+                  <option key={name} value={idx}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={calendarCursor.getFullYear()}
+                onChange={(e) =>
                   setCalendarCursor(
-                    (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
+                    (prev) => new Date(Number(e.target.value), prev.getMonth(), 1)
                   )
                 }
-                className="p-2 rounded-xl border border-[#DFD8CC] bg-[#FAF8F5] hover:bg-[#F2EDE2] text-[#18231C]"
-                title="Next Month"
+                aria-label="Select calendar year"
+                className="px-3 py-1.5 rounded-xl border border-[#DFD8CC] bg-[#FAF8F5] text-xs font-mono font-semibold text-[#18231C] focus:outline-none focus:border-[#1B3826]"
               >
-                <ChevronRight className="w-4 h-4" />
-              </button>
+                {availableYears.map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
+
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCalendarCursor(
+                      (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
+                    )
+                  }
+                  className="p-2 rounded-xl border border-[#DFD8CC] bg-[#FAF8F5] hover:bg-[#F2EDE2] text-[#18231C]"
+                  title="Previous Month"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const now = new Date();
+                    setCalendarCursor(new Date(now.getFullYear(), now.getMonth(), 1));
+                  }}
+                  className="px-3 py-1.5 rounded-xl border border-[#DFD8CC] bg-[#FAF8F5] hover:bg-[#F2EDE2] text-xs font-semibold text-[#18231C]"
+                >
+                  Today
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCalendarCursor(
+                      (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
+                    )
+                  }
+                  className="p-2 rounded-xl border border-[#DFD8CC] bg-[#FAF8F5] hover:bg-[#F2EDE2] text-[#18231C]"
+                  title="Next Month"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -708,6 +832,19 @@ export const TrainingsTab = ({ onDataChange }) => {
                 />
               </div>
 
+              <div>
+                <label className="text-[11px] font-semibold text-[#526055] block mb-1">
+                  Description
+                </label>
+                <textarea
+                  rows={3}
+                  value={formState.description}
+                  onChange={(e) => setFormState({ ...formState, description: e.target.value })}
+                  placeholder="Optional agenda, topics covered, or notes for this training session..."
+                  className="w-full px-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs leading-relaxed resize-y"
+                />
+              </div>
+
               {/* Members Section */}
               <div className="p-4 rounded-2xl bg-[#FAF8F5] border border-[#DFD8CC] space-y-3">
                 <div className="flex items-center justify-between">
@@ -838,6 +975,15 @@ export const TrainingsTab = ({ onDataChange }) => {
                     <MapPin className="w-3.5 h-3.5 text-[#8C6D37] shrink-0" />
                     {detailTraining.place}
                   </span>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#526055]">
+                  Description
+                </div>
+                <div className="p-3 rounded-2xl bg-[#FAF8F5] border border-[#DFD8CC] text-[#2B372F] leading-relaxed whitespace-pre-line">
+                  {detailTraining.description || 'No description added.'}
                 </div>
               </div>
 

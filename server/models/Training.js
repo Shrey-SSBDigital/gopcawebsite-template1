@@ -15,6 +15,7 @@ const TrainingSchema = new mongoose.Schema(
     time: { type: String, required: true, trim: true },
     place: { type: String, required: true, trim: true },
     subject: { type: String, required: true, trim: true },
+    description: { type: String, default: '', trim: true },
     members: { type: [TrainingMemberSchema], default: [] }
   },
   { timestamps: true }

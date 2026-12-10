@@ -25,6 +25,7 @@ exports.createTraining = async (req, res) => {
     const time = String(req.body?.time || '').trim();
     const place = String(req.body?.place || '').trim();
     const subject = String(req.body?.subject || '').trim();
+    const description = String(req.body?.description || '').trim();
     const members = normalizeMembers(req.body?.members);
 
     if (!date || !time || !place || !subject) {
@@ -48,6 +49,7 @@ exports.createTraining = async (req, res) => {
       time,
       place,
       subject,
+      description,
       members
     });
 
@@ -63,6 +65,7 @@ exports.updateTraining = async (req, res) => {
     const time = String(req.body?.time || '').trim();
     const place = String(req.body?.place || '').trim();
     const subject = String(req.body?.subject || '').trim();
+    const description = String(req.body?.description || '').trim();
     const members = normalizeMembers(req.body?.members);
 
     if (!date || !time || !place || !subject) {
@@ -82,7 +85,7 @@ exports.updateTraining = async (req, res) => {
 
     const updated = await Training.findOneAndUpdate(
       { id: String(req.params.id) },
-      { $set: { date, time, place, subject, members } },
+      { $set: { date, time, place, subject, description, members } },
       { new: true }
     ).lean();
 
