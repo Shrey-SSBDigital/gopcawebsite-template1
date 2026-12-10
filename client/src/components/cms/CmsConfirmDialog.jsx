@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { Save } from 'lucide-react';
 
 export const CmsConfirmDialog = ({
@@ -21,9 +22,9 @@ export const CmsConfirmDialog = ({
       ? 'bg-rose-50 border-rose-200 text-rose-700'
       : 'bg-amber-50 border-amber-200 text-[#8C6D37]';
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 gopca-fade-in"
+      className="fixed inset-0 z-[100] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 gopca-fade-in"
       onClick={onCancel}
     >
       <div
@@ -61,6 +62,7 @@ export const CmsConfirmDialog = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Plus,
   Search,
@@ -743,15 +744,16 @@ export const TrainingsTab = ({ onDataChange }) => {
       )}
 
       {/* Schedule / Edit Training Dialog */}
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto gopca-fade-in"
-          onClick={closeModal}
-        >
+      {modalOpen &&
+        createPortal(
           <div
-            className="bg-white rounded-3xl max-w-xl w-full border border-[#D5CEBF] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col gopca-modal-in"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto gopca-fade-in"
+            onClick={closeModal}
           >
+            <div
+              className="bg-white rounded-3xl max-w-xl w-full border border-[#D5CEBF] shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col gopca-modal-in"
+              onClick={(e) => e.stopPropagation()}
+            >
             <div className="bg-[#1B3826] text-white px-6 py-4 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <GraduationCap className="w-5 h-5 text-[#D4A373]" />
@@ -910,20 +912,22 @@ export const TrainingsTab = ({ onDataChange }) => {
               </div>
             </form>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* View Training & Members Detail Modal */}
-      {detailTraining && (
-        <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 gopca-fade-in"
-          onClick={() => setDetailTraining(null)}
-        >
+      {detailTraining &&
+        createPortal(
           <div
-            className="bg-white rounded-3xl max-w-lg w-full border border-[#D5CEBF] shadow-2xl overflow-hidden gopca-modal-in"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 gopca-fade-in"
+            onClick={() => setDetailTraining(null)}
           >
-            <div className="bg-[#1B3826] text-white px-6 py-4 flex items-center justify-between">
+            <div
+              className="bg-white rounded-3xl max-w-lg w-full border border-[#D5CEBF] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col gopca-modal-in"
+              onClick={(e) => e.stopPropagation()}
+            >
+            <div className="bg-[#1B3826] text-white px-6 py-4 flex items-center justify-between shrink-0">
               <div className="min-w-0 pr-3">
                 <div className="text-[10px] font-mono uppercase tracking-wider text-[#D4A373]">
                   Scheduled Training
@@ -941,7 +945,7 @@ export const TrainingsTab = ({ onDataChange }) => {
               </button>
             </div>
 
-            <div className="p-6 space-y-4 text-xs">
+            <div className="p-6 space-y-4 overflow-y-auto text-xs">
               <div className="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-[#FAF8F5] border border-[#DFD8CC]">
                 <div>
                   <span className="text-[10px] uppercase tracking-wider text-[#78887D] block">
@@ -1023,8 +1027,9 @@ export const TrainingsTab = ({ onDataChange }) => {
               </div>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* Delete Confirmation */}
       <CmsConfirmDialog

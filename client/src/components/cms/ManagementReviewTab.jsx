@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Plus,
   Search,
@@ -835,15 +836,16 @@ export const ManagementReviewTab = ({ onDataChange }) => {
       )}
 
       {/* Schedule / Edit Meeting Dialog */}
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto gopca-fade-in"
-          onClick={closeModal}
-        >
+      {modalOpen &&
+        createPortal(
           <div
-            className="bg-white rounded-3xl max-w-2xl w-full border border-[#D5CEBF] shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col gopca-modal-in"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 overflow-y-auto gopca-fade-in"
+            onClick={closeModal}
           >
+            <div
+              className="bg-white rounded-3xl max-w-2xl w-full border border-[#D5CEBF] shadow-2xl overflow-hidden my-auto max-h-[90vh] flex flex-col gopca-modal-in"
+              onClick={(e) => e.stopPropagation()}
+            >
             <div className="bg-[#1B3826] text-white px-6 py-4 flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
                 <ClipboardList className="w-5 h-5 text-[#D4A373]" />
@@ -1036,19 +1038,21 @@ export const ManagementReviewTab = ({ onDataChange }) => {
               </div>
             </form>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* View Meeting Details & Minutes Modal */}
-      {detailMeeting && (
-        <div
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 gopca-fade-in"
-          onClick={() => setDetailMeeting(null)}
-        >
+      {detailMeeting &&
+        createPortal(
           <div
-            className="bg-white rounded-3xl max-w-xl w-full border border-[#D5CEBF] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col gopca-modal-in"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[100] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 gopca-fade-in"
+            onClick={() => setDetailMeeting(null)}
           >
+            <div
+              className="bg-white rounded-3xl max-w-xl w-full border border-[#D5CEBF] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col gopca-modal-in"
+              onClick={(e) => e.stopPropagation()}
+            >
             <div className="bg-[#1B3826] text-white px-6 py-4 flex items-center justify-between shrink-0">
               <div className="min-w-0 pr-3">
                 <div className="text-[10px] font-mono uppercase tracking-wider text-[#D4A373]">
@@ -1160,8 +1164,9 @@ export const ManagementReviewTab = ({ onDataChange }) => {
               </div>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
 
       {/* Delete Confirmation */}
       <CmsConfirmDialog
