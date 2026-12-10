@@ -22,6 +22,7 @@ import { formatDateDDMMYYYY } from '../../utils/dateFormat';
 import { LoadingSpinner } from '../common/LoadingSpinner';
 import { usePagination, TablePagination } from '../common/TablePagination';
 import { CmsConfirmDialog } from './CmsConfirmDialog';
+import { StyledSelect, MiniCalendarJump } from './CalendarJumpControls';
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -80,6 +81,7 @@ export const TrainingsTab = ({ onDataChange }) => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
   });
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState('');
 
   // Schedule / Edit dialog state
   const [modalOpen, setModalOpen] = useState(false);
@@ -199,6 +201,15 @@ export const TrainingsTab = ({ onDataChange }) => {
     setEditingId(null);
     setFormState(createEmptyForm(prefillDate));
     setModalOpen(true);
+  };
+
+  const handleJumpToDate = (dateStr, highlightDay = true) => {
+    if (!dateStr) return;
+    const parts = String(dateStr).split('-').map(Number);
+    if (parts.length >= 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
+      setCalendarCursor(new Date(parts[0], parts[1] - 1, 1));
+    }
+    setSelectedCalendarDate(highlightDay ? dateStr : '');
   };
 
   const openEditDialog = (training) => {
@@ -365,33 +376,33 @@ export const TrainingsTab = ({ onDataChange }) => {
 
           {viewMode === 'table' && (
             <>
-              <select
+              <StyledSelect
                 value={filterMonth}
-                onChange={(e) => setFilterMonth(e.target.value)}
-                aria-label="Filter by month"
-                className="px-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs font-medium text-[#18231C] focus:outline-none focus:border-[#1B3826]"
-              >
-                <option value="All">All Months</option>
-                {MONTH_NAMES.map((name, idx) => (
-                  <option key={name} value={String(idx + 1).padStart(2, '0')}>
-                    {name}
-                  </option>
-                ))}
-              </select>
+                onChange={setFilterMonth}
+                ariaLabel="Filter by month"
+                className="w-36"
+                options={[
+                  { value: 'All', label: 'All Months' },
+                  ...MONTH_NAMES.map((name, idx) => ({
+                    value: String(idx + 1).padStart(2, '0'),
+                    label: name
+                  }))
+                ]}
+              />
 
-              <select
+              <StyledSelect
                 value={filterYear}
-                onChange={(e) => setFilterYear(e.target.value)}
-                aria-label="Filter by year"
-                className="px-3 py-2 bg-[#FAF8F5] border border-[#DFD8CC] rounded-xl text-xs font-medium text-[#18231C] focus:outline-none focus:border-[#1B3826]"
-              >
-                <option value="All">All Years</option>
-                {availableYears.map((y) => (
-                  <option key={y} value={String(y)}>
-                    {y}
-                  </option>
-                ))}
-              </select>
+                onChange={setFilterYear}
+                ariaLabel="Filter by year"
+                className="w-32"
+                options={[
+                  { value: 'All', label: 'All Years' },
+                  ...availableYears.map((y) => ({
+                    value: String(y),
+                    label: String(y)
+                  }))
+                ]}
+              />
 
               {(filterMonth !== 'All' || filterYear !== 'All' || searchTerm) && (
                 <button
@@ -601,48 +612,22 @@ export const TrainingsTab = ({ onDataChange }) => {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <select
-                value={calendarCursor.getMonth()}
-                onChange={(e) =>
-                  setCalendarCursor(
-                    (prev) => new Date(prev.getFullYear(), Number(e.target.value), 1)
-                  )
-                }
-                aria-label="Select calendar month"
-                className="px-3 py-1.5 rounded-xl border border-[#DFD8CC] bg-[#FAF8F5] text-xs font-semibold text-[#18231C] focus:outline-none focus:border-[#1B3826]"
-              >
-                {MONTH_NAMES.map((name, idx) => (
-                  <option key={name} value={idx}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                value={calendarCursor.getFullYear()}
-                onChange={(e) =>
-                  setCalendarCursor(
-                    (prev) => new Date(Number(e.target.value), prev.getMonth(), 1)
-                  )
-                }
-                aria-label="Select calendar year"
-                className="px-3 py-1.5 rounded-xl border border-[#DFD8CC] bg-[#FAF8F5] text-xs font-mono font-semibold text-[#18231C] focus:outline-none focus:border-[#1B3826]"
-              >
-                {availableYears.map((y) => (
-                  <option key={y} value={y}>
-                    {y}
-                  </option>
-                ))}
-              </select>
+              <MiniCalendarJump
+                cursorDate={calendarCursor}
+                selectedDate={selectedCalendarDate}
+                eventDates={trainingsByDate}
+                onJumpToDate={handleJumpToDate}
+              />
 
               <div className="flex items-center gap-1">
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
                     setCalendarCursor(
                       (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
-                    )
-                  }
+                    );
+                    setSelectedCalendarDate('');
+                  }}
                   className="p-2 rounded-xl border border-[#DFD8CC] bg-[#FAF8F5] hover:bg-[#F2EDE2] text-[#18231C]"
                   title="Previous Month"
                 >
@@ -653,6 +638,7 @@ export const TrainingsTab = ({ onDataChange }) => {
                   onClick={() => {
                     const now = new Date();
                     setCalendarCursor(new Date(now.getFullYear(), now.getMonth(), 1));
+                    setSelectedCalendarDate(toYMD(now));
                   }}
                   className="px-3 py-1.5 rounded-xl border border-[#DFD8CC] bg-[#FAF8F5] hover:bg-[#F2EDE2] text-xs font-semibold text-[#18231C]"
                 >
@@ -660,11 +646,12 @@ export const TrainingsTab = ({ onDataChange }) => {
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
                     setCalendarCursor(
                       (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
-                    )
-                  }
+                    );
+                    setSelectedCalendarDate('');
+                  }}
                   className="p-2 rounded-xl border border-[#DFD8CC] bg-[#FAF8F5] hover:bg-[#F2EDE2] text-[#18231C]"
                   title="Next Month"
                 >
@@ -692,18 +679,23 @@ export const TrainingsTab = ({ onDataChange }) => {
                 {calendarCells.map((cell) => {
                   const dayTrainings = trainingsByDate[cell.dateStr] || [];
                   const isToday = cell.dateStr === todayStr;
+                  const isSelectedJump = cell.dateStr === selectedCalendarDate;
 
                   return (
                     <div
                       key={cell.dateStr}
                       className={`min-h-[112px] p-2 flex flex-col gap-1.5 transition-colors group ${
                         cell.inCurrentMonth ? 'bg-white' : 'bg-[#FAF8F5]/70 text-[#9AA69E]'
-                      } ${isToday ? 'bg-[#EBF2ED]/35' : ''}`}
+                      } ${isToday ? 'bg-[#EBF2ED]/35' : ''} ${
+                        isSelectedJump ? 'ring-2 ring-inset ring-[#8C6D37] bg-[#FDF8EC]' : ''
+                      }`}
                     >
                       <div className="flex items-center justify-between">
                         <span
                           className={`text-xs font-mono font-semibold w-6 h-6 rounded-full flex items-center justify-center ${
-                            isToday
+                            isSelectedJump
+                              ? 'bg-[#8C6D37] text-white'
+                              : isToday
                               ? 'bg-[#1B3826] text-white'
                               : cell.inCurrentMonth
                               ? 'text-[#18231C]'
